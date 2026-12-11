@@ -19,6 +19,8 @@ public:
     Application(int &argc, char **argv);
 
     // The one Application, already cast to our class (qApp is a QApplication *).
+    bool hasDocumentWindow() const;
+
     static Application *instance() { return static_cast<Application *>(QCoreApplication::instance()); }
 
     // Slots are ordinary methods that signals (a menu item chosen, a button
@@ -28,6 +30,11 @@ public slots:
     void openDocument();                  // asks for a file with the Open dialog
     void openFile(const QString &path);   // `const QString &`: passed by reference, never copied or changed
     void showAbout();
+    // File > Quit: close every window (each saves or asks, and may refuse), then quit.
+    void quitAfterClosing();
+    // At launch with no files named: reopen the most recent document, as the Swift TX
+    // does, or start a new one.
+    void openStartingDocument();
 
 protected:
     // The Mac asks the app to open a file (double-click in Finder) with an event.

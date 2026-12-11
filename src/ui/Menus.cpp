@@ -3,11 +3,15 @@
 #include "platform/Platform.h"
 #include "ui/Application.h"
 #include "ui/DocumentWindow.h"
+#include "ui/Document.h"
 #include "ui/PageCanvas.h"
+#include "ui/RecentFiles.h"
 
 #include <QAction>
+#include <QFileInfo>
 #include <QMenu>
 #include <QMenuBar>
+#include <QUndoStack>
 
 #include <functional>
 
@@ -60,12 +64,27 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     QMenu *file = bar->addMenu(QObject::tr("&File"));
     add(file, QObject::tr("New"), QKeySequence::New, [app] { app->newDocument(); });
     add(file, QObject::tr("Open…"), QKeySequence::Open, [app] { app->openDocument(); });
-    file->addMenu(QObject::tr("Open Recent"))->setEnabled(false);
+    // Open Recent is filled in each time it opens (aboutToShow: menuNeedsUpdate: in
+    // Cocoa), so it always shows the list as it is now.
+    QMenu *recent = file->addMenu(QObject::tr("Open Recent"));
+    QObject::connect(recent, &QMenu::aboutToShow, recent, [recent, app] {
+        recent->clear();
+        const QStringList paths = RecentFiles::paths();
+        for (const QString &path : paths)
+            add(recent, QFileInfo(path).fileName(), {}, [app, path] { app->openFile(path); });
+        recent->addSeparator();
+        QAction *clear = add(recent, QObject::tr("Clear Menu"), {}, [] { RecentFiles::clear(); });
+        clear->setEnabled(!paths.isEmpty());
+    });
     file->addSeparator();
     add(file, QObject::tr("Close"), QKeySequence::Close, [window] { window->close(); });
-    add(file, QObject::tr("Save"), QKeySequence::Save);
-    add(file, QObject::tr("Save As…"), QKeySequence::SaveAs);
-    add(file, QObject::tr("Revert to Saved"));
+    add(file, QObject::tr("Save"), QKeySequence::Save, [window] { window->save(); });
+    add(file, QObject::tr("Save As…"), QKeySequence::SaveAs, [window] { window->saveAs(); });
+    QAction *revert = add(file, QObject::tr("Revert to Saved"), {}, [window] { window->revertToSaved(); });
+    // Only when there is a saved version to go back to and something to undo.
+    QObject::connect(file, &QMenu::aboutToShow, revert, [revert, window] {
+        revert->setEnabled(!window->filePath().isEmpty() && window->document()->isModified());
+    });
     file->addSeparator();
     add(file, QObject::tr("Import Text…"));
     add(file, QObject::tr("Export as Text…"));
@@ -76,13 +95,20 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
 
     // The Mac puts About and Quit in the TX menu; Linux and Windows keep Quit at the
     // end of File and About in Help.
-    QAction *quit = add(file, QObject::tr("Quit TX"), QKeySequence::Quit, [] { QApplication::closeAllWindows(); QApplication::quit(); });
+    QAction *quit = add(file, QObject::tr("Quit TX"), QKeySequence::Quit, [app] { app->quitAfterClosing(); });
     quit->setMenuRole(QAction::QuitRole);
 
     // ---- Edit
     QMenu *edit = bar->addMenu(QObject::tr("&Edit"));
-    add(edit, QObject::tr("Undo"), QKeySequence::Undo);
-    add(edit, QObject::tr("Redo"), QKeySequence::Redo);
+    // The undo stack makes these two itself: they dim when there is nothing to undo
+    // and name what they undo ("Undo Insert Lorem Ipsum"), as NSUndoManager's do.
+    QUndoStack *undo = window->document()->undoStack();
+    QAction *undoAction = undo->createUndoAction(edit, QObject::tr("Undo"));
+    undoAction->setShortcut(QKeySequence::Undo);
+    edit->addAction(undoAction);
+    QAction *redoAction = undo->createRedoAction(edit, QObject::tr("Redo"));
+    redoAction->setShortcut(QKeySequence::Redo);
+    edit->addAction(redoAction);
     edit->addSeparator();
     add(edit, QObject::tr("Cut"), QKeySequence::Cut);
     add(edit, QObject::tr("Copy"), QKeySequence::Copy);
@@ -121,9 +147,9 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     add(edit, QObject::tr("Insert Line Break, Stretched"), key(Shift | Opt, Qt::Key_Return));
     edit->addSeparator();
     add(edit, QObject::tr("Insert Lorem Ipsum"), key(Qt::Key_F12),
-        [window] { window->canvas()->appendParagraphs(PageCanvas::loremIpsum()); });
+        [window] { window->insertParagraphs(PageCanvas::loremIpsum(), QObject::tr("Insert Lorem Ipsum")); });
     add(edit, QObject::tr("Insert Gettysburg Address"), key(Qt::Key_F11),
-        [window] { window->canvas()->appendParagraphs(PageCanvas::gettysburgAddress()); });
+        [window] { window->insertParagraphs(PageCanvas::gettysburgAddress(), QObject::tr("Insert Gettysburg Address")); });
 
     // ---- Format
     QMenu *format = bar->addMenu(QObject::tr("F&ormat"));

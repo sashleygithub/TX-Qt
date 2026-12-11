@@ -3,6 +3,7 @@
 #include "layout/Fonts.h"
 #include "platform/Platform.h"
 #include "ui/DocumentWindow.h"
+#include "ui/RecentFiles.h"
 
 #include <QFileDialog>
 #include <QFileInfo>
@@ -68,8 +69,41 @@ void Application::openFile(const QString &path)
     }
 
     DocumentWindow *window = makeWindow();
-    window->setFilePath(canonical);       // reading the file comes in Phase 4
+    QString error;
+    if (!window->load(canonical, &error)) {
+        delete window;                    // never shown; a plain C++ delete, as -release
+        QMessageBox box(QMessageBox::Warning, tr("TX"),
+                        tr("The document “%1” could not be opened.").arg(QFileInfo(path).fileName()));
+        box.setInformativeText(error);
+        box.exec();
+        return;
+    }
     window->show();
+}
+
+bool Application::hasDocumentWindow() const
+{
+    for (QWidget *widget : topLevelWidgets())
+        if (qobject_cast<DocumentWindow *>(widget) && widget->isVisible())
+            return true;
+    return false;
+}
+
+void Application::openStartingDocument()
+{
+    const QStringList recent = RecentFiles::paths();
+    if (!recent.isEmpty())
+        openFile(recent.first());
+    if (!hasDocumentWindow())             // nothing recent, or it couldn't be read
+        newDocument();
+}
+
+void Application::quitAfterClosing()
+{
+    // closeAllWindows() stops at the first window whose close is refused (Cancel).
+    closeAllWindows();
+    if (!hasDocumentWindow())             // otherwise the user chose Cancel: keep running
+        quit();
 }
 
 void Application::showAbout()

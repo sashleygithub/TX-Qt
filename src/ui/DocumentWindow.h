@@ -5,6 +5,7 @@
 
 #include <QMainWindow>
 
+class Document;
 class PageCanvas;
 class QScrollArea;
 
@@ -17,22 +18,36 @@ public:
     // DocumentWindow behind your back. `= nullptr` is a default argument.
     explicit DocumentWindow(QWidget *parent = nullptr);
 
-    QString filePath() const { return m_filePath; }   // `const`: this method doesn't change the window
-    void setFilePath(const QString &path);
-
+    Document *document() const { return m_document; }
+    QString filePath() const;          // empty for a new, untitled document
     PageCanvas *canvas() const { return m_canvas; }
 
+    // Read a .tx file into this window's document. On failure `error` says why.
+    bool load(const QString &path, QString *error);
+
+    // Close the window, first saving or asking as TX does (see closeEvent). Returns
+    // false if the user chose Cancel.
+    bool closeDocument();
+
 public slots:
+    bool save();                       // bool: false if it wasn't saved
+    bool saveAs();
+    void revertToSaved();
+    void insertParagraphs(const QStringList &paragraphs, const QString &title);
     void fitPage();
     void fitWidth();
     void actualSize();
     void toggleMarginGuides();
 
+protected:
+    void closeEvent(QCloseEvent *event) override;    // windowShouldClose: in Cocoa
+
 private:
     void updateTitle();
+    void showError(const QString &message, const QString &detail);
 
     // Qt's convention: m_ for member variables (instance variables).
-    QString m_filePath;                 // empty for a new, untitled document
-    QScrollArea *m_scroll = nullptr;    // C++11: a member's starting value, written where it is declared
+    Document *m_document = nullptr;     // C++11: a member's starting value, written where it is declared
+    QScrollArea *m_scroll = nullptr;
     PageCanvas *m_canvas = nullptr;
 };

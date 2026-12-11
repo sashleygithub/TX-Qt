@@ -31,6 +31,12 @@ qt_add_library(txcore STATIC
     model/PaperSize.cpp      model/PaperSize.h
     model/DocumentSettings.cpp model/DocumentSettings.h
     model/TXFile.cpp         model/TXFile.h
+    model/TeXQuotes.cpp      model/TeXQuotes.h
+    layout/Typesetter.cpp    layout/Typesetter.h
+
+    # A document and its undo history use no widgets, so they are here too, where the
+    # tests can reach them.
+    ui/Document.cpp          ui/Document.h
 )
 target_include_directories(txcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(txcore PUBLIC Qt6::Core Qt6::Gui)
@@ -67,6 +73,7 @@ qt_add_resources(txcore "txdata"
 qt_add_executable(TX
     main.cpp
     ui/Application.cpp       ui/Application.h
+    ui/RecentFiles.cpp       ui/RecentFiles.h
     ui/DocumentWindow.cpp    ui/DocumentWindow.h
     ui/Menus.cpp             ui/Menus.h
     ui/PageCanvas.cpp        ui/PageCanvas.h

@@ -1,10 +1,10 @@
 // The gray work area with the page on it (PageCanvasView in the Swift TX). For now it
-// draws one blank page with its margin guides; text, more pages and editing come in
-// later phases.
+// draws the document's first page, its text and its margin guides; more pages and
+// editing come in later phases.
 
 #pragma once
 
-#include "layout/LineBuilder.h"
+#include "layout/Typesetter.h"
 
 #include <QWidget>
 
@@ -25,11 +25,8 @@ public:
     bool showMarginGuides() const { return m_showMarginGuides; }
     void setShowMarginGuides(bool show);
 
-    // The text, paragraphs separated by "\n". For now the canvas sets it on the first
-    // page, justified in the body font; the document model (Phase 4) and pages
-    // (Phase 5) take over from here.
-    QString text() const { return m_text; }
-    void appendParagraphs(const QStringList &paragraphs);
+    // Shows a document: its page size and margins, and its text set in lines.
+    void setFile(const TXFile &file);
 
     // Edit > Insert Lorem Ipsum (F12) and Insert Gettysburg Address (F11): real text
     // to try the spacing and hyphenation on.
@@ -44,25 +41,14 @@ private:
     double scale() const;                            // screen pixels per big point
     QRectF pageRect() const;                         // where the page is, in widget pixels
     void updateMinimumSize();
-    void layOutText();
     void drawText(QPainter &p, const QRectF &page, double k) const;
 
-    // A placed line of the text: where its baseline is, from the top margin, in sp.
-    struct PlacedLine {
-        BuiltLine line;
-        Scaled baseline = 0;
-    };
+    // The page and its margins in big points (1/72 inch, the screen's points), from
+    // the document's settings in TeX's scaled points.
+    double m_pageWidth = 612, m_pageHeight = 792;
+    double m_marginTop = 72, m_marginBottom = 72, m_marginLeft = 72, m_marginRight = 72;
 
-    // The page and its margins in big points (1/72 inch) until the document model
-    // (Phase 4) brings DocumentSettings, in scaled points as TeX keeps them.
-    double m_pageWidth, m_pageHeight;
-    double m_marginTop, m_marginBottom, m_marginLeft, m_marginRight;
-
-    QString m_text;
-    LineBuilderPtr m_builder;                   // the body font
-    Scaled m_lineSpacing = 12 * kSpPerPoint;    // \baselineskip
-    Scaled m_paragraphSpacing = 6 * kSpPerPoint; // \parskip
-    QList<PlacedLine> m_lines;
+    Typesetter m_typesetter;                    // the text, set in lines
 
     ViewSize m_viewSize = ViewSize::FitPage;
     bool m_showMarginGuides = true;

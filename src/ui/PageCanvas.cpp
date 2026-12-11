@@ -1,6 +1,5 @@
 #include "ui/PageCanvas.h"
 
-#include <QLocale>
 #include <QPainter>
 #include <QPainterPath>
 
@@ -16,28 +15,6 @@ constexpr double kGap = 24;     // pixels of gray around the page
 PageCanvas::PageCanvas(QWidget *parent)
     : QWidget(parent)
 {
-    // A new document gets A4 with 25 mm margins where the metric system is used, and
-    // Letter with 1 inch margins elsewhere, as in the Swift TX.
-    if (QLocale().measurementSystem() == QLocale::MetricSystem) {
-        const double mm = 72.0 / 25.4;
-        m_pageWidth = 210 * mm;
-        m_pageHeight = 297 * mm;
-        m_marginTop = m_marginBottom = m_marginLeft = m_marginRight = 25 * mm;
-    } else {
-        m_pageWidth = 8.5 * 72;
-        m_pageHeight = 11 * 72;
-        m_marginTop = m_marginBottom = m_marginLeft = m_marginRight = 72;
-    }
-    m_builder = std::make_shared<LineBuilder>(FontSpec());   // TeX Gyre Termes, 10pt
-}
-
-void PageCanvas::appendParagraphs(const QStringList &paragraphs)
-{
-    if (!m_text.isEmpty())
-        m_text += '\n';
-    m_text += paragraphs.join('\n');
-    layOutText();
-    update();
 }
 
 namespace {
@@ -48,32 +25,20 @@ double spToBp(Scaled sp)
     return double(sp) / kSpPerPoint * 7200.0 / 7227.0;
 }
 
-Scaled bpToSp(double bp)
-{
-    return Scaled(std::llround(bp * kSpPerPoint * 7227.0 / 7200.0));
-}
-
 }  // namespace
 
-void PageCanvas::layOutText()
+void PageCanvas::setFile(const TXFile &file)
 {
-    // Each paragraph broken into lines as TeX would, justified, one line spacing apart
-    // and \parskip between paragraphs. (Only what fits on the first page is drawn.)
-    m_lines.clear();
-    const Scaled hsize = bpToSp(m_pageWidth - m_marginLeft - m_marginRight);
-    LineBuilder::BreakOptions options;
-    options.alignment = Alignment::Justified;
-    Scaled baseline = 0;
-    bool first = true;
-    for (const QString &paragraph : m_text.split('\n')) {
-        if (!first)
-            baseline += m_paragraphSpacing;
-        first = false;
-        for (const BuiltLine &line : m_builder->breakLines(paragraph, hsize, options)) {
-            baseline += m_lineSpacing;
-            m_lines.append({line, baseline});
-        }
-    }
+    const DocumentSettings &s = file.settings;
+    m_pageWidth = spToBp(s.pageWidth);
+    m_pageHeight = spToBp(s.pageHeight);
+    m_marginTop = spToBp(s.marginTop);
+    m_marginBottom = spToBp(s.marginBottom);
+    m_marginLeft = spToBp(s.marginLeft);
+    m_marginRight = spToBp(s.marginRight);
+    m_typesetter.setFile(file);
+    updateMinimumSize();
+    update();
 }
 
 QStringList PageCanvas::loremIpsum()
@@ -207,14 +172,14 @@ void PageCanvas::drawText(QPainter &p, const QRectF &page, double k) const
     // exactly where TeX's arithmetic put them, at any zoom.
     const double textBottom = m_pageHeight - m_marginBottom;
     p.setPen(Qt::black);
-    for (const PlacedLine &placed : m_lines) {
+    for (const Typesetter::PlacedLine &placed : m_typesetter.lines()) {
         const double baseline = m_marginTop + spToBp(placed.baseline);
         if (baseline > textBottom)
             break;                                     // the rest is for the next pages
         for (const LineItem &item : placed.line.items) {
             if (item.kind != LineItem::Kind::Word && item.kind != LineItem::Kind::Label)
                 continue;
-            const LineBuilder &builder = item.builder ? *item.builder : *m_builder;
+            const LineBuilder &builder = item.builder ? *item.builder : *placed.builder;
             const FontShaper &shaper = builder.shaper();
             const double emBp = spToBp(builder.spec().size);
             p.save();
