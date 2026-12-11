@@ -24,6 +24,12 @@ qt_add_library(txcore STATIC
     layout/LineBuilder.cpp   layout/LineBuilder.h
 
     model/Types.h
+    model/Json.h
+    model/Styles.cpp         model/Styles.h
+    model/HeadersFooters.cpp model/HeadersFooters.h
+    model/PaperSize.cpp      model/PaperSize.h
+    model/DocumentSettings.cpp model/DocumentSettings.h
+    model/TXFile.cpp         model/TXFile.h
 )
 target_include_directories(txcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(txcore PUBLIC Qt6::Core Qt6::Gui)

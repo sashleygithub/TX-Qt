@@ -1,0 +1,235 @@
+// Tests of the document model and .tx files: what the Swift TX writes, TX-Qt reads,
+// and the other way round. (Ported from SelfTest.swift, plus files in its format.)
+
+#include "model/PaperSize.h"
+#include "model/TXFile.h"
+
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QTest>
+
+class TestModel : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void paperSizes();
+    void settingsRoundTrip();
+    void olderFiles();
+    void notTX();
+    void textAndStyles();
+    void notes();
+    void paragraphs();
+    void headers();
+    void swiftFile();
+};
+
+static const Scaled pt = kSpPerPoint;
+
+void TestModel::paperSizes()
+{
+    QCOMPARE(PaperSize::all().size(), 11);
+    const PaperSize a4 = *PaperSize::named("A4");
+    QCOMPARE(a4.width, Length::toSp(210, Unit::mm));
+    QCOMPARE(a4.height, Length::toSp(297, Unit::mm));
+    QCOMPARE(PaperSize::named("Letter")->width, Length::toSp(8.5, Unit::in));
+    QVERIFY(!PaperSize::named("Napkin"));
+}
+
+void TestModel::settingsRoundTrip()
+{
+    DocumentSettings s = DocumentSettings::standard();
+    s.marginLeft = Length::toSp(30, Unit::mm);
+    s.fontName = "TeXGyrePagella-Regular";
+    s.fontSize = 11 * pt;
+    s.alignment = Alignment::RaggedLeft;
+    s.pageMargins.append(PageMargins{3, Margins{1, 2, 3, 4}});
+    s.columns.count = 2;
+    s.headings[4].numbered = false;
+    s.headers.parts[4] = "\\thepage";
+    const std::optional<DocumentSettings> back = DocumentSettings::fromJson(s.toJson());
+    QVERIFY(back);
+    QCOMPARE(back->marginLeft, s.marginLeft);
+    QCOMPARE(back->fontName, s.fontName);
+    QCOMPARE(back->fontSize, 11 * pt);
+    QCOMPARE(back->alignment, Alignment::RaggedLeft);
+    QVERIFY(back->pageMargins == s.pageMargins);
+    QCOMPARE(back->columns.count, 2);
+    QVERIFY(back->headings == s.headings);
+    QVERIFY(back->headers == s.headers);
+    QCOMPARE(back->margins(3).right, 4);
+    QCOMPARE(back->margins(2).right, s.marginRight);
+}
+
+void TestModel::olderFiles()
+{
+    // Settings saved before fonts, spacing and alignment existed.
+    const QJsonObject old{{"paperName", "Letter"}, {"pageWidth", 40000000}, {"pageHeight", 50000000},
+                          {"marginTop", 1}, {"marginBottom", 2}, {"marginLeft", 3}, {"marginRight", 4}};
+    const std::optional<DocumentSettings> s = DocumentSettings::fromJson(old);
+    QVERIFY(s);
+    QCOMPARE(s->fontName, QString("Times-Roman"));
+    QCOMPARE(s->fontSize, 10 * pt);
+    QCOMPARE(s->lineSpacing, 12 * pt);
+    QCOMPARE(s->paragraphSpacing, 6 * pt);           // half the line spacing
+    QCOMPARE(s->alignment, Alignment::RaggedRight);  // as such files were set
+    QCOMPARE(s->headings.size(), HeadingStyle::levels);
+}
+
+void TestModel::notTX()
+{
+    QString error;
+    QVERIFY(!TXFile::fromBytes("{}", &error));
+    QVERIFY(!error.isEmpty());
+    QVERIFY(!TXFile::fromBytes("not json at all"));
+    QVERIFY(!TXFile::fromBytes(R"({"format":"TX","version":1,"settings":{}})"));   // no paper
+}
+
+void TestModel::textAndStyles()
+{
+    TXFile file;
+    // "e" + a combining acute accent is one character in the Swift TX, two UTF-16 units here.
+    file.text = "Héllo\nworld";
+    CharacterOverrides bold;
+    bold.bold = true;
+    file.styles = CharStyles(file.text.size());
+    file.styles[1] = bold;                  // the é, both of its units
+    file.styles[2] = bold;
+    file.styles[7] = bold;                  // the w
+
+    // The file counts whole characters, as the Swift TX does: H, é, llo\n, w, orld.
+    const QJsonObject json = QJsonDocument::fromJson(file.toBytes()).object();
+    const QJsonArray runs = json.value("styles").toArray();
+    QCOMPARE(runs.size(), 5);
+    QCOMPARE(runs[0].toObject().value("length").toInt(), 1);
+    QCOMPARE(runs[1].toObject().value("length").toInt(), 1);
+    QVERIFY(runs[1].toObject().value("style").toObject().value("bold").toBool());
+    QCOMPARE(runs[2].toObject().value("length").toInt(), 4);
+    QVERIFY(!runs[2].toObject().contains("style"));
+
+    const std::optional<TXFile> back = TXFile::fromBytes(file.toBytes());
+    QVERIFY(back);
+    QCOMPARE(back->text, file.text);
+    QVERIFY(back->styles == file.styles);
+
+    TXFile plain;
+    plain.text = "abc";
+    QVERIFY(!QJsonDocument::fromJson(plain.toBytes()).object().contains("styles"));   // none: not written
+    QCOMPARE(TXFile::fromBytes(plain.toBytes())->styles.size(), 3);
+}
+
+void TestModel::notes()
+{
+    // A footnote holds character settings of its own, which may hold a footnote...
+    auto note = std::make_shared<Footnote>();
+    note->text = "See Knuth.";
+    CharacterOverrides italic;
+    italic.italic = true;
+    note->styles = CharStyles(note->text.size());
+    note->styles[4] = italic;
+    CharacterOverrides mark;
+    mark.footnote = note;
+    mark.indexEntry = QStringList{"apple", "red"};
+
+    TXFile file;
+    file.text = QString("x") + QChar(0xE005);
+    file.styles = {std::nullopt, mark};
+    const std::optional<TXFile> back = TXFile::fromBytes(file.toBytes());
+    QVERIFY(back);
+    QVERIFY(back->styles[1]);
+    QVERIFY(back->styles[1]->footnote);
+    QCOMPARE(back->styles[1]->footnote->text, QString("See Knuth."));
+    QVERIFY(back->styles[1]->footnote->styles[4]->italic == true);
+    QVERIFY(back->styles == file.styles);
+    QVERIFY(mark.contentOnly() && !mark.withoutContent());
+}
+
+void TestModel::paragraphs()
+{
+    ParagraphOverrides big;
+    big.fontSize = 14 * pt;
+    big.alignment = Alignment::CenteredEqual;
+    big.heading = 5;
+    big.pageBreakBefore = PageBreak::FillPage;
+    QVERIFY(ParagraphOverrides().isEmpty() && !big.isEmpty());
+    QVERIFY(big.withoutPageBreak()->heading == std::nullopt);
+    QCOMPARE(big.withoutPageBreak()->fontSize, 14 * pt);
+
+    TXFile file;
+    file.text = "one\ntwo";
+    file.paragraphs = {std::nullopt, big};
+    const std::optional<TXFile> back = TXFile::fromBytes(file.toBytes());
+    QCOMPARE(back->paragraphs.size(), 2);
+    QVERIFY(!back->paragraphs[0]);
+    QVERIFY(back->paragraphs[1] == big);
+
+    const DocumentSettings s = DocumentSettings::standard().applying(big);
+    QCOMPARE(s.fontSize, 14 * pt);
+    QCOMPARE(s.alignment, Alignment::CenteredEqual);
+}
+
+void TestModel::headers()
+{
+    HeadersFooters h;
+    QVERIFY(h.isEmpty());
+    h.parts[4] = "Page \\thepage";
+    h.firstPage = 2;
+    QVERIFY(!h.shows(0) && h.shows(1));
+    QCOMPARE(h.text(h.parts[4], 1), QString("Page 1"));
+    QCOMPARE(HeadersFooters::romanNumeral(1999), QString("mcmxcix"));
+    QCOMPARE(HeadersFooters::romanNumeral(4), QString("iv"));
+    h.roman = true;
+    QCOMPARE(h.pageNumber(4), QString("iv"));
+}
+
+void TestModel::swiftFile()
+{
+    // A file as the Swift TX writes it (JSONEncoder, pretty-printed, sorted keys).
+    const QByteArray swift = R"({
+  "format" : "TX",
+  "paragraphs" : [
+    null,
+    {
+      "alignment" : "centered",
+      "heading" : 4
+    }
+  ],
+  "settings" : {
+    "alignment" : "justified",
+    "baselineSkip" : 786432,
+    "columns" : { "count" : 1, "gap" : 1179648 },
+    "fontName" : "Times-Roman",
+    "fontSize" : 655360,
+    "frenchSpacing" : false,
+    "headers" : { "footerCenter" : "\\thepage", "firstNumber" : 1, "firstPage" : 1, "roman" : false,
+                  "styles" : [ null, null, null, null, null, null ] },
+    "hfuzz" : 6554,
+    "marginBottom" : 4736286, "marginLeft" : 4736286, "marginRight" : 4736286, "marginTop" : 4736286,
+    "pageHeight" : 52099146, "pageWidth" : 40258431, "paperName" : "Letter",
+    "parSkip" : 393216
+  },
+  "styles" : [
+    { "length" : 6 },
+    { "length" : 3, "style" : { "italic" : true, "caps" : "smallCaps" } },
+    { "length" : 4 }
+  ],
+  "text" : "Hello été\nTwo",
+  "version" : 1
+})";
+    QString error;
+    const std::optional<TXFile> file = TXFile::fromBytes(swift, &error);
+    QVERIFY2(file, qPrintable(error));
+    QCOMPARE(file->settings.paperName, QString("Letter"));
+    QCOMPARE(file->settings.lineSpacing, 12 * pt);
+    QCOMPARE(file->settings.headers.parts[4], QString("\\thepage"));
+    QCOMPARE(file->text, QString::fromUtf8("Hello été\nTwo"));
+    QVERIFY(!file->styles[5]);
+    QVERIFY(file->styles[6]->italic == true);
+    QVERIFY(file->styles[8]->caps == Caps::SmallCaps);
+    QVERIFY(!file->styles[9]);
+    QCOMPARE(file->paragraphs[1]->heading, 4);
+    QCOMPARE(*file->paragraphs[1]->alignment, Alignment::Centered);
+}
+
+QTEST_GUILESS_MAIN(TestModel)
+#include "test_model.moc"
