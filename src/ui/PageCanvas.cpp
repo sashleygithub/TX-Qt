@@ -5,6 +5,7 @@
 #include <QPainterPath>
 
 #include <algorithm>   // std::min, std::max
+#include <cmath>
 
 namespace {
 // C++ idiom: an unnamed namespace makes its contents private to this file, as
@@ -27,6 +28,72 @@ PageCanvas::PageCanvas(QWidget *parent)
         m_pageHeight = 11 * 72;
         m_marginTop = m_marginBottom = m_marginLeft = m_marginRight = 72;
     }
+    m_builder = std::make_shared<LineBuilder>(FontSpec());   // TeX Gyre Termes, 10pt
+}
+
+void PageCanvas::appendParagraphs(const QStringList &paragraphs)
+{
+    if (!m_text.isEmpty())
+        m_text += '\n';
+    m_text += paragraphs.join('\n');
+    layOutText();
+    update();
+}
+
+namespace {
+
+// sp to big points (the page's unit here): 72.27 TeX points are 72 big points.
+double spToBp(Scaled sp)
+{
+    return double(sp) / kSpPerPoint * 7200.0 / 7227.0;
+}
+
+Scaled bpToSp(double bp)
+{
+    return Scaled(std::llround(bp * kSpPerPoint * 7227.0 / 7200.0));
+}
+
+}  // namespace
+
+void PageCanvas::layOutText()
+{
+    // Each paragraph broken into lines as TeX would, justified, one line spacing apart
+    // and \parskip between paragraphs. (Only what fits on the first page is drawn.)
+    m_lines.clear();
+    const Scaled hsize = bpToSp(m_pageWidth - m_marginLeft - m_marginRight);
+    LineBuilder::BreakOptions options;
+    options.alignment = Alignment::Justified;
+    Scaled baseline = 0;
+    bool first = true;
+    for (const QString &paragraph : m_text.split('\n')) {
+        if (!first)
+            baseline += m_paragraphSpacing;
+        first = false;
+        for (const BuiltLine &line : m_builder->breakLines(paragraph, hsize, options)) {
+            baseline += m_lineSpacing;
+            m_lines.append({line, baseline});
+        }
+    }
+}
+
+QStringList PageCanvas::loremIpsum()
+{
+    return {
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.",
+        "Curabitur pretium tincidunt lacus. Nulla gravida orci a odio. Nullam varius, turpis et commodo pharetra, est eros bibendum elit, nec luctus magna felis sollicitudin mauris. Integer in mauris eu nibh euismod gravida. Duis ac tellus et risus vulputate vehicula. Donec lobortis risus a elit. Etiam tempor. Ut ullamcorper, ligula eu tempor congue, eros est euismod turpis, id tincidunt sapien risus a quam. Maecenas fermentum consequat mi. Donec fermentum. Pellentesque malesuada nulla a mi.",
+        "Duis sapien sem, aliquet nec, commodo eget, consequat quis, neque. Aliquam faucibus, elit ut dictum aliquet, felis nisl adipiscing sapien, sed malesuada diam lacus eget erat. Cras mollis scelerisque nunc. Nullam arcu. Aliquam consequat. Curabitur augue lorem, dapibus quis, laoreet et, pretium ac, nisi. Aenean magna nisl, mollis quis, molestie eu, feugiat in, orci. In hac habitasse platea dictumst.",
+        "Fusce convallis, mauris imperdiet gravida bibendum, nisl turpis suscipit mauris, sed placerat ipsum urna sed risus. In convallis tellus a mauris. Curabitur non elit ut libero tristique sodales. Mauris a lacus. Donec mattis semper leo. In hac habitasse platea dictumst. Vivamus facilisis diam at odio. Mauris dictum, nisi eget consequat elementum, lacus ligula molestie metus, non feugiat orci magna ac sem. Donec turpis.",
+    };
+}
+
+QStringList PageCanvas::gettysburgAddress()
+{
+    // The Bliss copy, the version on the Lincoln Memorial.
+    return {
+        "Four score and seven years ago our fathers brought forth on this continent, a new nation, conceived in Liberty, and dedicated to the proposition that all men are created equal.",
+        "Now we are engaged in a great civil war, testing whether that nation, or any nation so conceived and so dedicated, can long endure. We are met on a great battle-field of that war. We have come to dedicate a portion of that field, as a final resting place for those who here gave their lives that that nation might live. It is altogether fitting and proper that we should do this.",
+        "But, in a larger sense, we can not dedicate\u2014we can not consecrate\u2014we can not hallow\u2014this ground. The brave men, living and dead, who struggled here, have consecrated it, far above our poor power to add or detract. The world will little note, nor long remember what we say here, but it can never forget what they did here. It is for us the living, rather, to be dedicated here to the unfinished work which they who fought here have thus far so nobly advanced. It is rather for us to be here dedicated to the great task remaining before us\u2014that from these honored dead we take increased devotion to that cause for which they gave the last full measure of devotion\u2014that we here highly resolve that these dead shall not have died in vain\u2014that this nation, under God, shall have a new birth of freedom\u2014and that government of the people, by the people, for the people, shall not perish from the earth.",
+    };
 }
 
 void PageCanvas::setViewSize(ViewSize size)
@@ -127,6 +194,35 @@ void PageCanvas::paintEvent(QPaintEvent *)
             p.setPen(QPen(blue, 1));
             p.setBrush(Qt::NoBrush);
             p.drawRect(text.adjusted(0.5, 0.5, -0.5, -0.5));
+        }
+    }
+
+    drawText(p, page, scale());
+}
+
+void PageCanvas::drawText(QPainter &p, const QRectF &page, double k) const
+{
+    // Each word is drawn with the font at its design size (units per em pixels, as it
+    // was measured), shrunk by the painter to the size on screen. So the letters sit
+    // exactly where TeX's arithmetic put them, at any zoom.
+    const double textBottom = m_pageHeight - m_marginBottom;
+    p.setPen(Qt::black);
+    for (const PlacedLine &placed : m_lines) {
+        const double baseline = m_marginTop + spToBp(placed.baseline);
+        if (baseline > textBottom)
+            break;                                     // the rest is for the next pages
+        for (const LineItem &item : placed.line.items) {
+            if (item.kind != LineItem::Kind::Word && item.kind != LineItem::Kind::Label)
+                continue;
+            const LineBuilder &builder = item.builder ? *item.builder : *m_builder;
+            const FontShaper &shaper = builder.shaper();
+            const double emBp = spToBp(builder.spec().size);
+            p.save();
+            p.translate(page.left() + (m_marginLeft + spToBp(item.x)) * k, page.top() + baseline * k);
+            p.scale(emBp * k / shaper.unitsPerEm(), emBp * k / shaper.unitsPerEm());
+            p.setFont(shaper.designFont());
+            p.drawText(QPointF(0, 0), item.text);
+            p.restore();
         }
     }
 }

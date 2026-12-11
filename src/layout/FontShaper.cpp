@@ -97,3 +97,18 @@ Scaled FontShaper::offset(const QString &word, int count) const
     layOut(layout);
     return toSp(layout.lineAt(0).cursorToX(count));
 }
+
+Scaled FontShaper::inkWidth(const QString &text) const
+{
+    QTextLayout layout(text, m_font);
+    layOut(layout);
+    QRectF ink;
+    for (const QGlyphRun &run : layout.glyphRuns()) {
+        const QRawFont font = run.rawFont();
+        const QList<quint32> glyphs = run.glyphIndexes();
+        const QList<QPointF> positions = run.positions();
+        for (qsizetype k = 0; k < glyphs.size(); ++k)
+            ink = ink.united(font.boundingRect(glyphs[k]).translated(positions[k]));
+    }
+    return toSp(ink.width());
+}

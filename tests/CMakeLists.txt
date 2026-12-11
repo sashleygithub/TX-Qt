@@ -11,3 +11,4 @@ endfunction()
 
 tx_test(test_engine)
 tx_test(test_fonts)
+tx_test(test_linebuilder)

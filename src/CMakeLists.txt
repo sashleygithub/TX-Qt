@@ -21,6 +21,9 @@ qt_add_library(txcore STATIC
 
     layout/Fonts.cpp         layout/Fonts.h
     layout/FontShaper.cpp    layout/FontShaper.h
+    layout/LineBuilder.cpp   layout/LineBuilder.h
+
+    model/Types.h
 )
 target_include_directories(txcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(txcore PUBLIC Qt6::Core Qt6::Gui)

@@ -120,8 +120,10 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     add(edit, QObject::tr("Insert Line Break"), key(Shift, Qt::Key_Return));
     add(edit, QObject::tr("Insert Line Break, Stretched"), key(Shift | Opt, Qt::Key_Return));
     edit->addSeparator();
-    add(edit, QObject::tr("Insert Lorem Ipsum"), key(Qt::Key_F12));
-    add(edit, QObject::tr("Insert Gettysburg Address"), key(Qt::Key_F11));
+    add(edit, QObject::tr("Insert Lorem Ipsum"), key(Qt::Key_F12),
+        [window] { window->canvas()->appendParagraphs(PageCanvas::loremIpsum()); });
+    add(edit, QObject::tr("Insert Gettysburg Address"), key(Qt::Key_F11),
+        [window] { window->canvas()->appendParagraphs(PageCanvas::gettysburgAddress()); });
 
     // ---- Format
     QMenu *format = bar->addMenu(QObject::tr("F&ormat"));

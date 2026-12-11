@@ -41,6 +41,12 @@ public:
     };
     HeightDepth heightDepth(const QString &word) const;
 
+    // The font's capital and x-heights, and how wide a piece of text's ink is (its
+    // glyphs' outlines, not their advance widths), for drop caps.
+    Scaled capHeight() const { return toSp(m_raw.capHeight()); }
+    Scaled xHeight() const { return toSp(m_raw.xHeight()); }
+    Scaled inkWidth(const QString &text) const;
+
     // Where the insertion point goes after the first `count` UTF-16 units of a word,
     // from the start of the word (inside a ligature such as fi too).
     Scaled offset(const QString &word, int count) const;
