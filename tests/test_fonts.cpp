@@ -1,9 +1,11 @@
 // Tests of font measuring (FontShaper) with the fonts built into TX. The widths must
 // be the same on every system, so some are checked against the fonts' own numbers.
 
+#include "layout/FontCatalog.h"
 #include "layout/FontShaper.h"
 #include "layout/Fonts.h"
 
+#include <QFontDatabase>
 #include <QTest>
 
 class TestFonts : public QObject
@@ -17,6 +19,7 @@ private slots:
     void kerningAndLigatures();
     void monospaced();
     void heightDepthAndOffsets();
+    void fontNames();
 };
 
 static const Scaled pt = kSpPerPoint;
@@ -75,6 +78,31 @@ void TestFonts::heightDepthAndOffsets()
     QCOMPARE(termes.offset("AV", 0), 0);
     QCOMPARE(termes.offset("AV", 2), termes.width("AV"));
     QVERIFY(termes.offset("AV", 1) > 0 && termes.offset("AV", 1) < termes.width("A"));  // the kern
+}
+
+void TestFonts::fontNames()
+{
+    // PostScript names, read from the fonts themselves.
+    QCOMPARE(FontCatalog::postScriptName("TeX Gyre Termes", false, false), QString("TeXGyreTermes-Regular"));
+    QCOMPARE(FontCatalog::postScriptName("TeX Gyre Termes", true, true), QString("TeXGyreTermes-BoldItalic"));
+    QCOMPARE(FontCatalog::postScriptName("No Such Font", false, false), QString());
+
+    // And back, for the names the Swift TX saved.
+    const FontFace termes = FontCatalog::resolve("TeXGyreTermes-BoldItalic");
+    QCOMPARE(termes.family, QString("TeX Gyre Termes"));
+    QVERIFY(termes.bold && termes.italic && !termes.substituted);
+    const FontFace lm = FontCatalog::resolve("LMRoman10-Regular");
+    QCOMPARE(lm.family, QString("Latin Modern Roman"));
+    QVERIFY(!lm.substituted);
+    // A font that isn't installed gets its look-alike, marked as such.
+    const FontFace palatino = FontCatalog::resolve("NoSuchPalatino-Italic");
+    QCOMPARE(palatino.family, QString("TeX Gyre Termes"));
+    QVERIFY(palatino.substituted && palatino.italic);
+    if (!QFontDatabase::families().contains("Courier")) {
+        const FontFace courier = FontCatalog::resolve("Courier-Bold");
+        QCOMPARE(courier.family, QString("TeX Gyre Cursor"));
+        QVERIFY(courier.substituted && courier.bold);
+    }
 }
 
 QTEST_MAIN(TestFonts)

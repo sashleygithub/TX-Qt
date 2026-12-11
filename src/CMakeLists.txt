@@ -22,6 +22,7 @@ qt_add_library(txcore STATIC
     layout/Fonts.cpp         layout/Fonts.h
     layout/FontShaper.cpp    layout/FontShaper.h
     layout/LineBuilder.cpp   layout/LineBuilder.h
+    layout/FontCatalog.cpp   layout/FontCatalog.h
 
     model/Types.h
     model/Json.h
