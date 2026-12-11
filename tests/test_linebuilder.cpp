@@ -240,7 +240,9 @@ void TestLineBuilder::alignment()
 void TestLineBuilder::forcedBreaks()
 {
     const LineBuilder builder(FontSpec{});
-    const QString nl(QChar(LineBuilder::newline)), lb(QChar(LineBuilder::lineBreak));
+    // C++ trap: `QString nl(QChar(x));` can be read as declaring a function (the "most
+    // vexing parse"); braces always mean "make an object".
+    const QString nl{QChar(LineBuilder::newline)}, lb{QChar(LineBuilder::lineBreak)};
     const QList<BuiltLine> shortLine = builder.breakLines("a b c" + nl + "d", 200 * pt, aligned(Alignment::Justified));
     QCOMPARE(shortLine.size(), 2);
     QVERIFY(shortLine[0].width < 50 * pt);            // a line ended by \\ isn't stretched
