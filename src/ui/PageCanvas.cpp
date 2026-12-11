@@ -16,6 +16,15 @@ constexpr double kGap = 24;     // pixels of gray around the page
 PageCanvas::PageCanvas(QWidget *parent)
     : QWidget(parent)
 {
+    setFocusPolicy(Qt::StrongFocus);              // takes the keyboard when clicked
+    setAttribute(Qt::WA_InputMethodEnabled);      // and the input method's text
+    setCursor(Qt::IBeamCursor);
+    // The insertion point blinks, as the Mac's does: on and off every half second.
+    m_blink.setInterval(530);
+    connect(&m_blink, &QTimer::timeout, this, [this] {
+        m_caretOn = !m_caretOn;
+        update(caretRect().toAlignedRect().adjusted(-2, -2, 2, 2));
+    });
 }
 
 namespace {
@@ -28,8 +37,9 @@ double spToBp(Scaled sp)
 
 }  // namespace
 
-void PageCanvas::setFile(const TXFile &file)
+void PageCanvas::layOut(const TXFile &file)
 {
+    m_file = file;
     const DocumentSettings &s = file.settings;
     m_pageWidth = spToBp(s.pageWidth);
     m_pageHeight = spToBp(s.pageHeight);
@@ -163,7 +173,9 @@ void PageCanvas::paintEvent(QPaintEvent *event)
             }
         }
     }
+    drawSelection(p, k);
     drawText(p, k, event->rect());
+    drawCaret(p, k);
 }
 
 void PageCanvas::drawText(QPainter &p, double k, const QRect &visible)

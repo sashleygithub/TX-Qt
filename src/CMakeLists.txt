@@ -32,6 +32,7 @@ qt_add_library(txcore STATIC
     model/DocumentSettings.cpp model/DocumentSettings.h
     model/TXFile.cpp         model/TXFile.h
     model/TeXQuotes.cpp      model/TeXQuotes.h
+    model/TextEditor.cpp     model/TextEditor.h
     layout/Typesetter.cpp    layout/Typesetter.h
 
     # A document and its undo history use no widgets, so they are here too, where the
@@ -79,6 +80,7 @@ qt_add_executable(TX
     ui/DocumentWindow.cpp    ui/DocumentWindow.h
     ui/Menus.cpp             ui/Menus.h
     ui/PageCanvas.cpp        ui/PageCanvas.h
+    ui/PageCanvasEditing.cpp
     platform/Platform.h
 )
 

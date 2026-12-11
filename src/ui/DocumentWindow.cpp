@@ -30,8 +30,7 @@ DocumentWindow::DocumentWindow(QWidget *parent)
     setCentralWidget(m_scroll);
 
     // Qt idiom: connect(sender, signal, receiver, slot-or-lambda). When the document
-    // changes, the canvas sets it anew; when it is saved or edited, the title shows it.
-    connect(m_document, &Document::changed, this, [this] { m_canvas->setFile(m_document->file()); });
+    // is saved or edited, the title shows it.
     connect(m_document, &Document::modifiedChanged, this, &QWidget::setWindowModified);
     connect(m_document, &Document::pathChanged, this, [this] { updateTitle(); });
 
@@ -42,7 +41,8 @@ DocumentWindow::DocumentWindow(QWidget *parent)
     const int h = screen.height() * 2 / 3;
     resize(h * 85 / 100, h);
 
-    m_canvas->setFile(m_document->file());
+    m_canvas->setDocument(m_document);
+    m_canvas->setFocus();
     updateTitle();
 }
 
@@ -138,14 +138,7 @@ void DocumentWindow::revertToSaved()
 
 void DocumentWindow::insertParagraphs(const QStringList &paragraphs, const QString &title)
 {
-    // At the end of the text for now; at the insertion point once there is one (Phase 6).
-    TXFile changed = m_document->file();
-    const bool empty = changed.text.isEmpty();
-    const QString added = (empty ? QString() : QString("\n")) + paragraphs.join('\n');
-    changed.text += added;
-    if (!changed.styles.isEmpty())                       // plain type for the new text
-        changed.styles.resize(changed.text.size());
-    m_document->change(title, changed);
+    m_canvas->insertParagraphs(paragraphs, title);
 }
 
 bool DocumentWindow::closeDocument()

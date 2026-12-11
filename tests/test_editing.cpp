@@ -1,0 +1,152 @@
+// Tests of editing: typing with TeX's rules, deleting, paragraphs and their settings.
+
+#include "model/TextEditor.h"
+
+#include <QTest>
+
+class TestEditing : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void typing();
+    void spaces();
+    void dashesAndQuotes();
+    void deleting();
+    void paragraphs();
+    void styles();
+    void paste();
+};
+
+namespace {
+
+// Type `keys` into an empty document and return its text.
+QString typed(const QString &keys)
+{
+    TXFile file;
+    TextEditor e(file, 0, 0);
+    e.type(keys);
+    return file.text;
+}
+
+}  // namespace
+
+void TestEditing::typing()
+{
+    TXFile file;
+    file.text = "Hello world";
+    TextEditor e(file, 5, 5);
+    e.type(",");
+    QCOMPARE(file.text, QString("Hello, world"));
+    QCOMPARE(e.caret(), 6);
+    // Typing replaces the selection.
+    TextEditor f(file, 7, 12);
+    f.type("there");
+    QCOMPARE(file.text, QString("Hello, there"));
+    QCOMPARE(f.caret(), 12);
+    QVERIFY(!f.hasSelection());
+}
+
+void TestEditing::spaces()
+{
+    QCOMPARE(typed(" a  b"), QString("a b"));                   // no space first, none doubled
+    QCOMPARE(typed("Mr.  Smith"), QString("Mr. Smith")); // a tie replaces the space
+    QCOMPARE(typed("a\n b"), QString("a\nb"));                  // nor at a paragraph's start
+    // Replacing a word keeps one space on each side.
+    TXFile file;
+    file.text = "one two three";
+    TextEditor e(file, 4, 7);
+    e.type("2");
+    QCOMPARE(file.text, QString("one 2 three"));
+    TextEditor d(file, 4, 6);
+    d.deleteSelection();
+    QCOMPARE(file.text, QString("one three"));
+}
+
+void TestEditing::dashesAndQuotes()
+{
+    QCOMPARE(typed("pages 1--9"), QString("pages 1–9"));
+    QCOMPARE(typed("so---then"), QString("so—then"));
+    QCOMPARE(typed("``Don't,'' `no'"), QString("“Don’t,” ‘no’"));
+}
+
+void TestEditing::deleting()
+{
+    TXFile file;
+    file.text = "ab́c";                       // b with a combining accent
+    TextEditor e(file, 3, 3);
+    QVERIFY(e.deleteBackward());                   // the accent goes with its letter
+    QCOMPARE(file.text, QString("ac"));
+    QCOMPARE(e.caret(), 1);
+    QVERIFY(e.deleteForward());
+    QCOMPARE(file.text, QString("a"));
+    QVERIFY(!e.deleteForward());
+    TextEditor start(file, 0, 0);
+    QVERIFY(!start.deleteBackward());
+    // Deleting the word between two spaces leaves one.
+    file.text = "one two three";
+    TextEditor w(file, 7, 7);
+    for (int i = 0; i < 3; ++i)
+        w.deleteBackward();
+    QCOMPARE(file.text, QString("one three"));
+}
+
+void TestEditing::paragraphs()
+{
+    TXFile file;
+    file.text = "First paragraph";
+    ParagraphOverrides big;
+    big.fontSize = 20 * kSpPerPoint;
+    big.pageBreakBefore = PageBreak::LeaveSpace;
+    file.paragraphs = {big};
+    TextEditor e(file, 5, 5);
+    e.newParagraph();
+    QCOMPARE(file.text, QString("First\nparagraph"));         // the space went
+    QCOMPARE(file.paragraphs.size(), 2);
+    QCOMPARE(file.paragraphs[1]->fontSize, 20 * kSpPerPoint);   // the new one has the size
+    QVERIFY(!file.paragraphs[1]->pageBreakBefore);              // but not the page break
+    QVERIFY(file.paragraphs[0]->pageBreakBefore);
+
+    // Delete at the start of the second: its page break goes first, then the paragraphs join.
+    file.paragraphs[1]->pageBreakBefore = PageBreak::Column;
+    TextEditor d(file, 6, 6);
+    QVERIFY(d.deleteBackward());
+    QCOMPARE(file.text, QString("First\nparagraph"));
+    QVERIFY(!file.paragraphs[1]->pageBreakBefore);
+    QVERIFY(d.deleteBackward());
+    QCOMPARE(file.text, QString("Firstparagraph"));
+    QCOMPARE(file.paragraphs.size(), 1);
+}
+
+void TestEditing::styles()
+{
+    TXFile file;
+    file.text = "ab";
+    CharacterOverrides bold;
+    bold.bold = true;
+    file.styles = {bold, std::nullopt};
+    TextEditor e(file, 1, 1);
+    e.type("xy");                                  // after a bold letter: bold
+    QCOMPARE(file.text, QString("axyb"));
+    QCOMPARE(file.styles.size(), 4);
+    QVERIFY(file.styles[1]->bold == true && file.styles[2]->bold == true);
+    QVERIFY(!file.styles[3]);
+    TextEditor d(file, 1, 3);
+    d.deleteSelection();
+    QCOMPARE(file.styles.size(), 2);
+}
+
+void TestEditing::paste()
+{
+    TXFile file;
+    file.text = "ab";
+    TextEditor e(file, 1, 1);
+    e.paste("one\r\ntwo ``quoted''\n");
+    QCOMPARE(file.text, QString("aone\ntwo “quoted”b"));
+    QCOMPARE(e.caret(), int(file.text.size()) - 1);
+    TextEditor s(file, 1, 4);
+    QCOMPARE(s.selectedText(), QString("one"));
+}
+
+QTEST_MAIN(TestEditing)
+#include "test_editing.moc"

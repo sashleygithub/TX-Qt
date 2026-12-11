@@ -1,0 +1,524 @@
+// PageCanvas, continued: the insertion point, the selection, and editing the text with
+// the keyboard and mouse (the second half of PageCanvasView.swift).
+
+#include "ui/PageCanvas.h"
+
+#include "model/TextEditor.h"
+#include "ui/Document.h"
+
+#include <QApplication>
+#include <QClipboard>
+#include <QInputMethodEvent>
+#include <QKeyEvent>
+#include <QMouseEvent>
+#include <QPainter>
+#include <QScrollArea>
+#include <QTextBoundaryFinder>
+
+#include <cmath>
+
+namespace {
+
+constexpr double kGap = 24;     // pixels of gray around and between the pages (as in PageCanvas.cpp)
+
+double spToBp(Scaled sp)
+{
+    return double(sp) / kSpPerPoint * 7200.0 / 7227.0;
+}
+
+Scaled bpToSp(double bp)
+{
+    return Scaled(std::llround(bp * kSpPerPoint * 7227.0 / 7200.0));
+}
+
+}  // namespace
+
+// MARK: - The document
+
+void PageCanvas::setDocument(Document *document)
+{
+    m_document = document;
+    // Each change to the document (typing, Undo, Revert, opening it) lays it out again.
+    connect(document, &Document::changed, this, [this] {
+        layOut(m_document->file());
+        const int size = int(m_file.text.size());
+        m_caret = std::min(m_caret, size);
+        m_anchor = std::min(m_anchor, size);
+        update();
+    });
+    layOut(document->file());
+}
+
+// MARK: - Where things are
+
+int PageCanvas::lineOf(int position) const
+{
+    // The last line that starts at or before the position. Where a line breaks at a
+    // space, the place before the space is at the end of the line and the place after
+    // it at the start of the next.
+    const QList<Typesetter::PlacedLine> &lines = m_typesetter.lines();
+    int found = 0;
+    for (int i = 0; i < lines.size(); ++i) {
+        if (lines[i].paragraphStart + lines[i].line.start > position)
+            break;
+        found = i;
+    }
+    return found;
+}
+
+Scaled PageCanvas::xOf(int position, const Typesetter::PlacedLine &placed) const
+{
+    // The distance from the column's left edge of the place after `position`
+    // characters of the paragraph, on a line that holds it.
+    for (const LineItem &item : placed.line.items) {
+        if (item.kind == LineItem::Kind::Indent || item.kind == LineItem::Kind::Label)
+            continue;                    // the insertion point goes after the indent and a number
+        if (position <= item.start)
+            return item.x;
+        if (position < item.start + item.length) {
+            if (item.kind == LineItem::Kind::Word) {
+                const LineBuilder &b = item.builder ? *item.builder : *placed.builder;
+                return item.x + b.offset(item.text, position - item.start);
+            }
+            return item.x;
+        }
+    }
+    return placed.line.width;
+}
+
+int PageCanvas::positionAtX(Scaled x, const Typesetter::PlacedLine &placed) const
+{
+    // The place on a line nearest to `x`, as a position in the paragraph.
+    for (const LineItem &item : placed.line.items) {
+        if (x >= item.x + item.width)
+            continue;
+        if (item.kind == LineItem::Kind::Indent || item.kind == LineItem::Kind::Label)
+            continue;
+        if (item.kind == LineItem::Kind::Word) {
+            const LineBuilder &b = item.builder ? *item.builder : *placed.builder;
+            // (min: a hyphen added at a line break isn't a character of the text.)
+            return item.start + std::min(item.length, b.characters(item.text, x - item.x));
+        }
+        return x < item.x + item.width / 2 ? item.start : item.start + item.length;   // the nearer side
+    }
+    return placed.line.end;
+}
+
+int PageCanvas::positionAt(const QPointF &point) const
+{
+    const QList<Typesetter::PlacedLine> &lines = m_typesetter.lines();
+    if (lines.isEmpty())
+        return 0;
+    const double k = scale();
+    // Which page: the one the point is on, or the nearest.
+    const double stride = m_pageHeight * k + kGap;
+    const int page = std::clamp(int(std::floor((point.y() - kGap / 2) / stride)), 0, m_typesetter.pageCount() - 1);
+    const QRectF rect = pageRect(page);
+    const Scaled x = bpToSp((point.x() - rect.left()) / k);
+    const Scaled y = bpToSp((point.y() - rect.top()) / k);
+
+    // The page's lines; on a page without any (left blank), the end of the page before.
+    int first = -1, last = -1;
+    for (int i = 0; i < lines.size(); ++i) {
+        if (lines[i].page == page) {
+            if (first < 0)
+                first = i;
+            last = i;
+        }
+    }
+    if (first < 0) {
+        int before = 0;
+        for (int i = 0; i < lines.size(); ++i)
+            if (lines[i].page < page)
+                before = i;
+        return lines[before].paragraphStart + lines[before].line.end;
+    }
+    // The column the point is in, or the nearest.
+    int column = lines[first].column;
+    Scaled distance = std::numeric_limits<Scaled>::max();
+    for (int i = first; i <= last; ++i) {
+        const Typesetter::PlacedLine &l = lines[i];
+        const Scaled d = x < l.left ? l.left - x : (x > l.left + l.measure ? x - l.left - l.measure : 0);
+        if (d < distance) {
+            distance = d;
+            column = l.column;
+        }
+    }
+    // The first line in it whose letters reach below the point; or the last.
+    int chosen = -1;
+    for (int i = first; i <= last; ++i) {
+        const Typesetter::PlacedLine &l = lines[i];
+        if (l.column != column)
+            continue;
+        chosen = i;
+        if (y <= l.baseline() + l.lineSpacing / 4)
+            break;
+    }
+    const Typesetter::PlacedLine &l = lines[chosen];
+    return l.paragraphStart + positionAtX(x - l.left, l);
+}
+
+QRectF PageCanvas::lineRect(const Typesetter::PlacedLine &l, Scaled x0, Scaled x1, double k) const
+{
+    // A band across part of a line, a line spacing tall, its baseline three quarters down.
+    const QRectF page = pageRect(l.page);
+    const double top = page.top() + spToBp(l.baseline() - l.lineSpacing * 3 / 4) * k;
+    return QRectF(page.left() + spToBp(l.left + x0) * k, top, std::max(1.0, spToBp(x1 - x0) * k),
+                  spToBp(l.lineSpacing) * k);
+}
+
+QRectF PageCanvas::caretRect() const
+{
+    const QList<Typesetter::PlacedLine> &lines = m_typesetter.lines();
+    if (lines.isEmpty())
+        return QRectF();
+    const Typesetter::PlacedLine &l = lines[lineOf(m_caret)];
+    const Scaled x = xOf(m_caret - l.paragraphStart, l);
+    QRectF r = lineRect(l, x, x, scale());
+    r.setWidth(std::max(1.0, std::round(scale())));   // a hairline, a pixel or two wide
+    return r;
+}
+
+// MARK: - Drawing
+
+void PageCanvas::drawSelection(QPainter &p, double k)
+{
+    if (!hasSelection())
+        return;
+    const int from = std::min(m_caret, m_anchor), to = std::max(m_caret, m_anchor);
+    // The Mac's text-selection color when TX has the keyboard; gray when it doesn't.
+    const QColor color = hasFocus() ? palette().color(QPalette::Highlight).lighter(160) : QColor(212, 212, 212);
+    for (const Typesetter::PlacedLine &l : m_typesetter.lines()) {
+        const int start = l.paragraphStart + l.line.start, end = l.paragraphStart + l.line.end;
+        if (to <= start || from > end || (from == end && !l.line.endsParagraph))
+            continue;
+        const Scaled x0 = xOf(std::max(from, start) - l.paragraphStart, l);
+        // A selection that goes on past the line's end fills the rest of its column.
+        const Scaled x1 = to > end ? l.measure : xOf(to - l.paragraphStart, l);
+        p.fillRect(lineRect(l, x0, x1, k), color);
+    }
+}
+
+void PageCanvas::drawCaret(QPainter &p, double k)
+{
+    Q_UNUSED(k);
+    if (!hasFocus() || hasSelection())
+        return;
+    const QRectF r = caretRect();
+    // What the input method is composing (the accent of Option-E), underlined at the
+    // insertion point until the letter comes.
+    if (!m_preedit.isEmpty()) {
+        const Typesetter::PlacedLine &l = m_typesetter.lines()[lineOf(m_caret)];
+        QFont font = l.builder->shaper().designFont();
+        font.setPixelSize(std::max(1, int(spToBp(l.builder->spec().size) * scale())));
+        p.setFont(font);
+        p.setPen(Qt::black);
+        const QPointF at(r.left(), r.top() + r.height() * 3 / 4);
+        p.drawText(at, m_preedit);
+        p.drawLine(at + QPointF(0, 2), at + QPointF(QFontMetricsF(font).horizontalAdvance(m_preedit), 2));
+        return;
+    }
+    if (m_caretOn)
+        p.fillRect(r, Qt::black);
+}
+
+// MARK: - Editing
+
+void PageCanvas::edit(const QString &title, bool typing, const std::function<bool(TextEditor &)> &change)
+{
+    if (!m_document)
+        return;
+    TXFile changed = m_document->file();       // a copy, changed and then handed back
+    TextEditor editor(changed, m_caret, m_anchor);
+    if (!change(editor)) {
+        QApplication::beep();                  // nothing to do (Delete at the very start)
+        return;
+    }
+    m_caret = editor.caret();
+    m_anchor = editor.anchor();
+    m_goalX = -1;
+    m_document->change(title, changed, typing);    // lays out again (see setDocument)
+    showCaret();
+}
+
+void PageCanvas::moveCaret(int position, bool extend)
+{
+    m_caret = std::clamp(position, 0, int(m_file.text.size()));
+    if (!extend)
+        m_anchor = m_caret;
+    if (m_document)
+        m_document->endTyping();               // typing after this is a new change for Undo
+    showCaret();
+    update();
+}
+
+void PageCanvas::showCaret()
+{
+    m_caretOn = true;
+    m_blink.start();                           // restart: no blink just after a key
+    update();
+    // Scroll the insertion point into view, once the canvas has its new size.
+    QTimer::singleShot(0, this, [this] {
+        auto *scroll = parentWidget() ? qobject_cast<QScrollArea *>(parentWidget()->parentWidget()) : nullptr;
+        if (!scroll)
+            return;
+        const QRectF r = caretRect();
+        scroll->ensureVisible(int(r.center().x()), int(r.center().y()), 40, int(r.height() + 40));
+    });
+}
+
+int PageCanvas::lineMove(int position, int by)
+{
+    const QList<Typesetter::PlacedLine> &lines = m_typesetter.lines();
+    if (lines.isEmpty())
+        return position;
+    const int now = lineOf(position);
+    const Typesetter::PlacedLine &here = lines[now];
+    if (m_goalX < 0)                           // the column to keep to, from the first move
+        m_goalX = here.left + xOf(position - here.paragraphStart, here);
+    const int target = now + by;
+    if (target < 0)
+        return 0;
+    if (target >= lines.size())
+        return int(m_file.text.size());
+    const Typesetter::PlacedLine &there = lines[target];
+    return there.paragraphStart + positionAtX(m_goalX - there.left, there);
+}
+
+int PageCanvas::wordBoundary(int position, bool forward) const
+{
+    // Option-arrow (Ctrl-arrow elsewhere): to the end of this word or the next, or
+    // the start of this one or the one before.
+    const QString &text = m_file.text;
+    auto letter = [&](int i) { return i >= 0 && i < text.size() && text[i].isLetterOrNumber(); };
+    int p = position;
+    if (forward) {
+        while (p < text.size() && !letter(p))
+            ++p;
+        while (p < text.size() && (letter(p) || ((text[p] == '\'' || text[p] == QChar(0x2019)) && letter(p + 1))))
+            ++p;
+    } else {
+        while (p > 0 && !letter(p - 1))
+            --p;
+        while (p > 0 && (letter(p - 1) || ((text[p - 1] == '\'' || text[p - 1] == QChar(0x2019)) && letter(p - 2))))
+            --p;
+    }
+    return p;
+}
+
+void PageCanvas::keyPressEvent(QKeyEvent *event)
+{
+    const QList<Typesetter::PlacedLine> &lines = m_typesetter.lines();
+    const int from = std::min(m_caret, m_anchor), to = std::max(m_caret, m_anchor);
+    const QString &text = m_file.text;
+    const bool lineReset = !(event->matches(QKeySequence::MoveToNextLine) || event->matches(QKeySequence::MoveToPreviousLine)
+                             || event->matches(QKeySequence::SelectNextLine) || event->matches(QKeySequence::SelectPreviousLine));
+    if (lineReset)
+        m_goalX = -1;
+    const Typesetter::PlacedLine *line = lines.isEmpty() ? nullptr : &lines[lineOf(m_caret)];
+
+    // Qt idiom: QKeyEvent::matches compares the key with the system's own binding for
+    // a standard action, so these are the Mac's keys on the Mac (Command-Left for the
+    // start of the line, Option-Left for the word) and Windows' and Linux's elsewhere.
+    // Moving: an arrow with a selection goes to that end of it.
+    if (event->matches(QKeySequence::MoveToPreviousChar))
+        moveCaret(hasSelection() ? from : TextEditor::previousCharacter(text, m_caret), false);
+    else if (event->matches(QKeySequence::MoveToNextChar))
+        moveCaret(hasSelection() ? to : TextEditor::nextCharacter(text, m_caret), false);
+    else if (event->matches(QKeySequence::SelectPreviousChar))
+        moveCaret(TextEditor::previousCharacter(text, m_caret), true);
+    else if (event->matches(QKeySequence::SelectNextChar))
+        moveCaret(TextEditor::nextCharacter(text, m_caret), true);
+    else if (event->matches(QKeySequence::MoveToPreviousWord))
+        moveCaret(wordBoundary(m_caret, false), false);
+    else if (event->matches(QKeySequence::MoveToNextWord))
+        moveCaret(wordBoundary(m_caret, true), false);
+    else if (event->matches(QKeySequence::SelectPreviousWord))
+        moveCaret(wordBoundary(m_caret, false), true);
+    else if (event->matches(QKeySequence::SelectNextWord))
+        moveCaret(wordBoundary(m_caret, true), true);
+    else if (event->matches(QKeySequence::MoveToPreviousLine))
+        moveCaret(lineMove(m_caret, -1), false);
+    else if (event->matches(QKeySequence::MoveToNextLine))
+        moveCaret(lineMove(m_caret, 1), false);
+    else if (event->matches(QKeySequence::SelectPreviousLine))
+        moveCaret(lineMove(m_caret, -1), true);
+    else if (event->matches(QKeySequence::SelectNextLine))
+        moveCaret(lineMove(m_caret, 1), true);
+    else if (line && event->matches(QKeySequence::MoveToStartOfLine))
+        moveCaret(line->paragraphStart + line->line.start, false);
+    else if (line && event->matches(QKeySequence::MoveToEndOfLine))
+        moveCaret(line->paragraphStart + line->line.end, false);
+    else if (line && event->matches(QKeySequence::SelectStartOfLine))
+        moveCaret(line->paragraphStart + line->line.start, true);
+    else if (line && event->matches(QKeySequence::SelectEndOfLine))
+        moveCaret(line->paragraphStart + line->line.end, true);
+    else if (event->matches(QKeySequence::MoveToStartOfBlock))
+        moveCaret(int(text.lastIndexOf('\n', std::max(0, m_caret - 1)) + 1), false);
+    else if (event->matches(QKeySequence::MoveToEndOfBlock))
+        moveCaret(text.indexOf('\n', m_caret) < 0 ? int(text.size()) : int(text.indexOf('\n', m_caret)), false);
+    else if (event->matches(QKeySequence::MoveToStartOfDocument))
+        moveCaret(0, false);
+    else if (event->matches(QKeySequence::MoveToEndOfDocument))
+        moveCaret(int(text.size()), false);
+    else if (event->matches(QKeySequence::SelectStartOfDocument))
+        moveCaret(0, true);
+    else if (event->matches(QKeySequence::SelectEndOfDocument))
+        moveCaret(int(text.size()), true);
+    else if (event->matches(QKeySequence::MoveToPreviousPage))
+        moveCaret(lineMove(m_caret, -40), false);
+    else if (event->matches(QKeySequence::MoveToNextPage))
+        moveCaret(lineMove(m_caret, 40), false);
+    // Editing.
+    else if (event->key() == Qt::Key_Backspace && (event->modifiers() & Qt::AltModifier))
+        edit(tr("Typing"), true, [this](TextEditor &e) {   // Option-Delete: the word before
+            if (!e.hasSelection())
+                e.select(wordBoundary(m_caret, false), m_caret);
+            return e.deleteSelection() || e.deleteBackward();
+        });
+    else if (event->key() == Qt::Key_Backspace)
+        edit(tr("Typing"), true, [](TextEditor &e) { return e.deleteBackward(); });
+    else if (event->matches(QKeySequence::Delete))
+        edit(tr("Typing"), true, [](TextEditor &e) { return e.deleteForward(); });
+    else if (event->matches(QKeySequence::InsertLineSeparator))
+        edit(tr("Typing"), true, [](TextEditor &e) {     // Shift-Return: LaTeX's \\ (a line break)
+            e.type(QString(QChar(LineBuilder::newline)));
+            return true;
+        });
+    else if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter)
+        edit(tr("Typing"), true, [](TextEditor &e) {
+            e.newParagraph();
+            return true;
+        });
+    else if (!event->text().isEmpty() && event->text()[0].isPrint()
+             && !(event->modifiers() & (Qt::ControlModifier | Qt::MetaModifier))) {
+        const QString typed = event->text();
+        edit(tr("Typing"), true, [typed](TextEditor &e) {
+            e.type(typed);
+            return true;
+        });
+    } else {
+        QWidget::keyPressEvent(event);         // not ours: up to the window (and its menus)
+    }
+}
+
+void PageCanvas::mousePressEvent(QMouseEvent *event)
+{
+    if (event->button() != Qt::LeftButton)
+        return;
+    setFocus();
+    m_goalX = -1;
+    // Shift-click extends the selection to the click.
+    moveCaret(positionAt(event->position()), event->modifiers() & Qt::ShiftModifier);
+}
+
+void PageCanvas::mouseMoveEvent(QMouseEvent *event)
+{
+    // Dragging selects from where the button went down.
+    if (event->buttons() & Qt::LeftButton)
+        moveCaret(positionAt(event->position()), true);
+}
+
+void PageCanvas::mouseDoubleClickEvent(QMouseEvent *event)
+{
+    // A double-click selects the word.
+    const int at = positionAt(event->position());
+    const int start = wordBoundary(std::min(at + 1, int(m_file.text.size())), false);
+    const int end = wordBoundary(start, true);
+    m_anchor = start;
+    moveCaret(end, true);
+}
+
+void PageCanvas::focusInEvent(QFocusEvent *event)
+{
+    QWidget::focusInEvent(event);
+    showCaret();
+}
+
+void PageCanvas::focusOutEvent(QFocusEvent *event)
+{
+    QWidget::focusOutEvent(event);
+    m_blink.stop();
+    update();
+}
+
+void PageCanvas::inputMethodEvent(QInputMethodEvent *event)
+{
+    m_preedit = event->preeditString();
+    const QString commit = event->commitString();
+    // The Mac's accent menu (holding a letter down) replaces the letter just typed.
+    if (event->replacementLength() > 0) {
+        m_anchor = std::max(0, m_caret + event->replacementStart());
+        m_caret = std::min(int(m_file.text.size()), m_anchor + event->replacementLength());
+    }
+    if (!commit.isEmpty())
+        edit(tr("Typing"), true, [commit](TextEditor &e) {
+            e.type(commit);
+            return true;
+        });
+    update();
+}
+
+QVariant PageCanvas::inputMethodQuery(Qt::InputMethodQuery query) const
+{
+    switch (query) {
+    case Qt::ImEnabled:
+        return true;
+    case Qt::ImCursorRectangle:              // where pop-ups such as the accent menu go
+        return caretRect().toRect();
+    case Qt::ImCursorPosition:
+        return m_caret;
+    case Qt::ImAnchorPosition:
+        return m_anchor;
+    default:
+        return QWidget::inputMethodQuery(query);
+    }
+}
+
+// MARK: - The Edit menu
+
+void PageCanvas::copy()
+{
+    if (!hasSelection())
+        return;
+    TXFile file = m_file;
+    QApplication::clipboard()->setText(TextEditor(file, m_caret, m_anchor).selectedText());
+}
+
+void PageCanvas::cut()
+{
+    if (!hasSelection())
+        return;
+    copy();
+    edit(tr("Cut"), false, [](TextEditor &e) { return e.deleteSelection(); });
+}
+
+void PageCanvas::paste()
+{
+    const QString text = QApplication::clipboard()->text();
+    if (text.isEmpty())
+        return;
+    edit(tr("Paste"), false, [text](TextEditor &e) {
+        e.paste(text);
+        return true;
+    });
+}
+
+void PageCanvas::selectAll()
+{
+    m_anchor = 0;
+    moveCaret(int(m_file.text.size()), true);
+}
+
+void PageCanvas::insertParagraphs(const QStringList &paragraphs, const QString &title)
+{
+    // As whole paragraphs: after the paragraph the insertion point is in.
+    const qsizetype next = m_file.text.indexOf('\n', m_caret);
+    const int end = next < 0 ? int(m_file.text.size()) : int(next);
+    const bool empty = m_file.text.isEmpty();
+    edit(title, false, [paragraphs, end, empty](TextEditor &e) {
+        e.select(end, end);
+        e.paste((empty ? QString() : QString("\n")) + paragraphs.join('\n'));
+        return true;
+    });
+}

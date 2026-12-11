@@ -149,10 +149,10 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     redoAction->setShortcut(QKeySequence::Redo);
     edit->addAction(redoAction);
     edit->addSeparator();
-    add(edit, QObject::tr("Cut"), QKeySequence::Cut);
-    add(edit, QObject::tr("Copy"), QKeySequence::Copy);
-    add(edit, QObject::tr("Paste"), QKeySequence::Paste);
-    add(edit, QObject::tr("Select All"), QKeySequence::SelectAll);
+    add(edit, QObject::tr("Cut"), QKeySequence::Cut, [window] { window->canvas()->cut(); });
+    add(edit, QObject::tr("Copy"), QKeySequence::Copy, [window] { window->canvas()->copy(); });
+    add(edit, QObject::tr("Paste"), QKeySequence::Paste, [window] { window->canvas()->paste(); });
+    add(edit, QObject::tr("Select All"), QKeySequence::SelectAll, [window] { window->canvas()->selectAll(); });
     edit->addSeparator();
     QMenu *find = edit->addMenu(QObject::tr("Find"));
     add(find, QObject::tr("Find…"), key(Cmd, Qt::Key_F));

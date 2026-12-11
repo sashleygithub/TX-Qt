@@ -15,18 +15,37 @@
 class SnapshotCommand : public QUndoCommand
 {
 public:
-    SnapshotCommand(Document *document, const QString &title, const TXFile &before, const TXFile &after)
-        : QUndoCommand(title), m_document(document), m_before(before), m_after(after)
+    // `run` is the typing run the change belongs to, or -1 if it isn't typing.
+    SnapshotCommand(Document *document, const QString &title, const TXFile &before, const TXFile &after, int run)
+        : QUndoCommand(title), m_document(document), m_before(before), m_after(after), m_run(run)
     {
+    }
+
+    // The stack offers each new command to the one before it, if both have the same
+    // id (not -1). Typing in the same run joins the command before: one Undo for all.
+    int id() const override { return m_run >= 0 ? 1 : -1; }
+    bool mergeWith(const QUndoCommand *other) override
+    {
+        // static_cast: we know it is one of ours, as a C cast would assume.
+        const auto *next = static_cast<const SnapshotCommand *>(other);
+        if (next->m_run != m_run)
+            return false;
+        m_after = next->m_after;
+        return true;
     }
 
     // The stack calls redo() as the command is pushed, and again on each Redo.
     void redo() override { m_document->setFile(m_after); }
-    void undo() override { m_document->setFile(m_before); }
+    void undo() override
+    {
+        m_document->setFile(m_before);
+        m_document->endTyping();        // typing after an Undo starts a change of its own
+    }
 
 private:
     Document *m_document;
     TXFile m_before, m_after;
+    int m_run;
 };
 
 Document::Document(QObject *parent)
@@ -46,9 +65,14 @@ bool Document::isModified() const
     return !m_undo->isClean();
 }
 
-void Document::change(const QString &title, const TXFile &changed)
+void Document::change(const QString &title, const TXFile &changed, bool typing)
 {
-    m_undo->push(new SnapshotCommand(this, title, m_file, changed));   // the stack owns it now
+    if (!typing)
+        endTyping();
+    // The stack owns the command now.
+    m_undo->push(new SnapshotCommand(this, title, m_file, changed, typing ? m_typingRun : -1));
+    if (!typing)
+        endTyping();
 }
 
 void Document::setFile(const TXFile &file)

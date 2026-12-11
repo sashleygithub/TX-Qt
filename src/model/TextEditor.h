@@ -1,0 +1,78 @@
+// Editing a document's text as the user types: the insertion point, the selection,
+// and the changes that keep each character's settings and each paragraph's in step
+// with the text. TeX's habits are kept as the Swift TX keeps them (PageCanvasView's
+// insertText, deleteBackward and friends):
+//
+// - a space at the start of a paragraph, or a second space in a row, is ignored, as
+//   TeX ignores it (a tie or control space takes the place of a plain space);
+// - -- becomes an en dash and --- an em dash;
+// - ` and ' become ‘ and ’, and `` and '' become “ and ”.
+//
+// Positions count UTF-16 units of the text (QString's), with paragraphs separated by
+// "\n". The editor works on a TXFile that the caller owns, through a reference.
+
+#pragma once
+
+#include "model/TXFile.h"
+
+class TextEditor
+{
+public:
+    // C++ idiom: `TXFile &file` stores a reference: the editor changes the caller's
+    // file itself (as a TXFile * would in C), and must not outlive it.
+    TextEditor(TXFile &file, int caret, int anchor);
+
+    int caret() const { return m_caret; }
+    int anchor() const { return m_anchor; }
+    bool hasSelection() const { return m_anchor != m_caret; }
+    int selectionStart() const { return std::min(m_caret, m_anchor); }
+    int selectionEnd() const { return std::max(m_caret, m_anchor); }
+    void select(int anchor, int caret);
+
+    // The settings new characters get: those of the character before the insertion
+    // point (or after it, at the start of a paragraph), without a box or note of its own.
+    CharStyle typingStyle() const;
+
+    // Typed text (in place of the selection), with TeX's rules for spaces, dashes and quotes.
+    void type(const QString &typed);
+    // Return: a new paragraph, with the settings of the one it was split from (but not
+    // its page break, heading-only extras and so on).
+    void newParagraph();
+    // Delete (Backspace) and Forward Delete: the selection, or one whole character.
+    // False if there was nothing to delete.
+    bool deleteBackward();
+    bool deleteForward();
+    // Take out the selection; false if there was none.
+    bool deleteSelection(bool tidy = true);
+    // Pasted plain text: Return or line feeds between paragraphs, TeX's quotes curly.
+    void paste(const QString &text);
+
+    // The selection as plain text (TX's special characters turned into their nearest
+    // plain equivalents).
+    QString selectedText() const;
+    static QString plainText(const QString &text);
+
+    // The whole letter before/after a position (an accent typed as its own character
+    // goes with its letter), as QTextBoundaryFinder's grapheme boundaries give them.
+    static int previousCharacter(const QString &text, int position);
+    static int nextCharacter(const QString &text, int position);
+
+    // The low-level change: characters [from, to) replaced by `text`, which gets
+    // `style`; the styles and paragraph settings follow.
+    void replace(int from, int to, const QString &text, const CharStyle &style);
+
+private:
+    QChar at(int i) const { return i >= 0 && i < m_file.text.size() ? m_file.text[i] : QChar(); }
+    int paragraphAt(int position) const;     // which paragraph a position is in
+    void matchParagraphs();                  // one entry of settings per paragraph
+    void insertCharacter(QChar c, const CharStyle &style);
+    void removeBefore();
+    void removeAfter();
+    void tidySpaces();
+    void makeDash();
+    void makeQuote();
+
+    TXFile &m_file;
+    int m_caret;
+    int m_anchor;
+};

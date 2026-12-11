@@ -1,12 +1,18 @@
-// The gray work area with the page on it (PageCanvasView in the Swift TX). For now it
-// draws the document's pages, one below the other, with their text and margin
-// guides; editing comes in Phase 6.
+// The gray work area with the pages on it (PageCanvasView in the Swift TX): the
+// document's pages, one below the other, with their text, the insertion point and
+// the selection. Typing, clicking and the arrow keys edit the text right on the page.
+//
+// The drawing is in PageCanvas.cpp and the editing in PageCanvasEditing.cpp: C++ lets
+// one class's methods be written in several files, as an Objective-C category does.
 
 #pragma once
 
 #include "layout/Typesetter.h"
 
+#include <QTimer>
 #include <QWidget>
+
+class Document;
 
 class PageCanvas : public QWidget
 {
@@ -25,8 +31,17 @@ public:
     bool showMarginGuides() const { return m_showMarginGuides; }
     void setShowMarginGuides(bool show);
 
-    // Shows a document: its page size and margins, and its text set in lines.
-    void setFile(const TXFile &file);
+    // The document shown and edited. The canvas lays it out again each time it changes.
+    void setDocument(Document *document);
+
+    // Edit menu: Cut, Copy, Paste, Select All; F11 and F12's sample text, at the
+    // insertion point.
+    void cut();
+    void copy();
+    void paste();
+    void selectAll();
+    void insertParagraphs(const QStringList &paragraphs, const QString &title);
+    bool hasSelection() const { return m_caret != m_anchor; }
 
     // Edit > Insert Lorem Ipsum (F12) and Insert Gettysburg Address (F11): real text
     // to try the spacing and hyphenation on.
@@ -36,6 +51,17 @@ public:
 protected:
     void paintEvent(QPaintEvent *event) override;    // drawRect: in Cocoa
     void resizeEvent(QResizeEvent *event) override;
+    void keyPressEvent(QKeyEvent *event) override;   // keyDown: in Cocoa
+    void mousePressEvent(QMouseEvent *event) override;
+    void mouseMoveEvent(QMouseEvent *event) override;
+    void mouseDoubleClickEvent(QMouseEvent *event) override;
+    void focusInEvent(QFocusEvent *event) override;
+    void focusOutEvent(QFocusEvent *event) override;
+    // Text from the input method: accented letters (Option-E, then E on the Mac),
+    // and the characters of languages typed through one.
+    void inputMethodEvent(QInputMethodEvent *event) override;
+    QVariant inputMethodQuery(Qt::InputMethodQuery query) const override;
+    bool focusNextPrevChild(bool next) override { Q_UNUSED(next); return false; }   // Tab is for the text
 
 private:
     QSize visibleSize() const;
@@ -43,12 +69,40 @@ private:
     QRectF pageRect(int page) const;                 // where page n is (0 = the first), in widget pixels
     void updateMinimumSize();
     void drawText(QPainter &p, double k, const QRect &visible);
+    void drawSelection(QPainter &p, double k);
+    void drawCaret(QPainter &p, double k);
+
+    // Laying out (the document's text and settings) and finding things on the pages.
+    void layOut(const TXFile &file);
+    int lineOf(int position) const;                  // the line the insertion point at `position` is on
+    Scaled xOf(int position, const Typesetter::PlacedLine &line) const;   // from the line's column
+    int positionAtX(Scaled x, const Typesetter::PlacedLine &line) const;
+    int positionAt(const QPointF &point) const;      // a point in the canvas: the nearest place in the text
+    QRectF caretRect() const;                        // in widget pixels
+    QRectF lineRect(const Typesetter::PlacedLine &line, Scaled x0, Scaled x1, double k) const;
+
+    // Editing: the change made by `edit` on a copy of the document, made undoable.
+    // C++ idiom: std::function is a callable (here, a lambda) passed in; it gets the
+    // editor to work with, as a block would.
+    void edit(const QString &title, bool typing, const std::function<bool(class TextEditor &)> &edit);
+    void moveCaret(int position, bool extend);
+    void showCaret();                                // scrolled into view, and not blinking for a moment
+    int lineMove(int position, int lines);           // up or down a line, keeping the column
+    int wordBoundary(int position, bool forward) const;
 
     // The page's size in big points (1/72 inch, the screen's points), from the
     // document's settings in TeX's scaled points.
     double m_pageWidth = 612, m_pageHeight = 792;
 
     Typesetter m_typesetter;                    // the text, set in lines
+    Document *m_document = nullptr;
+    TXFile m_file;                              // the document as last laid out
+    int m_caret = 0;                            // the insertion point (UTF-16 units into the text)
+    int m_anchor = 0;                           // the selection's other end (= m_caret: none)
+    Scaled m_goalX = -1;                        // the column Up and Down keep to
+    bool m_caretOn = true;                      // blinking
+    QTimer m_blink;
+    QString m_preedit;                          // what the input method is composing
 
     ViewSize m_viewSize = ViewSize::FitPage;
     bool m_showMarginGuides = true;
