@@ -5,6 +5,9 @@ function(tx_test name)
     qt_add_executable(${name} ${name}.cpp)
     target_link_libraries(${name} PRIVATE txcore Qt6::Test)
     add_test(NAME ${name} COMMAND ${name})
+    # No screen needed: Qt draws into memory ("offscreen"), so the tests run in CI too.
+    set_tests_properties(${name} PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endfunction()
 
 tx_test(test_engine)
+tx_test(test_fonts)

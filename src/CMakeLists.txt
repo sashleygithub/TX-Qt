@@ -18,16 +18,40 @@ qt_add_library(txcore STATIC
     engine/Units.cpp         engine/Units.h
     engine/TeXArithmetic.cpp engine/TeXArithmetic.h
     engine/Hyphenator.cpp    engine/Hyphenator.h
+
+    layout/Fonts.cpp         layout/Fonts.h
+    layout/FontShaper.cpp    layout/FontShaper.h
 )
 target_include_directories(txcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(txcore PUBLIC Qt6::Core)
+target_link_libraries(txcore PUBLIC Qt6::Core Qt6::Gui)
 tx_warnings(txcore)
 
 # Files compiled into the program, read as ":/hyphen.tex" and so on.
 qt_add_resources(txcore "txdata"
     PREFIX "/"
     BASE ../resources
-    FILES ../resources/hyphen.tex
+    FILES
+        ../resources/hyphen.tex
+        ../resources/fonts/texgyretermes-regular.otf
+        ../resources/fonts/texgyretermes-bold.otf
+        ../resources/fonts/texgyretermes-italic.otf
+        ../resources/fonts/texgyretermes-bolditalic.otf
+        ../resources/fonts/texgyrepagella-regular.otf
+        ../resources/fonts/texgyrepagella-bold.otf
+        ../resources/fonts/texgyrepagella-italic.otf
+        ../resources/fonts/texgyrepagella-bolditalic.otf
+        ../resources/fonts/texgyreheros-regular.otf
+        ../resources/fonts/texgyreheros-bold.otf
+        ../resources/fonts/texgyreheros-italic.otf
+        ../resources/fonts/texgyreheros-bolditalic.otf
+        ../resources/fonts/texgyrecursor-regular.otf
+        ../resources/fonts/texgyrecursor-bold.otf
+        ../resources/fonts/texgyrecursor-italic.otf
+        ../resources/fonts/texgyrecursor-bolditalic.otf
+        ../resources/fonts/lmroman10-regular.otf
+        ../resources/fonts/lmroman10-bold.otf
+        ../resources/fonts/lmroman10-italic.otf
+        ../resources/fonts/lmroman10-bolditalic.otf
 )
 
 qt_add_executable(TX

@@ -1,5 +1,6 @@
 #include "ui/Application.h"
 
+#include "layout/Fonts.h"
 #include "platform/Platform.h"
 #include "ui/DocumentWindow.h"
 
@@ -15,6 +16,8 @@ Application::Application(int &argc, char **argv)
     setApplicationDisplayName("TX");
     setOrganizationName("TX");
     setApplicationVersion(TX_VERSION);
+
+    Fonts::registerBuiltIn();      // TeX Gyre and Latin Modern, inside TX (resources/fonts)
 
     // On the Mac an app stays open with no windows (the Dock icon reopens one).
     setQuitOnLastWindowClosed(!Platform::keepsRunningWithNoWindows());
