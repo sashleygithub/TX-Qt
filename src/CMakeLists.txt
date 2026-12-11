@@ -48,6 +48,7 @@ qt_add_resources(txcore "txdata"
     BASE ../resources
     FILES
         ../resources/hyphen.tex
+        ../resources/icons/TX.png
         ../resources/fonts/texgyretermes-regular.otf
         ../resources/fonts/texgyretermes-bold.otf
         ../resources/fonts/texgyretermes-italic.otf
@@ -86,8 +87,18 @@ qt_add_executable(TX
 if(APPLE)
     target_sources(TX PRIVATE platform/Platform_mac.mm)
     target_link_libraries(TX PRIVATE "-framework AppKit")
+    # The icon goes into TX.app/Contents/Resources; Info.plist names it and the .tx type.
+    set(icon ${CMAKE_CURRENT_SOURCE_DIR}/../resources/icons/TX.icns)
+    target_sources(TX PRIVATE ${icon})
+    set_source_files_properties(${icon} PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    set_target_properties(TX PROPERTIES
+        MACOSX_BUNDLE_ICON_FILE TX.icns
+        MACOSX_BUNDLE_INFO_PLIST ${CMAKE_CURRENT_SOURCE_DIR}/../resources/platform/Info.plist.in)
 else()
     target_sources(TX PRIVATE platform/Platform_generic.cpp)
+endif()
+if(WIN32)
+    target_sources(TX PRIVATE ../resources/platform/TX.rc)    # the icon in TX.exe
 endif()
 
 target_link_libraries(TX PRIVATE txcore Qt6::Gui Qt6::Widgets)

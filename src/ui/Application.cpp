@@ -10,6 +10,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFileOpenEvent>
+#include <QIcon>
 #include <QMenuBar>
 #include <QMessageBox>
 
@@ -20,6 +21,9 @@ Application::Application(int &argc, char **argv)
     setApplicationDisplayName("TX");
     setOrganizationName("TX");
     setApplicationVersion(TX_VERSION);
+
+    // The windows' icon on Linux and Windows (the Mac takes the app's icon from TX.app).
+    setWindowIcon(QIcon(":/icons/TX.png"));
 
     Fonts::registerBuiltIn();      // TeX Gyre and Latin Modern, inside TX (resources/fonts)
 
