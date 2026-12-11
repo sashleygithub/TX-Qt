@@ -148,21 +148,19 @@ void DocumentWindow::insertParagraphs(const QStringList &paragraphs, const QStri
 
 bool DocumentWindow::closeDocument()
 {
-    // A document with a file saves itself as it closes, as the Swift TX does (the
-    // Mac's autosave in place): no "Save changes?" question, and nothing is lost. An
-    // untitled document with something in it asks, since it has nowhere to go yet.
+    // Unsaved changes: ask, as Mac, Linux and Windows programs usually do.
     if (!m_document->isModified())
         return true;
-    if (!m_document->path().isEmpty())
-        return save();
-
-    QMessageBox box(QMessageBox::Warning, tr("TX"), tr("Do you want to save this new document?"),
+    const QString name = m_document->path().isEmpty() ? tr("Untitled")
+                                                      : QFileInfo(m_document->path()).fileName();
+    QMessageBox box(QMessageBox::Warning, tr("TX"),
+                    tr("Do you want to save the changes you made to “%1”?").arg(name),
                     QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel, this);
-    box.setInformativeText(tr("If you don’t save it, it will be lost."));
+    box.setInformativeText(tr("Your changes will be lost if you don’t save them."));
     box.setDefaultButton(QMessageBox::Save);
     box.setWindowModality(Qt::WindowModal);
     switch (box.exec()) {
-    case QMessageBox::Save:    return saveAs();
+    case QMessageBox::Save:    return save();      // Save As… for an untitled document
     case QMessageBox::Discard: return true;
     default:                   return false;
     }
