@@ -22,6 +22,7 @@ private slots:
     void saveOpenUndo();
     void pages();
     void pageBreaksAndColumns();
+    void headersAndFooters();
 };
 
 static const Scaled pt = kSpPerPoint;
@@ -249,6 +250,49 @@ void TestDocument::pageBreaksAndColumns()
     QVERIFY(left > 0 && right > 0);
     QVERIFY(rightDepth <= leftDepth);                     // the last column no taller
     QVERIFY(leftDepth - rightDepth <= 3 * file.settings.lineSpacing);
+}
+
+void TestDocument::headersAndFooters()
+{
+    TXFile file = loremDocument(40);
+    // A chapter, then a section and body text.
+    file.text = "Beginnings\nFirst Steps\n" + file.text;
+    ParagraphOverrides chapter, section;
+    chapter.heading = HeadingStyle::firstSection;
+    section.heading = HeadingStyle::firstSection + 1;
+    file.paragraphs = {chapter, section};
+    file.settings.headers.parts[1] = HeadersFooters::leftMark;        // header, center
+    file.settings.headers.parts[2] = HeadersFooters::rightMark;       // header, right
+    file.settings.headers.parts[4] = HeadersFooters::pageNumberMark;  // footer, center
+    file.settings.headers.roman = true;
+
+    Typesetter t;
+    t.setFile(file);
+    QVERIFY(t.pageCount() >= 2);
+    QCOMPARE(t.headingNumbers({"a", "b", "c"}), QStringList({"1", "1.1", ""}));
+
+    // The chapter's page: the page number alone, centered at the foot.
+    QList<Typesetter::RunningPart> first = t.headersAndFooters(0);
+    QCOMPARE(first.size(), 1);
+    QCOMPARE(first[0].text, QString("i"));
+    const Margins m = t.margins(0);
+    QVERIFY(first[0].baseline > file.settings.pageHeight - m.bottom);
+    const Scaled center = m.left + t.textWidth(0) / 2;
+    QVERIFY(qAbs(first[0].x + first[0].builder->width("i") / 2 - center) <= 1);
+
+    // The next: the chapter and section marks above, the number below.
+    QList<Typesetter::RunningPart> second = t.headersAndFooters(1);
+    QStringList texts;
+    for (const Typesetter::RunningPart &part : second)
+        texts.append(part.text);
+    QCOMPARE(texts, QStringList({"Chapter 1. Beginnings", "1.1. First Steps", "ii"}));
+    QVERIFY(second[0].baseline < m.top);
+    QCOMPARE(second[1].x + second[1].builder->width(second[1].text), m.left + t.textWidth(1));   // flush right
+
+    // A page with no header or footer.
+    file.settings.plainPages = {2};
+    t.setFile(file);
+    QVERIFY(t.headersAndFooters(1).isEmpty());
 }
 
 QTEST_MAIN(TestDocument)

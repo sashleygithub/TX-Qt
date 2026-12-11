@@ -42,7 +42,7 @@ private:
     double scale() const;                            // screen pixels per big point
     QRectF pageRect(int page) const;                 // where page n is (0 = the first), in widget pixels
     void updateMinimumSize();
-    void drawText(QPainter &p, double k, const QRect &visible) const;
+    void drawText(QPainter &p, double k, const QRect &visible);
 
     // The page's size in big points (1/72 inch, the screen's points), from the
     // document's settings in TeX's scaled points.

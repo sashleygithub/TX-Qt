@@ -166,7 +166,7 @@ void PageCanvas::paintEvent(QPaintEvent *event)
     drawText(p, k, event->rect());
 }
 
-void PageCanvas::drawText(QPainter &p, double k, const QRect &visible) const
+void PageCanvas::drawText(QPainter &p, double k, const QRect &visible)
 {
     // Each word is drawn with the font at its design size (units per em pixels, as it
     // was measured), shrunk by the painter to the size on screen. So the letters sit
@@ -189,6 +189,22 @@ void PageCanvas::drawText(QPainter &p, double k, const QRect &visible) const
             p.scale(emBp * k / shaper.unitsPerEm(), emBp * k / shaper.unitsPerEm());
             p.setFont(shaper.designFont());
             p.drawText(QPointF(0, 0), item.text);
+            p.restore();
+        }
+    }
+    // Headers and footers.
+    for (int n = 0; n < m_typesetter.pageCount(); ++n) {
+        const QRectF page = pageRect(n);
+        if (!page.intersects(visible))
+            continue;
+        for (const Typesetter::RunningPart &part : m_typesetter.headersAndFooters(n)) {
+            const FontShaper &shaper = part.builder->shaper();
+            const double emBp = spToBp(part.builder->spec().size);
+            p.save();
+            p.translate(page.left() + spToBp(part.x) * k, page.top() + spToBp(part.baseline) * k);
+            p.scale(emBp * k / shaper.unitsPerEm(), emBp * k / shaper.unitsPerEm());
+            p.setFont(shaper.designFont());
+            p.drawText(QPointF(0, 0), part.text);
             p.restore();
         }
     }

@@ -451,6 +451,7 @@ void Typesetter::balance(int page, QList<PlacedLine> &all) const
 void Typesetter::setFile(const TXFile &file)
 {
     m_settings = file.settings;
+    m_numbering = file.settings.headers;
     m_paragraphs = file.paragraphs;
     m_substitutions.clear();
     const DocumentSettings &document = file.settings;
@@ -637,4 +638,153 @@ void Typesetter::setFile(const TXFile &file)
 
     m_lines = all;
     m_pageCount = all.isEmpty() ? 1 : all.last().page + 1;
+    findMarks(paragraphs);
+}
+
+// MARK: - Headers and footers
+
+QStringList Typesetter::headingNumbers(const QStringList &paragraphs) const
+{
+    // Section 1, 2, 3...; under it 1.1, 1.2...; then 1.1.1. With chapters (the book
+    // class), the chapter comes first: 1, 1.1, 1.1.1, 1.1.1.1. Each section starts the
+    // count of the levels below it again. None for body text, headings 1 to 3, an
+    // unnumbered section (\section*) or a level whose style is unnumbered.
+    const int first = HeadingStyle::firstSection;
+    auto level = [this](int p) { return own(p) ? own(p)->heading.value_or(0) : 0; };
+    bool hasChapters = false;
+    for (int p = 0; p < paragraphs.size(); ++p)
+        hasChapters = hasChapters || level(p) == first;
+    QList<int> counters(HeadingStyle::levels - first + 1, 0);
+    QStringList numbers;
+    for (int p = 0; p < paragraphs.size(); ++p) {
+        const int l = level(p);
+        const bool numbered = l >= first && l <= HeadingStyle::levels
+                              && m_settings.headings.value(l - 1).numbered != false && own(p)->unnumbered != true;
+        if (!numbered) {
+            numbers.append(QString());
+            continue;
+        }
+        const int depth = l - first;                    // 0 chapter, 1 section ...
+        counters[depth] += 1;
+        for (int deeper = depth + 1; deeper < counters.size(); ++deeper)
+            counters[deeper] = 0;
+        QStringList shown;
+        for (int d = hasChapters ? 0 : 1; d <= depth; ++d)
+            shown.append(QString::number(counters[d]));
+        numbers.append(shown.join('.'));
+    }
+    return numbers;
+}
+
+void Typesetter::findMarks(const QStringList &paragraphs)
+{
+    // Where the main matter starts: arabic page numbers from 1 there.
+    m_numbering = m_settings.headers;
+    for (const PlacedLine &line : std::as_const(m_lines)) {
+        const ParagraphStyle o = own(line.paragraph);
+        if (line.isFirstOfParagraph && o && o->mainMatter == true) {
+            m_numbering.mainMatterPage = line.page + 1;     // HeadersFooters counts from 1
+            m_numbering.mainMatterNumber = 1;
+            break;
+        }
+    }
+
+    // \leftmark and \rightmark, as TeX's \botmark and \firstmark give them: a
+    // numbered chapter sets both (\markboth{Chapter 1. Title}{}), a numbered section
+    // the right one (\markright{1.1. Title}). Without chapters, sections and
+    // subsections do. \leftmark is the left mark as of the end of the page;
+    // \rightmark the right mark of the first mark on the page, or the one in force at
+    // its top.
+    const QStringList numbers = headingNumbers(paragraphs);
+    auto level = [this](int p) { return own(p) ? own(p)->heading.value_or(0) : 0; };
+    const int first = HeadingStyle::firstSection;
+    int top = first + 1;
+    for (int p = 0; p < paragraphs.size(); ++p)
+        if (level(p) == first)
+            top = first;
+    m_marks.clear();
+    std::pair<QString, QString> current;
+    int index = 0;
+    for (int page = 0; page < m_pageCount; ++page) {
+        std::optional<std::pair<QString, QString>> firstMark;
+        while (index < m_lines.size() && m_lines[index].page == page) {
+            const PlacedLine &line = m_lines[index++];
+            const int p = line.paragraph;
+            const int l = level(p);
+            if (!line.isFirstOfParagraph || numbers.value(p).isEmpty() || (l != top && l != top + 1))
+                continue;
+            QString title = paragraphs[p];
+            for (char16_t special : {LineBuilder::newline, LineBuilder::lineBreak, LineBuilder::fill,
+                                     LineBuilder::hbox, LineBuilder::indexMark})
+                title.replace(QChar(special), ' ');
+            title.remove(QChar(LineBuilder::footnoteMark));
+            title.remove(QChar(LineBuilder::marginMark));
+            title = title.trimmed();
+            if (l == first)
+                current = {QString("Chapter %1. %2").arg(numbers[p], title), QString()};
+            else if (l == top)
+                current = {QString("%1. %2").arg(numbers[p], title), QString()};
+            else
+                current.second = QString("%1. %2").arg(numbers[p], title);
+            if (!firstMark)
+                firstMark = current;
+        }
+        m_marks.append({current.first, firstMark.value_or(current).second});
+    }
+
+    // Chapters, the contents and the index open on a page in the plain style.
+    m_chapterPages.clear();
+    QSet<int> used;
+    for (const PlacedLine &line : std::as_const(m_lines)) {
+        used.insert(line.page);
+        const ParagraphStyle o = own(line.paragraph);
+        if (line.isFirstOfParagraph && o
+            && (o->heading == HeadingStyle::firstSection || o->contents == true || o->printIndex == true))
+            m_chapterPages.insert(line.page);
+    }
+    m_blankPages.clear();
+    for (int page = 0; page < m_pageCount; ++page)
+        if (!used.contains(page))
+            m_blankPages.insert(page);
+}
+
+QList<Typesetter::RunningPart> Typesetter::headersAndFooters(int page)
+{
+    QList<RunningPart> result;
+    if (!m_numbering.shows(page) || m_settings.plainPages.contains(page + 1) || m_blankPages.contains(page))
+        return result;
+    const Margins m = margins(page);
+    const Scaled width = textWidth(page);
+    LineBuilderPtr body = builder(m_settings.fontName, m_settings.fontSize, m_settings.frenchSpacing, false);
+    const Scaled capHeight = body->shaper().capHeight();
+    // By default the header's capitals are centered in the top margin, and the footer's
+    // in the bottom one.
+    const Scaled headerBaseline = m.top - m_numbering.headerDistance.value_or(m.top / 2 - capHeight / 2);
+    const Scaled footerBaseline = m.top + textHeight(page) + m_numbering.footerDistance.value_or(m.bottom / 2 + capHeight / 2);
+    const std::pair<QString, QString> marks = m_marks.value(page);
+
+    auto add = [&](const QString &part, int number, Scaled baseline) {
+        const QString text = m_numbering.text(part, page, marks.first, marks.second);
+        if (text.isEmpty())
+            return;
+        // The part's own formatting, as a run of characters in the text would have it.
+        LineBuilderPtr b = body;
+        const CharStyle style = m_numbering.style(number, page);
+        if (style && !style->isEmpty())
+            b = builder(style->fontName.value_or(m_settings.fontName), style->fontSize.value_or(m_settings.fontSize),
+                        m_settings.frenchSpacing, false, &*style);
+        const Scaled w = b->width(text);
+        const int place = number % 3;                     // 0 left, 1 center, 2 right
+        const Scaled x = place == 0 ? m.left : (place == 1 ? m.left + (width - w) / 2 : m.left + width - w);
+        result.append({text, x, baseline, b});
+    };
+    if (m_chapterPages.contains(page)) {
+        // A chapter's first page: the page number alone, in the footer's center.
+        add(HeadersFooters::pageNumberMark, 4, footerBaseline);
+        return result;
+    }
+    const QStringList parts = m_numbering.partsOnPage(page);
+    for (int number = 0; number < 6; ++number)
+        add(parts.value(number), number, number < 3 ? headerBaseline : footerBaseline);
+    return result;
 }

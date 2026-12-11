@@ -47,6 +47,20 @@ public:
     const QList<PlacedLine> &lines() const { return m_lines; }
     int pageCount() const { return m_pageCount; }
 
+    // A header's or footer's part on a page: its text (page number and marks put in),
+    // where it starts and its baseline (from the page's top-left corner), and its font.
+    struct RunningPart {
+        QString text;
+        Scaled x = 0;
+        Scaled baseline = 0;
+        LineBuilderPtr builder;
+    };
+    QList<RunningPart> headersAndFooters(int page);
+
+    // Each paragraph's section number ("2.1"), or an empty string for none, as LaTeX
+    // counts chapters, sections, subsections and subsubsections.
+    QStringList headingNumbers(const QStringList &paragraphs) const;
+
     // The fonts the document names that this computer doesn't have, and the built-in
     // look-alikes standing in for them ("Palatino-Roman → TeX Gyre Pagella").
     const QStringList &substitutions() const { return m_substitutions; }
@@ -97,7 +111,14 @@ private:
     void fill(int page, int column, QList<PlacedLine> &all, bool betweenParagraphsOnly = false) const;
     void balance(int page, QList<PlacedLine> &all) const;
 
+    void findMarks(const QStringList &paragraphs);
+
     DocumentSettings m_settings;
+    HeadersFooters m_numbering;             // the document's, with the main matter's start
+    // Each page's \leftmark and \rightmark; the pages that open a chapter (the page
+    // number alone, at the foot, as LaTeX's plain style), and pages left blank.
+    QList<std::pair<QString, QString>> m_marks;
+    QSet<int> m_chapterPages, m_blankPages;
     QList<ParagraphStyle> m_paragraphs;
     QList<PlacedLine> m_lines;
     int m_pageCount = 1;
