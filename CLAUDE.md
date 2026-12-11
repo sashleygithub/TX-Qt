@@ -14,7 +14,7 @@ Linux and Windows. The plan: https://claude.ai/artifact/BDWEwat44ejfWfbsf4tGfd
   Fonts are measured in design units, never screen pixels, so line breaks are the
   same on every system.
 - `.tx` files stay compatible with the Swift TX.
-- Uses nothing newer than Qt 6.4 (CI builds with 6.8; development uses 6.12.1).
+- Uses nothing newer than Qt 6.4 (CI builds with 6.10; development uses 6.12.1).
 - Machine-specific paths never go in the repo's `.vscode`; they live in VS Code User settings.
 - Keyboard shortcuts: Ctrl in Qt code means Command on the Mac. Command-Control combos
   come from `Platform::commandControl()`.
