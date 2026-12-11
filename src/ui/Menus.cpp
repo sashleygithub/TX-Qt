@@ -52,7 +52,57 @@ QAction *add(QMenu *menu, const QString &title, const QKeySequence &shortcut = {
     return action;
 }
 
+// File > Open Recent. It is filled in each time it opens (aboutToShow: is
+// menuNeedsUpdate: in Cocoa), so it always shows the list as it is now.
+void addOpenRecent(QMenu *file)
+{
+    Application *app = Application::instance();
+    QMenu *recent = file->addMenu(QObject::tr("Open Recent"));
+    QObject::connect(recent, &QMenu::aboutToShow, recent, [recent, app] {
+        recent->clear();
+        const QStringList paths = RecentFiles::paths();
+        for (const QString &path : paths)
+            add(recent, QFileInfo(path).fileName(), {}, [app, path] { app->openFile(path); });
+        recent->addSeparator();
+        QAction *clear = add(recent, QObject::tr("Clear Menu"), {}, [] { RecentFiles::clear(); });
+        clear->setEnabled(!paths.isEmpty());
+    });
+}
+
 }  // namespace
+
+void Menus::buildStart(QMenuBar *bar, QWidget *window)
+{
+    Application *app = Application::instance();
+    QMenu *file = bar->addMenu(QObject::tr("&File"));
+    add(file, QObject::tr("New"), QKeySequence::New, [app] { app->newDocument(); });
+    add(file, QObject::tr("Open…"), QKeySequence::Open, [app] { app->openDocument(); });
+    addOpenRecent(file);
+    file->addSeparator();
+    // `window` is nullptr for the Mac's menu bar with no window open: Close is dimmed.
+    if (window)
+        add(file, QObject::tr("Close"), QKeySequence::Close, [window] { window->close(); });
+    else
+        add(file, QObject::tr("Close"), QKeySequence::Close);
+    QAction *quit = add(file, QObject::tr("Quit TX"), QKeySequence::Quit, [app] { app->quitAfterClosing(); });
+    quit->setMenuRole(QAction::QuitRole);
+
+    QMenu *windowMenu = bar->addMenu(QObject::tr("&Window"));
+    if (window) {
+        add(windowMenu, QObject::tr("Minimize"), key(Cmd, Qt::Key_M), [window] { window->showMinimized(); });
+        add(windowMenu, QObject::tr("Zoom"), {}, [window] {
+            window->isMaximized() ? window->showNormal() : window->showMaximized();
+        });
+    } else {
+        add(windowMenu, QObject::tr("Minimize"), key(Cmd, Qt::Key_M));
+        add(windowMenu, QObject::tr("Zoom"));
+    }
+
+    QMenu *help = bar->addMenu(QObject::tr("&Help"));
+    add(help, QObject::tr("Show TX Shortcuts"), key(Qt::Key_F5));
+    QAction *about = add(help, QObject::tr("About TX"), {}, [app] { app->showAbout(); });
+    about->setMenuRole(QAction::AboutRole);
+}
 
 void Menus::build(QMenuBar *bar, DocumentWindow *window)
 {
@@ -64,18 +114,7 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     QMenu *file = bar->addMenu(QObject::tr("&File"));
     add(file, QObject::tr("New"), QKeySequence::New, [app] { app->newDocument(); });
     add(file, QObject::tr("Open…"), QKeySequence::Open, [app] { app->openDocument(); });
-    // Open Recent is filled in each time it opens (aboutToShow: menuNeedsUpdate: in
-    // Cocoa), so it always shows the list as it is now.
-    QMenu *recent = file->addMenu(QObject::tr("Open Recent"));
-    QObject::connect(recent, &QMenu::aboutToShow, recent, [recent, app] {
-        recent->clear();
-        const QStringList paths = RecentFiles::paths();
-        for (const QString &path : paths)
-            add(recent, QFileInfo(path).fileName(), {}, [app, path] { app->openFile(path); });
-        recent->addSeparator();
-        QAction *clear = add(recent, QObject::tr("Clear Menu"), {}, [] { RecentFiles::clear(); });
-        clear->setEnabled(!paths.isEmpty());
-    });
+    addOpenRecent(file);
     file->addSeparator();
     add(file, QObject::tr("Close"), QKeySequence::Close, [window] { window->close(); });
     add(file, QObject::tr("Save"), QKeySequence::Save, [window] { window->save(); });

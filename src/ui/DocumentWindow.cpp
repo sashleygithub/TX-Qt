@@ -1,9 +1,11 @@
 #include "ui/DocumentWindow.h"
 
+#include "ui/Application.h"
 #include "ui/Document.h"
 #include "ui/Menus.h"
 #include "ui/PageCanvas.h"
 #include "ui/RecentFiles.h"
+#include "ui/StartWindow.h"
 
 #include <QCloseEvent>
 #include <QFileDialog>
@@ -168,10 +170,16 @@ bool DocumentWindow::closeDocument()
 
 void DocumentWindow::closeEvent(QCloseEvent *event)
 {
-    if (closeDocument())
-        event->accept();
-    else
+    if (!closeDocument()) {
         event->ignore();         // the window stays open
+        return;
+    }
+    // The last document closing: the start window takes its place (shown before this
+    // one goes, so that Linux and Windows don't see "no windows left" and quit).
+    Application *app = Application::instance();
+    if (!app->isQuitting() && !app->hasDocumentWindow(this))
+        StartWindow::showWindow(geometry());
+    event->accept();
 }
 
 void DocumentWindow::fitPage()       { m_canvas->setViewSize(PageCanvas::ViewSize::FitPage); }

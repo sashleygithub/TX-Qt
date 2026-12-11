@@ -74,6 +74,7 @@ qt_add_executable(TX
     main.cpp
     ui/Application.cpp       ui/Application.h
     ui/RecentFiles.cpp       ui/RecentFiles.h
+    ui/StartWindow.cpp       ui/StartWindow.h
     ui/DocumentWindow.cpp    ui/DocumentWindow.h
     ui/Menus.cpp             ui/Menus.h
     ui/PageCanvas.cpp        ui/PageCanvas.h

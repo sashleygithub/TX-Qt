@@ -3,11 +3,14 @@
 #include "layout/Fonts.h"
 #include "platform/Platform.h"
 #include "ui/DocumentWindow.h"
+#include "ui/Menus.h"
 #include "ui/RecentFiles.h"
+#include "ui/StartWindow.h"
 
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QFileOpenEvent>
+#include <QMenuBar>
 #include <QMessageBox>
 
 Application::Application(int &argc, char **argv)
@@ -20,8 +23,26 @@ Application::Application(int &argc, char **argv)
 
     Fonts::registerBuiltIn();      // TeX Gyre and Latin Modern, inside TX (resources/fonts)
 
-    // On the Mac an app stays open with no windows (the Dock icon reopens one).
+    // On the Mac an app stays open with no windows, with its menu bar: a menu bar
+    // with no parent is the one the Mac shows when no window is open. Clicking TX in
+    // the Dock then makes the app "active" again, and the start window comes back.
     setQuitOnLastWindowClosed(!Platform::keepsRunningWithNoWindows());
+    if (Platform::keepsRunningWithNoWindows()) {
+        Menus::buildStart(new QMenuBar(nullptr), nullptr);    // kept for the program's life
+        connect(this, &QGuiApplication::applicationStateChanged, this, [this](Qt::ApplicationState state) {
+            if (state == Qt::ApplicationActive && !m_quitting && topLevelWindowsShown() == 0)
+                StartWindow::showWindow();
+        });
+    }
+}
+
+int Application::topLevelWindowsShown() const
+{
+    int count = 0;
+    for (QWidget *widget : topLevelWidgets())
+        if (widget->isWindow() && widget->isVisible() && qobject_cast<QMainWindow *>(widget))
+            ++count;
+    return count;
 }
 
 DocumentWindow *Application::makeWindow()
@@ -30,16 +51,25 @@ DocumentWindow *Application::makeWindow()
     // window when it closes (WA_DeleteOnClose, set in DocumentWindow), so nobody calls delete.
     auto *window = new DocumentWindow();   // `auto`: the compiler works out the type
 
-    // Each new window a little below and to the right of the frontmost one.
-    if (auto *front = qobject_cast<DocumentWindow *>(activeWindow()))
+    // In the start window's place, if it is showing; otherwise a little below and to
+    // the right of the frontmost document.
+    const QRect place = StartWindow::place();
+    if (!place.isEmpty())
+        window->setGeometry(place);
+    else if (auto *front = qobject_cast<DocumentWindow *>(activeWindow()))
         window->move(front->pos() + QPoint(24, 24));
     return window;
 }
 
+void Application::showWindow(DocumentWindow *window)
+{
+    window->show();
+    StartWindow::dismiss();     // after the document shows, so TX never has no window
+}
+
 void Application::newDocument()
 {
-    DocumentWindow *window = makeWindow();
-    window->show();
+    showWindow(makeWindow());
 }
 
 void Application::openDocument()
@@ -78,13 +108,13 @@ void Application::openFile(const QString &path)
         box.exec();
         return;
     }
-    window->show();
+    showWindow(window);
 }
 
-bool Application::hasDocumentWindow() const
+bool Application::hasDocumentWindow(const QWidget *except) const
 {
     for (QWidget *widget : topLevelWidgets())
-        if (qobject_cast<DocumentWindow *>(widget) && widget->isVisible())
+        if (widget != except && qobject_cast<DocumentWindow *>(widget) && widget->isVisible())
             return true;
     return false;
 }
@@ -101,9 +131,13 @@ void Application::openStartingDocument()
 void Application::quitAfterClosing()
 {
     // closeAllWindows() stops at the first window whose close is refused (Cancel).
+    m_quitting = true;                    // no start window as the documents close
     closeAllWindows();
-    if (!hasDocumentWindow())             // otherwise the user chose Cancel: keep running
-        quit();
+    if (hasDocumentWindow()) {            // the user chose Cancel: keep running
+        m_quitting = false;
+        return;
+    }
+    quit();
 }
 
 void Application::showAbout()

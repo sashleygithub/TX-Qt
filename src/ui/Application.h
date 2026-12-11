@@ -19,7 +19,10 @@ public:
     Application(int &argc, char **argv);
 
     // The one Application, already cast to our class (qApp is a QApplication *).
-    bool hasDocumentWindow() const;
+    // Is a document window showing (other than `except`)?
+    bool hasDocumentWindow(const QWidget *except = nullptr) const;
+    bool isQuitting() const { return m_quitting; }
+    int topLevelWindowsShown() const;
 
     static Application *instance() { return static_cast<Application *>(QCoreApplication::instance()); }
 
@@ -42,4 +45,7 @@ protected:
 
 private:
     DocumentWindow *makeWindow();
+    void showWindow(DocumentWindow *window);
+
+    bool m_quitting = false;
 };
