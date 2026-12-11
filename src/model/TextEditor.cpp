@@ -301,3 +301,43 @@ QString TextEditor::selectedText() const
 {
     return plainText(m_file.text.mid(selectionStart(), selectionEnd() - selectionStart()));
 }
+
+QString TextEditor::setHeading(int level)
+{
+    matchParagraphs();
+    const int first = paragraphAt(selectionStart()), last = paragraphAt(selectionEnd());
+    int now = level;
+    if (level != 0 && m_file.paragraphs[first] && m_file.paragraphs[first]->heading == level)
+        now = 0;
+    for (int p = first; p <= last; ++p) {
+        ParagraphOverrides o = m_file.paragraphs[p].value_or(ParagraphOverrides());
+        if (now == 0)
+            o.heading.reset();
+        else
+            o.heading = now;
+        if (now == 0 || !HeadingStyle::isSection(now))
+            o.unnumbered.reset();
+        m_file.paragraphs[p] = o.isEmpty() ? std::nullopt : std::optional<ParagraphOverrides>(o);
+    }
+    return now == 0 ? QString("Body Text") : HeadingStyle::names().value(now - 1);
+}
+
+bool TextEditor::toggleUnnumbered()
+{
+    matchParagraphs();
+    const int first = paragraphAt(selectionStart()), last = paragraphAt(selectionEnd());
+    const ParagraphStyle &start = m_file.paragraphs[first];
+    if (!start || !start->heading || !HeadingStyle::isSection(*start->heading))
+        return false;
+    const bool unnumber = start->unnumbered != true;
+    for (int p = first; p <= last; ++p) {
+        ParagraphStyle &o = m_file.paragraphs[p];
+        if (o && o->heading && HeadingStyle::isSection(*o->heading)) {
+            if (unnumber)
+                o->unnumbered = true;
+            else
+                o->unnumbered.reset();
+        }
+    }
+    return true;
+}

@@ -41,6 +41,9 @@ public:
     void paste();
     void selectAll();
     void insertParagraphs(const QStringList &paragraphs, const QString &title);
+    // Format > Style.
+    void setHeading(int level);
+    void toggleUnnumbered();
     bool hasSelection() const { return m_caret != m_anchor; }
 
     // Edit > Insert Lorem Ipsum (F12) and Insert Gettysburg Address (F11): real text

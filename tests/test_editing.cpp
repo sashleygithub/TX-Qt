@@ -16,6 +16,7 @@ private slots:
     void paragraphs();
     void styles();
     void paste();
+    void headings();
 };
 
 namespace {
@@ -146,6 +147,27 @@ void TestEditing::paste()
     QCOMPARE(e.caret(), int(file.text.size()) - 1);
     TextEditor s(file, 1, 4);
     QCOMPARE(s.selectedText(), QString("one"));
+}
+
+void TestEditing::headings()
+{
+    TXFile file;
+    file.text = "Title\nBody\nMore";
+    TextEditor e(file, 2, 2);
+    QCOMPARE(e.setHeading(4), QString("Chapter"));
+    QCOMPARE(file.paragraphs.size(), 3);
+    QCOMPARE(file.paragraphs[0]->heading, 4);
+    QVERIFY(!file.paragraphs[1]);
+    QVERIFY(e.toggleUnnumbered());
+    QVERIFY(file.paragraphs[0]->unnumbered == true);
+    QCOMPARE(e.setHeading(4), QString("Body Text"));     // again: back to body text
+    QVERIFY(!file.paragraphs[0]);
+    TextEditor both(file, 7, 12);                        // a selection over two paragraphs
+    both.setHeading(5);
+    QCOMPARE(file.paragraphs[1]->heading, 5);
+    QCOMPARE(file.paragraphs[2]->heading, 5);
+    TextEditor body(file, 0, 0);
+    QVERIFY(!body.toggleUnnumbered());                   // not a section
 }
 
 QTEST_MAIN(TestEditing)

@@ -522,3 +522,22 @@ void PageCanvas::insertParagraphs(const QStringList &paragraphs, const QString &
         return true;
     });
 }
+
+// MARK: - The Format menu
+
+void PageCanvas::setHeading(int level)
+{
+    // The change's name ("Chapter") is known only once it is made, so it is made on a
+    // copy first. C++ idiom: [&] lets the lambda set `title` here.
+    TXFile copy = m_file;
+    const QString title = TextEditor(copy, m_caret, m_anchor).setHeading(level);
+    edit(title, false, [level](TextEditor &e) {
+        e.setHeading(level);
+        return true;
+    });
+}
+
+void PageCanvas::toggleUnnumbered()
+{
+    edit(tr("Unnumbered"), false, [](TextEditor &e) { return e.toggleUnnumbered(); });
+}

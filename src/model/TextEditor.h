@@ -44,6 +44,15 @@ public:
     bool deleteForward();
     // Take out the selection; false if there was none.
     bool deleteSelection(bool tidy = true);
+    // Format > Style: the paragraphs at the insertion point or in the selection become
+    // headings of `level` (1-3 headings, 4-7 chapter to subsubsection), or body text
+    // (0), or body text again if the first already has that level. Returns the change's
+    // name for the Edit menu ("Chapter", "Body Text").
+    QString setHeading(int level);
+    // Format > Style > Unnumbered: the sections made unnumbered (\section*), or
+    // numbered again. False if the first isn't a section.
+    bool toggleUnnumbered();
+
     // Pasted plain text: Return or line feeds between paragraphs, TeX's quotes curly.
     void paste(const QString &text);
 
