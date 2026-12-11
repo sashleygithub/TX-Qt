@@ -1,0 +1,205 @@
+#include "ui/Menus.h"
+
+#include "platform/Platform.h"
+#include "ui/Application.h"
+#include "ui/DocumentWindow.h"
+#include "ui/PageCanvas.h"
+
+#include <QAction>
+#include <QMenu>
+#include <QMenuBar>
+
+#include <functional>
+
+namespace {
+
+// Keys. Qt writes the Mac's Command key as Ctrl (Qt::CTRL), so Ctrl+S here is
+// Command-S on the Mac and Ctrl+S on Linux and Windows. Option is Alt.
+const Qt::KeyboardModifiers Cmd = Qt::ControlModifier;
+const Qt::KeyboardModifiers Shift = Qt::ShiftModifier;
+const Qt::KeyboardModifiers Opt = Qt::AltModifier;
+
+QKeySequence key(Qt::KeyboardModifiers modifiers, Qt::Key k)
+{
+    return QKeySequence(QKeyCombination(modifiers, k));
+}
+QKeySequence key(Qt::Key k)             // C++ allows two functions with one name (overloading)
+{
+    return QKeySequence(k);
+}
+
+// Adds a command to a menu. `run` is what it does: a C++ lambda (a closure), or
+// nothing (an empty std::function), which leaves the command dimmed until it is ported.
+//
+// C++ idiom: std::function<void()> holds any callable thing that takes no arguments
+// and returns nothing: a function pointer as in C, or a lambda that carries values with it.
+QAction *add(QMenu *menu, const QString &title, const QKeySequence &shortcut = {},
+             std::function<void()> run = {})
+{
+    QAction *action = menu->addAction(title);
+    action->setShortcut(shortcut);
+    // Qt moves items it thinks are About, Settings or Quit into the Mac's TX menu by
+    // their titles; TX says itself which ones those are (see the TX menu below).
+    action->setMenuRole(QAction::NoRole);
+    if (run)
+        QObject::connect(action, &QAction::triggered, run);
+    else
+        action->setEnabled(false);
+    return action;
+}
+
+}  // namespace
+
+void Menus::build(QMenuBar *bar, DocumentWindow *window)
+{
+    Application *app = Application::instance();
+
+    // A lambda: [captured values](arguments) { body }. [app] copies the pointer into the
+    // lambda, so it can call app->newDocument() later, when the command is chosen.
+    // ---- File
+    QMenu *file = bar->addMenu(QObject::tr("&File"));
+    add(file, QObject::tr("New"), QKeySequence::New, [app] { app->newDocument(); });
+    add(file, QObject::tr("Open…"), QKeySequence::Open, [app] { app->openDocument(); });
+    file->addMenu(QObject::tr("Open Recent"))->setEnabled(false);
+    file->addSeparator();
+    add(file, QObject::tr("Close"), QKeySequence::Close, [window] { window->close(); });
+    add(file, QObject::tr("Save"), QKeySequence::Save);
+    add(file, QObject::tr("Save As…"), QKeySequence::SaveAs);
+    add(file, QObject::tr("Revert to Saved"));
+    file->addSeparator();
+    add(file, QObject::tr("Import Text…"));
+    add(file, QObject::tr("Export as Text…"));
+    add(file, QObject::tr("Export as PDF…"));
+    add(file, QObject::tr("Export Book as PDF…"));
+    file->addSeparator();
+    add(file, QObject::tr("Print…"), QKeySequence::Print);
+
+    // The Mac puts About and Quit in the TX menu; Linux and Windows keep Quit at the
+    // end of File and About in Help.
+    QAction *quit = add(file, QObject::tr("Quit TX"), QKeySequence::Quit, [] { QApplication::closeAllWindows(); QApplication::quit(); });
+    quit->setMenuRole(QAction::QuitRole);
+
+    // ---- Edit
+    QMenu *edit = bar->addMenu(QObject::tr("&Edit"));
+    add(edit, QObject::tr("Undo"), QKeySequence::Undo);
+    add(edit, QObject::tr("Redo"), QKeySequence::Redo);
+    edit->addSeparator();
+    add(edit, QObject::tr("Cut"), QKeySequence::Cut);
+    add(edit, QObject::tr("Copy"), QKeySequence::Copy);
+    add(edit, QObject::tr("Paste"), QKeySequence::Paste);
+    add(edit, QObject::tr("Select All"), QKeySequence::SelectAll);
+    edit->addSeparator();
+    QMenu *find = edit->addMenu(QObject::tr("Find"));
+    add(find, QObject::tr("Find…"), key(Cmd, Qt::Key_F));
+    add(find, QObject::tr("Find and Replace…"), key(Cmd | Opt, Qt::Key_F));
+    add(find, QObject::tr("Find Next"), key(Cmd, Qt::Key_G));
+    add(find, QObject::tr("Find Previous"), key(Cmd | Shift, Qt::Key_G));
+    add(find, QObject::tr("Use Selection for Find"), key(Cmd, Qt::Key_E));
+    edit->addSeparator();
+    add(edit, QObject::tr("Insert Page Break"), key(Cmd, Qt::Key_Return));
+    add(edit, QObject::tr("Insert Page Break, Filling the Page"), key(Cmd | Opt, Qt::Key_Return));
+    add(edit, QObject::tr("Insert Column Break"), key(Cmd | Shift, Qt::Key_Return));
+    add(edit, QObject::tr("Insert Fill"), key(Opt, Qt::Key_Tab));
+    add(edit, QObject::tr("Insert Vertical Fill"));
+    add(edit, QObject::tr("Insert Horizontal Space…"));
+    add(edit, QObject::tr("Insert Vertical Space…"));
+    edit->addSeparator();
+    add(edit, QObject::tr("Insert Table of Contents"));
+    add(edit, QObject::tr("Insert Index Entry…"), key(Qt::Key_F6));
+    add(edit, QObject::tr("Insert Index"));
+    QMenu *logo = edit->addMenu(QObject::tr("Insert Logo"));
+    add(logo, QObject::tr("TeX"));
+    add(logo, QObject::tr("LaTeX"));
+    add(logo, QObject::tr("TX"));
+    add(edit, QObject::tr("Insert Footnote…"), key(Qt::Key_F7));
+    add(edit, QObject::tr("Insert Marginal Note…"), key(Qt::Key_F8));
+    edit->addSeparator();
+    add(edit, QObject::tr("Include Chapter File…"));
+    add(edit, QObject::tr("Start Main Matter Here"));
+    edit->addSeparator();
+    add(edit, QObject::tr("Insert Line Break"), key(Shift, Qt::Key_Return));
+    add(edit, QObject::tr("Insert Line Break, Stretched"), key(Shift | Opt, Qt::Key_Return));
+    edit->addSeparator();
+    add(edit, QObject::tr("Insert Lorem Ipsum"), key(Qt::Key_F12));
+    add(edit, QObject::tr("Insert Gettysburg Address"), key(Qt::Key_F11));
+
+    // ---- Format
+    QMenu *format = bar->addMenu(QObject::tr("F&ormat"));
+    QMenu *font = format->addMenu(QObject::tr("Font"));
+    add(font, QObject::tr("Show Fonts"), key(Cmd, Qt::Key_T));
+    add(font, QObject::tr("Roman"), key(Cmd | Opt, Qt::Key_R));
+    add(font, QObject::tr("Bold"), QKeySequence::Bold);
+    add(font, QObject::tr("Italic"), QKeySequence::Italic);
+    add(font, QObject::tr("Underline"), QKeySequence::Underline);
+    add(font, QObject::tr("Strikethrough"), key(Cmd | Shift, Qt::Key_X));
+    font->addSeparator();
+    add(font, QObject::tr("Small Caps"), key(Cmd | Shift, Qt::Key_K));
+    add(font, QObject::tr("All Small Caps"), key(Cmd | Shift | Opt, Qt::Key_K));
+    font->addSeparator();
+    add(font, QObject::tr("Bigger"), key(Cmd, Qt::Key_Plus));
+    add(font, QObject::tr("Smaller"), key(Cmd, Qt::Key_Minus));
+
+    const Qt::KeyboardModifiers cmdCtrl = Platform::commandControl();
+    QMenu *position = format->addMenu(QObject::tr("Position"));
+    add(position, QObject::tr("Raise"), key(cmdCtrl, Qt::Key_Up));
+    add(position, QObject::tr("Lower"), key(cmdCtrl, Qt::Key_Down));
+    add(position, QObject::tr("Tighten (Space After)"), key(cmdCtrl, Qt::Key_Left));
+    add(position, QObject::tr("Loosen (Space After)"), key(cmdCtrl, Qt::Key_Right));
+    position->addSeparator();
+    add(position, QObject::tr("Reset Position and Spacing"));
+    format->addSeparator();
+    add(format, QObject::tr("Character Settings…"), key(Cmd | Opt, Qt::Key_T));
+    add(format, QObject::tr("Remove Character Settings"));
+    format->addSeparator();
+    add(format, QObject::tr("Hyphenation…"));
+    add(format, QObject::tr("Drop Cap"));
+    format->addSeparator();
+    QMenu *style = format->addMenu(QObject::tr("Style"));
+    add(style, QObject::tr("Body Text"), key(Cmd | Opt, Qt::Key_0));
+    add(style, QObject::tr("Heading 1"), key(Cmd | Opt, Qt::Key_1));
+    add(style, QObject::tr("Heading 2"), key(Cmd | Opt, Qt::Key_2));
+    add(style, QObject::tr("Heading 3"), key(Cmd | Opt, Qt::Key_3));
+    add(style, QObject::tr("Chapter"), key(cmdCtrl, Qt::Key_0));
+    add(style, QObject::tr("Section"), key(cmdCtrl, Qt::Key_1));
+    add(style, QObject::tr("Subsection"), key(cmdCtrl, Qt::Key_2));
+    add(style, QObject::tr("Subsubsection"), key(cmdCtrl, Qt::Key_3));
+    style->addSeparator();
+    add(style, QObject::tr("Unnumbered"));
+    style->addSeparator();
+    add(style, QObject::tr("Edit Style…"));
+    add(style, QObject::tr("Use This Look for the Style"));
+
+    // ---- View
+    QMenu *view = bar->addMenu(QObject::tr("&View"));
+    QAction *guides = add(view, QObject::tr("Hide Margin Guides"), key(Qt::Key_F2), [window] { window->toggleMarginGuides(); });
+    // The title flips between Show and Hide, as in the Swift TX: set it each time the menu opens.
+    QObject::connect(view, &QMenu::aboutToShow, [window, guides] {
+        guides->setText(window->canvas()->showMarginGuides() ? QObject::tr("Hide Margin Guides")
+                                                             : QObject::tr("Show Margin Guides"));
+    });
+    view->addSeparator();
+    add(view, QObject::tr("Fit Page"), key(Cmd, Qt::Key_1), [window] { window->fitPage(); });
+    add(view, QObject::tr("Fit Width"), key(Cmd, Qt::Key_2), [window] { window->fitWidth(); });
+    add(view, QObject::tr("Actual Size"), key(Cmd, Qt::Key_0), [window] { window->actualSize(); });
+    view->addSeparator();
+    add(view, QObject::tr("Show Invisibles"), key(Qt::Key_F1));
+    add(view, QObject::tr("Hide Overfull Marks"), key(Qt::Key_F4));
+
+    // ---- Document
+    QMenu *document = bar->addMenu(QObject::tr("&Document"));
+    add(document, QObject::tr("Document Settings…"), key(Cmd | Shift, Qt::Key_Comma));
+    add(document, QObject::tr("Headers and Footers…"));
+
+    // ---- Window
+    QMenu *windowMenu = bar->addMenu(QObject::tr("&Window"));
+    add(windowMenu, QObject::tr("Minimize"), key(Cmd, Qt::Key_M), [window] { window->showMinimized(); });
+    add(windowMenu, QObject::tr("Zoom"), {}, [window] {
+        window->isMaximized() ? window->showNormal() : window->showMaximized();
+    });
+
+    // ---- Help (the Mac adds its search field to a menu named Help by itself)
+    QMenu *help = bar->addMenu(QObject::tr("&Help"));
+    add(help, QObject::tr("Show TX Shortcuts"), key(Qt::Key_F5));
+    QAction *about = add(help, QObject::tr("About TX"), {}, [app] { app->showAbout(); });
+    about->setMenuRole(QAction::AboutRole);
+}

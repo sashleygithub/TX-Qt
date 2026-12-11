@@ -1,0 +1,23 @@
+// The only interface to code that differs by system. Platform_mac.mm implements it
+// for the Mac, Platform_generic.cpp for Linux and Windows; nothing else in TX may test
+// which system it is on. Keep it small: Qt already does most Mac behavior by itself
+// (the menu bar at the top, the Command key, sheets, Dark Mode, file dialogs).
+
+#pragma once        // the modern form of #ifndef FOO_H / #define FOO_H / #endif
+
+#include <QtCore/qnamespace.h>     // Qt::KeyboardModifiers
+
+// C++ idiom: a namespace groups names, as a prefix does in C (Platform::name rather
+// than platform_name). It holds plain functions; there is no object to make.
+namespace Platform {
+
+// True on systems where an app keeps running with no windows open (the Mac).
+bool keepsRunningWithNoWindows();
+
+// The modifier keys that the Mac version writes as Command-Control (Format > Style's
+// Chapter to Subsubsection, Format > Position). Control-Command on the Mac;
+// Ctrl+Alt+Shift elsewhere, because Ctrl+Meta is the Windows key and Ctrl+Alt+arrows
+// switch workspaces on Linux.
+Qt::KeyboardModifiers commandControl();
+
+}  // namespace Platform

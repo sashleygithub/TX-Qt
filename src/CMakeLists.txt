@@ -1,0 +1,45 @@
+# The program, in four layers (see README.md). Each layer uses only the ones below it:
+#   ui  ->  layout  ->  model  ->  engine
+
+qt_add_executable(TX
+    main.cpp
+
+    engine/tx_linebreak.c
+    engine/tx_linebreak.h
+
+    ui/Application.cpp       ui/Application.h
+    ui/DocumentWindow.cpp    ui/DocumentWindow.h
+    ui/Menus.cpp             ui/Menus.h
+    ui/PageCanvas.cpp        ui/PageCanvas.h
+
+    platform/Platform.h
+)
+
+# The only place where the build differs by system: one implementation of
+# platform/Platform.h for the Mac, one for Linux and Windows.
+if(APPLE)
+    target_sources(TX PRIVATE platform/Platform_mac.mm)
+    target_link_libraries(TX PRIVATE "-framework AppKit")
+else()
+    target_sources(TX PRIVATE platform/Platform_generic.cpp)
+endif()
+
+target_include_directories(TX PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(TX PRIVATE Qt6::Core Qt6::Gui Qt6::Widgets)
+target_compile_definitions(TX PRIVATE TX_VERSION="${PROJECT_VERSION}")
+
+# Warnings: treat the compiler as a reviewer.
+if(MSVC)
+    target_compile_options(TX PRIVATE /W4 /utf-8)
+else()
+    target_compile_options(TX PRIVATE -Wall -Wextra)
+endif()
+
+set_target_properties(TX PROPERTIES
+    MACOSX_BUNDLE TRUE                       # TX.app on the Mac
+    MACOSX_BUNDLE_BUNDLE_NAME "TX"
+    MACOSX_BUNDLE_GUI_IDENTIFIER "com.sashley.TX-Qt"
+    MACOSX_BUNDLE_BUNDLE_VERSION "${PROJECT_VERSION}"
+    MACOSX_BUNDLE_SHORT_VERSION_STRING "${PROJECT_VERSION}"
+    WIN32_EXECUTABLE TRUE                    # a window program on Windows, no console
+)

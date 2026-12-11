@@ -1,0 +1,13 @@
+{
+    // Settings shared by every machine. Machine paths (where Qt, CMake and Ninja are)
+    // belong in VS Code's User settings, e.g. on the Mac:
+    //     "cmake.configureSettings": { "CMAKE_PREFIX_PATH": "~/Qt/6.12.1/macos" }
+    // and on Linux "~/Qt/6.12.1/gcc_64".
+
+    // clangd provides code completion and diagnostics, so turn off Microsoft's.
+    "C_Cpp.intelliSenseEngine": "disabled",
+    "clangd.arguments": ["--compile-commands-dir=${workspaceFolder}/build"],
+
+    "cmake.generator": "Ninja",
+    "cmake.buildDirectory": "${workspaceFolder}/build"
+}
