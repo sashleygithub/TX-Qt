@@ -23,6 +23,7 @@ private slots:
     void pages();
     void pageBreaksAndColumns();
     void headersAndFooters();
+    void headings();
 };
 
 static const Scaled pt = kSpPerPoint;
@@ -293,6 +294,54 @@ void TestDocument::headersAndFooters()
     file.settings.plainPages = {2};
     t.setFile(file);
     QVERIFY(t.headersAndFooters(1).isEmpty());
+}
+
+void TestDocument::headings()
+{
+    TXFile file;
+    file.settings = DocumentSettings::standard();
+    file.text = "Beginnings\nFirst Steps\nBody text.\nA Plain Heading";
+    ParagraphOverrides chapter, section, heading1;
+    chapter.heading = HeadingStyle::firstSection;
+    section.heading = HeadingStyle::firstSection + 1;
+    heading1.heading = 1;
+    file.paragraphs = {chapter, section, std::nullopt, heading1};
+    Typesetter t;
+    t.setFile(file);
+    const auto &lines = t.lines();
+
+    // The chapter: "Chapter 1" on a line of its own above the title, both bold, twice
+    // the document's size, centered.
+    QCOMPARE(lines[0].paragraph, 0);
+    QCOMPARE(lines[0].builder->spec().size, 2 * file.settings.fontSize);
+    QVERIFY(lines[0].builder->spec().bold);
+    QString first;
+    for (const LineItem &item : lines[0].line.items)
+        first += item.text;
+    QVERIFY(first.contains("Chapter"));
+    QVERIFY(first.contains("1"));
+    QCOMPARE(lines[1].paragraph, 0);
+
+    // The section: its number before its title, in the section's size.
+    const Typesetter::PlacedLine *sectionLine = nullptr;
+    for (const Typesetter::PlacedLine &l : lines)
+        if (l.paragraph == 1)
+            sectionLine = &l;
+    QVERIFY(sectionLine);
+    QCOMPARE(sectionLine->builder->spec().size, HeadingStyle::defaultSize(5, file.settings.fontSize));
+    QCOMPARE(sectionLine->line.items.first().kind, LineItem::Kind::Label);
+    QCOMPARE(sectionLine->line.items.first().text, QString("1.1"));
+
+    // The body text after it: the section's space below, not the usual \\parskip.
+    const Typesetter::PlacedLine &body = lines[lines.size() - 2];
+    QCOMPARE(body.paragraph, 2);
+    QCOMPARE(body.spaceAbove, *HeadingStyle::defaultSpaceBelow(5, file.settings.fontSize));
+    QVERIFY(!body.builder->spec().bold);
+
+    // A heading (not a section) has no number.
+    QCOMPARE(lines.last().paragraph, 3);
+    QVERIFY(lines.last().line.items.first().kind != LineItem::Kind::Label);
+    QVERIFY(lines.last().builder->spec().bold);
 }
 
 QTEST_MAIN(TestDocument)

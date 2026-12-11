@@ -457,6 +457,7 @@ void Typesetter::setFile(const TXFile &file)
     const DocumentSettings &document = file.settings;
 
     const QStringList paragraphs = file.text.split('\n');
+    const QStringList numbers = headingNumbers(paragraphs);
     QList<PlacedLine> all;
     PagePlace spot;                             // where the next line goes
     QList<std::pair<int, int>> pagesToFill;     // columns ended by a break that fills them
@@ -499,11 +500,52 @@ void Typesetter::setFile(const TXFile &file)
         }
 
         const ParagraphStyle ownStyle = own(index);
-        const DocumentSettings settings = document.applying(ownStyle);
+        DocumentSettings settings = document.applying(ownStyle);
+        // A heading or section takes its look from its level's style (Format > Style >
+        // Edit Style…), and where that says nothing, from TX's defaults, as LaTeX's
+        // classes set them: bold, larger, with space above and below.
+        CharacterOverrides look;
+        const bool heading = isHeading(index);
+        const bool isChapter = heading && ownStyle->heading == HeadingStyle::firstSection;
+        if (heading) {
+            const int level = *ownStyle->heading;
+            const ParagraphOverrides &o = *ownStyle;
+            const HeadingStyle style = document.headings.value(level - 1);
+            const Scaled size = o.fontSize.value_or(
+                style.font && style.font->fontSize ? *style.font->fontSize
+                                                   : HeadingStyle::defaultSize(level, document.fontSize));
+            settings.fontSize = size;
+            if (!o.fontName && style.font && style.font->fontName)
+                settings.fontName = *style.font->fontName;
+            look.bold = o.fontName ? true : (style.font ? style.font->bold.value_or(true) : true);
+            if (style.font) {
+                look.italic = style.font->italic;
+                look.caps = style.font->caps;
+                look.underline = style.font->underline;
+                look.strikethrough = style.font->strikethrough;
+            }
+            settings.alignment = o.alignment.value_or(style.alignment.value_or(HeadingStyle::defaultAlignment(level)));
+            const Scaled spacing = o.lineSpacing.value_or(
+                Scaled(std::llround(double(document.lineSpacing) * size / document.fontSize)));
+            settings.lineSpacing = spacing;
+            settings.paragraphSpacing = o.paragraphSpacing.value_or(
+                style.spaceAbove.value_or(HeadingStyle::defaultSpaceAbove(level, document.fontSize).value_or(spacing)));
+            settings.firstLineIndent = o.firstLineIndent.value_or(0);
+            settings.hangingIndent = o.hangingIndent.value_or(0);
+        }
         LineBuilderPtr paragraphBuilder = builder(settings.fontName, settings.fontSize, settings.frenchSpacing,
-                                                  settings.hangingPunctuation);
+                                                  settings.hangingPunctuation, heading ? &look : nullptr);
         const Scaled spacing = settings.lineSpacing;
-        const Scaled spaceAbove = settings.paragraphSpacing;
+        Scaled spaceAbove = settings.paragraphSpacing;
+        // After a heading, the space its level's style puts below it, if any.
+        if (index > 0 && isHeading(index - 1)) {
+            const int level = *own(index - 1)->heading;
+            const std::optional<Scaled> below = document.headings.value(level - 1).spaceBelow
+                                                    ? document.headings.value(level - 1).spaceBelow
+                                                    : HeadingStyle::defaultSpaceBelow(level, document.fontSize);
+            if (below)
+                spaceAbove = *below;
+        }
         const Scaled boxAbove = ownStyle ? ownStyle->vboxBefore.value_or(0) : 0;
         LineBuilder::BreakOptions options;
         options.indents.left = settings.leftIndent;
@@ -512,7 +554,17 @@ void Typesetter::setFile(const TXFile &file)
         options.indents.hanging = settings.hangingIndent;
         options.alignment = settings.alignment;
         options.fonts = fonts(settings, file.styles, paragraphStart, text.size());
-        options.hyphenate = !isHeading(index);          // headings are never hyphenated
+        options.hyphenate = !heading;                     // headings are never hyphenated
+        // A section's number before its title; a chapter's on a line of its own above
+        // it ("Chapter 1"). A numbered section's later lines line up after its number,
+        // as LaTeX's \@hangfrom sets them (unless it is centered).
+        if (!numbers.value(index).isEmpty()) {
+            options.label = isChapter ? "Chapter " + numbers[index] : numbers[index];
+            options.labelAbove = isChapter;
+            const bool flushLeft = settings.alignment == Alignment::RaggedRight || settings.alignment == Alignment::Justified;
+            if (!isChapter && !ownStyle->hangingIndent && flushLeft)
+                options.indents.hanging = paragraphBuilder->labelItem(*options.label).width;
+        }
 
         // Each line is as wide as the column of the page it falls on. Which page that
         // is depends on how the paragraph breaks, and the breaks on the widths: so
