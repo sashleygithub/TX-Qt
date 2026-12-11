@@ -1,6 +1,6 @@
 // TX's paragraph-breaking engine: TeX's line_break (tex.web parts 38-39,
 // sections 813-890), written in C so that it can be checked line by line against
-// tex.web. Swift calls it through TX-Bridging-Header.h.
+// tex.web. C++ calls it directly (see the extern "C" below).
 //
 // The caller gives a paragraph as a list of nodes (boxes, glue, penalties and
 // discretionaries, as TeX's horizontal list would hold them) and the paragraph
@@ -14,6 +14,11 @@
 #define TX_LINEBREAK_H
 
 #include <stdint.h>
+
+// C++ files see these as C functions (no C++ name mangling), so they link with tx_linebreak.c.
+#ifdef __cplusplus
+extern "C" {
+#endif
 
 typedef int32_t tx_scaled;
 
@@ -102,5 +107,9 @@ int32_t tx_badness(tx_scaled t, tx_scaled s);
 // \parfillskip is added after a \penalty10000.
 int32_t tx_line_break(const tx_node *nodes, int32_t count, const tx_params *params,
                       tx_line *lines, int32_t max_lines);
+
+#ifdef __cplusplus
+}
+#endif
 
 #endif

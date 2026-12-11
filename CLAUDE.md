@@ -8,7 +8,7 @@ Linux and Windows. The plan: https://claude.ai/artifact/BDWEwat44ejfWfbsf4tGfd
 
 - Develop on the Mac, rebuild on Linux and Windows: no Mac-only constructs outside
   `src/platform/` (`Platform.h`, `Platform_mac.mm`, `Platform_generic.cpp`).
-- Layers: `engine` (no Qt) ← `model` (QtCore) ← `layout` (QtGui) ← `ui` (Widgets).
+- Layers: `engine` (QtCore only, for strings and files) ← `model` (QtCore) ← `layout` (QtGui) ← `ui` (Widgets).
   A layer never includes from a layer to its right.
 - Lengths are TeX scaled points (sp, int32, 65536 sp = 1pt), as in the Swift TX.
   Fonts are measured in design units, never screen pixels, so line breaks are the

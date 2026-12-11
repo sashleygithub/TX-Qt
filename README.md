@@ -18,7 +18,7 @@ From a terminal:
 
 ## Layout
 
-    src/engine/    TeX's algorithms in plain C and C++ (no Qt)
+    src/engine/    TeX's algorithms in C and C++ (QtCore only, for strings)
     src/model/     the document: settings, paragraphs, styles, .tx files
     src/layout/    fonts, lines, pages, footnotes, contents, index
     src/ui/        windows, menus, the page canvas, dialogs (Qt Widgets)
