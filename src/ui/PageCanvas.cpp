@@ -2,6 +2,7 @@
 
 #include <QPainter>
 #include <QPainterPath>
+#include <QPaintEvent>
 
 #include <algorithm>   // std::min, std::max
 #include <cmath>
@@ -32,10 +33,6 @@ void PageCanvas::setFile(const TXFile &file)
     const DocumentSettings &s = file.settings;
     m_pageWidth = spToBp(s.pageWidth);
     m_pageHeight = spToBp(s.pageHeight);
-    m_marginTop = spToBp(s.marginTop);
-    m_marginBottom = spToBp(s.marginBottom);
-    m_marginLeft = spToBp(s.marginLeft);
-    m_marginRight = spToBp(s.marginRight);
     m_typesetter.setFile(file);
     updateMinimumSize();
     update();
@@ -74,13 +71,21 @@ void PageCanvas::setShowMarginGuides(bool show)
     update();
 }
 
+QSize PageCanvas::visibleSize() const
+{
+    // The part of the window the pages are seen in: the scroll area's viewport, the
+    // canvas's parent (the canvas itself grows to hold every page).
+    return parentWidget() ? parentWidget()->size() : size();
+}
+
 double PageCanvas::scale() const
 {
     // Actual Size: a point on the page is a point on the screen. Qt's "logical DPI" is
     // 72 on the Mac and usually 96 on Linux and Windows, so this is 1 on the Mac.
     const double actual = logicalDpiX() / 72.0;
-    const double fitWidth = (width() - 2 * kGap) / m_pageWidth;
-    const double fitHeight = (height() - 2 * kGap) / m_pageHeight;
+    const QSize visible = visibleSize();
+    const double fitWidth = (visible.width() - 2 * kGap) / m_pageWidth;
+    const double fitHeight = (visible.height() - 2 * kGap) / m_pageHeight;
 
     switch (m_viewSize) {
     case ViewSize::FitPage:    return std::max(0.05, std::min(fitWidth, fitHeight));
@@ -90,14 +95,13 @@ double PageCanvas::scale() const
     return actual;    // not reached; keeps compilers that can't see that quiet
 }
 
-QRectF PageCanvas::pageRect() const
+QRectF PageCanvas::pageRect(int page) const
 {
+    // The pages one below the other, centered across, kGap apart.
     const double k = scale();
     const double w = m_pageWidth * k, h = m_pageHeight * k;
-    // Centered across; at the top (below the gap) when the page is taller than the window.
     const double x = std::max(kGap, (width() - w) / 2);
-    const double y = std::max(kGap, (height() - h) / 2);
-    return QRectF(x, y, w, h);
+    return QRectF(x, kGap + page * (h + kGap), w, h);
 }
 
 void PageCanvas::updateMinimumSize()
@@ -105,77 +109,75 @@ void PageCanvas::updateMinimumSize()
     // The scroll area makes the canvas at least as big as the window, and bigger when
     // the minimum size says so; then the scroll bars appear.
     const double k = scale();
-    switch (m_viewSize) {
-    case ViewSize::FitPage:
-        setMinimumSize(0, 0);
-        break;
-    case ViewSize::FitWidth:
-        setMinimumSize(0, int(m_pageHeight * k + 2 * kGap));
-        break;
-    case ViewSize::ActualSize:
-        setMinimumSize(int(m_pageWidth * k + 2 * kGap), int(m_pageHeight * k + 2 * kGap));
-        break;
-    }
+    const int pages = m_typesetter.pageCount();
+    const int height = int(kGap + pages * (m_pageHeight * k + kGap));
+    const int width = m_viewSize == ViewSize::ActualSize ? int(m_pageWidth * k + 2 * kGap) : 0;
+    setMinimumSize(width, height);
 }
 
 void PageCanvas::resizeEvent(QResizeEvent *event)
 {
     QWidget::resizeEvent(event);
-    if (m_viewSize == ViewSize::FitWidth)
-        updateMinimumSize();     // the page's height follows the window's width
+    updateMinimumSize();         // the pages' size follows the window's
 }
 
-void PageCanvas::paintEvent(QPaintEvent *)
+void PageCanvas::paintEvent(QPaintEvent *event)
 {
     QPainter p(this);            // drawing ends when `p` is destroyed, at the end of this function
     p.setRenderHint(QPainter::Antialiasing);
 
-    // The gray around the page: middle gray in a light theme, darker in a dark one, as
-    // in the Swift TX. The page stays white either way.
+    // The gray around the pages: middle gray in a light theme, darker in a dark one,
+    // as in the Swift TX. The pages stay white either way.
     const bool dark = palette().color(QPalette::Window).lightness() < 128;
     p.fillRect(rect(), dark ? QColor::fromRgbF(0.25, 0.25, 0.25) : QColor::fromRgbF(0.5, 0.5, 0.5));
 
-    const QRectF page = pageRect();
+    const double k = scale();
+    for (int n = 0; n < m_typesetter.pageCount(); ++n) {
+        const QRectF page = pageRect(n);
+        if (!page.adjusted(-10, -10, 10, 10).intersects(event->rect()))
+            continue;            // scrolled out of sight: not drawn
+        // A soft shadow: a few widening, fading rectangles under the page.
+        for (int i = 1; i <= 8; ++i) {
+            QPainterPath shadow;
+            shadow.addRoundedRect(page.adjusted(-i, -i + 2, i, i + 2), i, i);
+            p.fillPath(shadow, QColor(0, 0, 0, 10));
+        }
+        p.fillRect(page, Qt::white);
+        p.setPen(QPen(QColor(0, 0, 0, 51), 1));
+        p.drawRect(page.adjusted(0.5, 0.5, -0.5, -0.5));
 
-    // A soft shadow: a few widening, fading rectangles under the page.
-    for (int i = 1; i <= 8; ++i) {
-        QPainterPath shadow;
-        shadow.addRoundedRect(page.adjusted(-i, -i + 2, i, i + 2), i, i);
-        p.fillPath(shadow, QColor(0, 0, 0, 10));
-    }
-    p.fillRect(page, Qt::white);
-    p.setPen(QPen(QColor(0, 0, 0, 51), 1));
-    p.drawRect(page.adjusted(0.5, 0.5, -0.5, -0.5));
-
-    // Margin guides: a thin blue rectangle around the text area.
-    if (m_showMarginGuides) {
-        const double k = scale();
-        const QRectF text(page.left() + m_marginLeft * k, page.top() + m_marginTop * k,
-                          page.width() - (m_marginLeft + m_marginRight) * k,
-                          page.height() - (m_marginTop + m_marginBottom) * k);
-        if (text.width() > 0 && text.height() > 0) {
+        // Margin guides: a thin blue rectangle around the text area (each column's).
+        if (m_showMarginGuides) {
             QColor blue(0, 122, 255);
             blue.setAlphaF(0.55);
             p.setPen(QPen(blue, 1));
             p.setBrush(Qt::NoBrush);
-            p.drawRect(text.adjusted(0.5, 0.5, -0.5, -0.5));
+            const Margins m = m_typesetter.margins(n);
+            const Columns columns = m_typesetter.columns(n);
+            for (int c = 0; c < columns.count; ++c) {
+                const double left = spToBp(m.left + m_typesetter.columnOffset(c, n));
+                const QRectF text(page.left() + left * k, page.top() + spToBp(m.top) * k,
+                                  spToBp(m_typesetter.columnWidth(n)) * k, spToBp(m_typesetter.textHeight(n)) * k);
+                if (text.width() > 0 && text.height() > 0)
+                    p.drawRect(text.adjusted(0.5, 0.5, -0.5, -0.5));
+            }
         }
     }
-
-    drawText(p, page, scale());
+    drawText(p, k, event->rect());
 }
 
-void PageCanvas::drawText(QPainter &p, const QRectF &page, double k) const
+void PageCanvas::drawText(QPainter &p, double k, const QRect &visible) const
 {
     // Each word is drawn with the font at its design size (units per em pixels, as it
     // was measured), shrunk by the painter to the size on screen. So the letters sit
     // exactly where TeX's arithmetic put them, at any zoom.
-    const double textBottom = m_pageHeight - m_marginBottom;
     p.setPen(Qt::black);
     for (const Typesetter::PlacedLine &placed : m_typesetter.lines()) {
-        const double baseline = m_marginTop + spToBp(placed.baseline);
-        if (baseline > textBottom)
-            break;                                     // the rest is for the next pages
+        const QRectF page = pageRect(placed.page);
+        const double baseline = page.top() + spToBp(placed.baseline()) * k;
+        const double lineHeight = spToBp(placed.lineSpacing) * k * 2;
+        if (baseline + lineHeight < visible.top() || baseline - lineHeight > visible.bottom())
+            continue;
         for (const LineItem &item : placed.line.items) {
             if (item.kind != LineItem::Kind::Word && item.kind != LineItem::Kind::Label)
                 continue;
@@ -183,7 +185,7 @@ void PageCanvas::drawText(QPainter &p, const QRectF &page, double k) const
             const FontShaper &shaper = builder.shaper();
             const double emBp = spToBp(builder.spec().size);
             p.save();
-            p.translate(page.left() + (m_marginLeft + spToBp(item.x)) * k, page.top() + baseline * k);
+            p.translate(page.left() + spToBp(placed.left + item.x) * k, baseline);
             p.scale(emBp * k / shaper.unitsPerEm(), emBp * k / shaper.unitsPerEm());
             p.setFont(shaper.designFont());
             p.drawText(QPointF(0, 0), item.text);

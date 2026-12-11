@@ -20,6 +20,8 @@ private slots:
     void typesetting();
     void fontsAndSubstitutes();
     void saveOpenUndo();
+    void pages();
+    void pageBreaksAndColumns();
 };
 
 static const Scaled pt = kSpPerPoint;
@@ -64,9 +66,9 @@ void TestDocument::typesetting()
     Typesetter t;
     t.setFile(file);
     QCOMPARE(t.lines().size(), 3);
-    QCOMPARE(t.lines()[0].baseline, 12 * pt);
-    QCOMPARE(t.lines()[1].baseline, 12 * pt + 6 * pt + 24 * pt);
-    QCOMPARE(t.lines()[2].baseline, 42 * pt + 6 * pt + 12 * pt);
+    QCOMPARE(t.lines()[0].depthOnPage, 12 * pt);
+    QCOMPARE(t.lines()[1].depthOnPage, 12 * pt + 6 * pt + 24 * pt);
+    QCOMPARE(t.lines()[2].depthOnPage, 42 * pt + 6 * pt + 12 * pt);
     QCOMPARE(t.lines()[1].paragraph, 1);
     QCOMPARE(t.lines()[1].builder->spec().size, 20 * pt);
     QCOMPARE(t.lines()[0].builder, t.lines()[2].builder);     // one builder for alike paragraphs
@@ -145,6 +147,108 @@ void TestDocument::saveOpenUndo()
     junk.close();
     QVERIFY(!reopened.load(junk.fileName(), &error));
     QCOMPARE(reopened.file().text, QString("Hello, “world.”"));   // unchanged
+}
+
+namespace {
+
+// A document of `count` paragraphs of Lorem ipsum, a few lines each.
+TXFile loremDocument(int count)
+{
+    TXFile file;
+    file.settings = DocumentSettings::standard();
+    QStringList paragraphs;
+    for (int i = 0; i < count; ++i)
+        paragraphs.append(QString("Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod "
+                                  "tempor incididunt ut labore et dolore magna aliqua. ")
+                              .repeated(1 + i % 4)
+                              .trimmed());
+    file.text = paragraphs.join('\n');
+    return file;
+}
+
+}  // namespace
+
+void TestDocument::pages()
+{
+    TXFile file = loremDocument(60);
+    Typesetter t;
+    t.setFile(file);
+    QVERIFY(t.pageCount() > 2);
+    const Scaled height = t.textHeight(0);
+    const auto &lines = t.lines();
+    for (int i = 0; i < lines.size(); ++i) {
+        const Typesetter::PlacedLine &l = lines[i];
+        QVERIFY(l.depthOnPage <= height);                         // never below the text area
+        QCOMPARE(l.left, file.settings.marginLeft);
+        if (i == 0 || l.page == lines[i - 1].page)
+            continue;
+        // A page break: no orphan (a paragraph's first line alone at the foot of the
+        // page before) and no widow (its last line alone at the top of this one).
+        const Typesetter::PlacedLine &before = lines[i - 1];
+        QVERIFY2(!(before.paragraph == l.paragraph && l.lineInParagraph == 1), "orphan");
+        QVERIFY2(!(before.paragraph == l.paragraph && l.lineInParagraph == l.paragraphLineCount - 1), "widow");
+        // A full page's last line is at its foot (\\flushbottom).
+        QCOMPARE(before.depthOnPage, height);
+        QCOMPARE(l.depthOnPage, file.settings.lineSpacing);       // the next starts at the top
+    }
+
+    // A page with margins of its own: its lines are set to its own measure.
+    PageMargins wide{2, {36 * pt, 36 * pt, 36 * pt, 36 * pt}};
+    file.settings.pageMargins = {wide};
+    t.setFile(file);
+    for (const Typesetter::PlacedLine &l : t.lines()) {
+        if (l.page == 1) {
+            QCOMPARE(l.left, 36 * pt);
+            QCOMPARE(l.measure, file.settings.pageWidth - 72 * pt);
+            QVERIFY(l.line.width <= l.measure + 1);
+        } else {
+            QCOMPARE(l.measure, file.settings.pageWidth - file.settings.marginLeft - file.settings.marginRight);
+        }
+    }
+
+    // Mirrored margins: left pages swap their left and right margins.
+    file.settings.pageMargins.clear();
+    file.settings.marginLeft = 90 * pt;
+    file.settings.marginRight = 50 * pt;
+    file.settings.mirrorMargins = true;
+    t.setFile(file);
+    QCOMPARE(t.margins(0).left, 90 * pt);
+    QCOMPARE(t.margins(1).left, 50 * pt);
+}
+
+void TestDocument::pageBreaksAndColumns()
+{
+    TXFile file = loremDocument(6);
+    ParagraphOverrides breakBefore;
+    breakBefore.pageBreakBefore = PageBreak::LeaveSpace;
+    file.paragraphs = {std::nullopt, std::nullopt, breakBefore};
+    Typesetter t;
+    t.setFile(file);
+    QCOMPARE(t.pageCount(), 2);
+    for (const Typesetter::PlacedLine &l : t.lines())
+        QCOMPARE(l.page, l.paragraph >= 2 ? 1 : 0);
+
+    // Two columns: the last page's columns are balanced.
+    file = loremDocument(8);
+    file.settings.columns.count = 2;
+    t.setFile(file);
+    QCOMPARE(t.pageCount(), 1);
+    int left = 0, right = 0;
+    Scaled leftDepth = 0, rightDepth = 0;
+    for (const Typesetter::PlacedLine &l : t.lines()) {
+        if (l.column == 0) {
+            ++left;
+            leftDepth = l.depthOnPage;
+            QCOMPARE(l.left, file.settings.marginLeft);
+        } else {
+            ++right;
+            rightDepth = l.depthOnPage;
+            QCOMPARE(l.left, file.settings.marginLeft + t.columnWidth(0) + file.settings.columns.gap);
+        }
+    }
+    QVERIFY(left > 0 && right > 0);
+    QVERIFY(rightDepth <= leftDepth);                     // the last column no taller
+    QVERIFY(leftDepth - rightDepth <= 3 * file.settings.lineSpacing);
 }
 
 QTEST_MAIN(TestDocument)
