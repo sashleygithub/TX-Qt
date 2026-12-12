@@ -6,6 +6,7 @@
 #include <QComboBox>
 #include <QFontDialog>
 #include <QLabel>
+#include <QDebug>
 #include <QLineEdit>
 
 #include <cmath>
@@ -130,10 +131,18 @@ bool chooseFont(QWidget *parent, QString &postScriptName, Scaled &size)
     current.setBold(face.bold);
     current.setItalic(face.italic);
     bool ok = false;
-    const QFont chosen = QFontDialog::getFont(&ok, current, parent, QObject::tr("Font"));
+    // Qt's own font dialog on every system. The Mac's Fonts panel, which Qt would
+    // otherwise use there, is meant to stay open beside the window and didn't report
+    // the font chosen when opened from a dialog.
+    const QFont chosen = QFontDialog::getFont(&ok, current, parent, QObject::tr("Font"),
+                                              QFontDialog::DontUseNativeDialog);
     if (!ok)
         return false;
     const QString name = FontCatalog::postScriptName(chosen.family(), chosen.bold(), chosen.italic());
+    // For finding trouble: shown in VS Code's Debug Console (or the terminal).
+    qInfo().noquote() << "Font chosen:" << chosen.family() << (chosen.bold() ? "bold" : "")
+                      << (chosen.italic() ? "italic" : "") << chosen.pointSizeF() << "pt ->" << name
+                      << "->" << FontCatalog::resolve(name).family;
     if (name.isEmpty()) {
         QApplication::beep();          // a font TX can't read (a bitmap font, say)
         return false;

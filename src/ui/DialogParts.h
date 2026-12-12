@@ -53,8 +53,7 @@ void setBold(QWidget *widget, bool bold);
 // computer doesn't have says which look-alike stands in for it.
 QString displayName(const QString &postScriptName);
 
-// Opens the system's font dialog (the Mac's Fonts panel; Qt's own on Linux and
-// Windows) on the font and size given. Its size is read as TeX points: 12 there
+// Opens Qt's font dialog on the font and size given. Its size is read as TeX points: 12 there
 // means 12pt, as \documentclass[12pt] does in LaTeX. Returns false if the user
 // cancelled, or chose a font TX can't read; then the two are left alone.
 //
