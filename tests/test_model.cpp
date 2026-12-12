@@ -7,6 +7,7 @@
 #include "model/Book.h"
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QTemporaryDir>
 #include "model/TXFile.h"
 
@@ -294,7 +295,8 @@ void TestModel::book()
     QVERIFY(Book::isBookFile("/x/Book.tx"));
     QVERIFY(!Book::isBookFile("/x/chapter.tx"));
     QCOMPARE(Book::pathFor("/a/b/c.tx", "/a/b/book.tx"), QString("c.tx"));
-    QCOMPARE(Book::pathFor("/a/d/c.tx", "/a/b/book.tx"), QString("/a/d/c.tx"));
+    // Outside the book's folder: the full path (on Windows with its drive letter).
+    QCOMPARE(Book::pathFor("/a/d/c.tx", "/a/b/book.tx"), QDir::cleanPath(QFileInfo("/a/d/c.tx").absoluteFilePath()));
 
     // Two chapter files: A has one chapter, B two (one of them unnumbered).
     QTemporaryDir dir;
