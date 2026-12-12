@@ -97,6 +97,7 @@ qt_add_executable(TX
     ui/PageCanvas.cpp        ui/PageCanvas.h
     ui/PageCanvasEditing.cpp
     ui/PageCanvasMargins.cpp
+    ui/PageCanvasInvisibles.cpp
     platform/Platform.h
 )
 

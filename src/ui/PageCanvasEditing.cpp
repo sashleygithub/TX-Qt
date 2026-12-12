@@ -421,6 +421,9 @@ void PageCanvas::mousePressEvent(QMouseEvent *event)
         return;
     setFocus();
     m_goalX = -1;
+    // With the invisibles: a brace or an index marker.
+    if (invisiblesClick(event->position()))
+        return;
     // A footnote's letters (the last footnote line's baseline is on the bottom margin
     // guide: below its letters, the guide is grabbed).
     if (const int note = noteAt(event->position(), true); note >= 0) {

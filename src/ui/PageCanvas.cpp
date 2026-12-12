@@ -191,6 +191,7 @@ void PageCanvas::paintEvent(QPaintEvent *event)
     }
     drawSelection(p, k);
     drawText(p, k, event->rect());
+    drawInvisibles(p, k);
     drawParagraphButtons(p);
     drawCaret(p, k);
     drawDragLabel(p);

@@ -35,6 +35,9 @@ public:
     double yAt(std::pair<int, double> place) const;
 
     bool showMarginGuides() const { return m_showMarginGuides; }
+    // View > Show Invisibles (F1), in PageCanvasInvisibles.cpp.
+    bool showInvisibles() const { return m_showInvisibles; }
+    void setShowInvisibles(bool show);
     void setShowMarginGuides(bool show);
 
     // The document shown and edited. The canvas lays it out again each time it changes.
@@ -90,6 +93,8 @@ signals:
     void paragraphButtonClicked(int paragraph);
     // A page's "Page N" button (page 0 = the first): the window opens its settings.
     void pageButtonClicked(int page);
+    // A brace (with the invisibles shown) selected its characters: open their settings.
+    void characterSettingsRequested();
 
 public:
 
@@ -137,7 +142,23 @@ private:
     // Footnotes and marginal notes: the one at a point (its mark's place in the text;
     // -1 for none; with `aboveBaseline`, only on its letters), and changing or removing it.
     int noteAt(const QPointF &point, bool aboveBaseline = false) const;
-    void editNote(int character);       // the pointer's shape over a guide
+    void editNote(int character);
+    // The invisibles: drawn, clicked, and an index entry changed.
+    void drawInvisibles(QPainter &p, double k);
+    bool invisiblesClick(const QPointF &point);
+    void editIndexEntry(int character);
+    QPointF screenPoint(int position) const;        // a text position's x and baseline, in widget pixels
+    struct BraceHit {
+        QRectF rect;
+        int from, to;                               // the characters it encloses
+    };
+    struct IndexHit {
+        QRectF rect;
+        int character;
+    };
+    QList<BraceHit> m_braceHits;
+    QList<IndexHit> m_indexHits;
+    bool m_showInvisibles = false;       // the pointer's shape over a guide
     void drawDragLabel(QPainter &p);
 
     // Each paragraph's round button, level with its first line in the left margin.

@@ -62,6 +62,7 @@ DocumentWindow::DocumentWindow(QWidget *parent)
 
     m_canvas->setDocument(m_document);
     connect(m_canvas, &PageCanvas::paragraphButtonClicked, this, &DocumentWindow::showParagraphSettings);
+    connect(m_canvas, &PageCanvas::characterSettingsRequested, this, &DocumentWindow::showCharacterSettings);
     connect(m_canvas, &PageCanvas::pageButtonClicked, this, &DocumentWindow::showPageSettings);
     m_canvas->setFocus();
     updateTitle();

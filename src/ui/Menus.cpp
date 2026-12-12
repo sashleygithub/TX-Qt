@@ -243,17 +243,21 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     // ---- View
     QMenu *view = bar->addMenu(QObject::tr("&View"));
     QAction *guides = add(view, QObject::tr("Hide Margin Guides"), key(Qt::Key_F2), [window] { window->toggleMarginGuides(); });
-    // The title flips between Show and Hide, as in the Swift TX: set it each time the menu opens.
-    QObject::connect(view, &QMenu::aboutToShow, [window, guides] {
-        guides->setText(window->canvas()->showMarginGuides() ? QObject::tr("Hide Margin Guides")
-                                                             : QObject::tr("Show Margin Guides"));
-    });
     view->addSeparator();
     add(view, QObject::tr("Fit Page"), key(Cmd, Qt::Key_1), [window] { window->fitPage(); });
     add(view, QObject::tr("Fit Width"), key(Cmd, Qt::Key_2), [window] { window->fitWidth(); });
     add(view, QObject::tr("Actual Size"), key(Cmd, Qt::Key_0), [window] { window->actualSize(); });
     view->addSeparator();
-    add(view, QObject::tr("Show Invisibles"), key(Qt::Key_F1));
+    QAction *invisibles = add(view, QObject::tr("Show Invisibles"), key(Qt::Key_F1), [window] {
+        window->canvas()->setShowInvisibles(!window->canvas()->showInvisibles());
+    });
+    // The title flips between Show and Hide, as in the Swift TX: set it each time the menu opens.
+    QObject::connect(view, &QMenu::aboutToShow, [window, guides, invisibles] {
+        guides->setText(window->canvas()->showMarginGuides() ? QObject::tr("Hide Margin Guides")
+                                                             : QObject::tr("Show Margin Guides"));
+        invisibles->setText(window->canvas()->showInvisibles() ? QObject::tr("Hide Invisibles")
+                                                               : QObject::tr("Show Invisibles"));
+    });
     add(view, QObject::tr("Hide Overfull Marks"), key(Qt::Key_F4));
 
     // ---- Document
