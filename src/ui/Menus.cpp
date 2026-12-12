@@ -207,6 +207,10 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
         [window] { window->canvas()->insertSpecial(LineBuilder::newline, QObject::tr("Insert Line Break")); });
     add(edit, QObject::tr("Insert Line Break, Stretched"), key(Shift | Opt, Qt::Key_Return),
         [window] { window->canvas()->insertSpecial(LineBuilder::lineBreak, QObject::tr("Insert Line Break")); });
+    // A dollar sign, without the $ key (which will become a command of its own):
+    // Command-Control-4, 4 being the key under $ on most keyboards.
+    add(edit, QObject::tr("Insert Dollar Sign"), key(Platform::commandControl(), Qt::Key_4),
+        [window] { window->canvas()->insertSpecial(u'$', QObject::tr("Insert Dollar Sign")); });
     edit->addSeparator();
     add(edit, QObject::tr("Insert Lorem Ipsum"), key(Qt::Key_F12),
         [window] { window->insertParagraphs(PageCanvas::loremIpsum(), QObject::tr("Insert Lorem Ipsum")); });
