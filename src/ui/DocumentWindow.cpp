@@ -428,7 +428,7 @@ void DocumentWindow::closeEvent(QCloseEvent *event)
     // one goes, so that Linux and Windows don't see "no windows left" and quit).
     Application *app = Application::instance();
     if (!app->isQuitting() && !app->hasDocumentWindow(this))
-        StartWindow::showWindow(geometry());
+        StartWindow::showWindow(isMaximized() ? QRect() : geometry());   // filling the screen, if this did
     event->accept();
 }
 

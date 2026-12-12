@@ -57,10 +57,13 @@ DocumentWindow *Application::makeWindow()
     // window when it closes (WA_DeleteOnClose, set in DocumentWindow), so nobody calls delete.
     auto *window = new DocumentWindow();   // `auto`: the compiler works out the type
 
-    // In the start window's place, if it is showing; otherwise a little below and to
-    // the right of the frontmost document.
+    // In the start window's place, if it is showing (filling the screen if it does);
+    // the first document, when TX starts, fills the screen; another goes a little
+    // below and to the right of the frontmost document.
     const QRect place = StartWindow::place();
-    if (!place.isEmpty())
+    if (StartWindow::fillsScreen() || (place.isEmpty() && !hasDocumentWindow(window)))
+        window->setWindowState(Qt::WindowMaximized);       // show() then shows it so
+    else if (!place.isEmpty())
         window->setGeometry(place);
     else if (auto *front = qobject_cast<DocumentWindow *>(activeWindow()))
         window->move(front->pos() + QPoint(24, 24));

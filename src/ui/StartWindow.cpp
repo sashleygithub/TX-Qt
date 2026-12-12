@@ -35,8 +35,12 @@ void StartWindow::showWindow(const QRect &place)
 {
     if (!current)
         current = new StartWindow;
-    if (!place.isEmpty())
+    if (!place.isEmpty()) {
+        current->setWindowState(current->windowState() & ~Qt::WindowMaximized);
         current->setGeometry(place);
+    } else {
+        current->setWindowState(current->windowState() | Qt::WindowMaximized);
+    }
     current->show();
     current->raise();
     current->activateWindow();
@@ -47,6 +51,11 @@ QRect StartWindow::place()
     if (!current || !current->isVisible())
         return QRect();
     return current->geometry();
+}
+
+bool StartWindow::fillsScreen()
+{
+    return current && current->isVisible() && current->isMaximized();
 }
 
 void StartWindow::dismiss()

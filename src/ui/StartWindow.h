@@ -16,7 +16,8 @@ class StartWindow : public QMainWindow
 
 public:
     // Show the start window, making it if need be; at `place` if one is given (where
-    // the last document was).
+    // the last document was), otherwise filling the screen (maximized: on the Mac,
+    // the screen less the menu bar and the Dock, as the Swift TX's empty window).
     static void showWindow(const QRect &place = QRect());
 
     // A document window is opening and takes the start window's place on the screen:
@@ -24,6 +25,7 @@ public:
     // once the document is showing, closing the start window. (Static methods are
     // class methods: StartWindow::place(), as [StartWindow place].)
     static QRect place();
+    static bool fillsScreen();          // showing, and maximized
     static void dismiss();
 
 protected:
