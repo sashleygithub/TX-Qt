@@ -12,6 +12,7 @@
 #include "ui/CharacterSettingsDialog.h"
 
 #include <QTimer>
+#include <QElapsedTimer>
 #include <QWidget>
 
 class Document;
@@ -60,6 +61,16 @@ public:
     QString selectedPlainText() const;
     // Edit > Insert Footnote… and Insert Marginal Note…: the dialog, then the mark.
     void insertNote(bool margin);
+    // Edit and Format menus' smaller commands (PageCanvasCommands.cpp).
+    void insertPageBreak(PageBreak kind);
+    void insertVerticalFill();
+    void insertSpecial(char16_t character, const QString &title);   // a fill or a line break
+    void insertVerticalSpace();
+    void insertHorizontalSpace();
+    void toggleMainMatter();
+    void shiftCharacters(int raise, int kern);       // Format > Position, a twentieth of an em
+    void resetPosition();
+    void insertLogo(const QString &logo);            // "TeX", "LaTeX" or "TX"
     // Edit > Insert Table of Contents, Insert Index, and Insert Index Entry….
     void insertContents(bool index);
     void insertIndexEntry();
@@ -122,6 +133,7 @@ protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mouseDoubleClickEvent(QMouseEvent *event) override;
+    void contextMenuEvent(QContextMenuEvent *event) override;
     void mouseReleaseEvent(QMouseEvent *event) override;     // mouseUp: in Cocoa
     void focusInEvent(QFocusEvent *event) override;
     void focusOutEvent(QFocusEvent *event) override;
@@ -176,7 +188,10 @@ private:
     std::optional<Find::Match> m_noteMatch;
     std::optional<Find::Match> currentNoteMatch() const;
     void drawNoteMatch(QPainter &p, double k);
-    void becomeCurrent();       // the pointer's shape over a guide
+    void becomeCurrent();
+    void paragraphCommand(const QString &title, const std::function<void(ParagraphOverrides &)> &change);
+    bool askLength(const QString &title, const QString &message, const QString &label, bool offerUnderline,
+                   Scaled &length, bool &underline);       // the pointer's shape over a guide
     void drawDragLabel(QPainter &p);
 
     // Each paragraph's round button, level with its first line in the left margin.
@@ -218,6 +233,10 @@ private:
     int m_caret = 0;                            // the insertion point (UTF-16 units into the text)
     int m_anchor = 0;                           // the selection's other end (= m_caret: none)
     Scaled m_goalX = -1;                        // the column Up and Down keep to
+    // When and where the last double-click was: a third click soon after, close to
+    // it, selects the paragraph. (QElapsedTimer is a monotonic clock, as mach_absolute_time.)
+    QElapsedTimer m_doubleClickTime;
+    QPointF m_doubleClickAt;
     bool m_caretOn = true;                      // blinking
     QTimer m_blink;
     QString m_preedit;                          // what the input method is composing

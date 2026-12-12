@@ -85,6 +85,8 @@ qt_add_library(txdialogs STATIC
     ui/FootnoteDialog.cpp    ui/FootnoteDialog.h
     ui/IndexEntryDialog.cpp  ui/IndexEntryDialog.h
     ui/HyphenationDialog.cpp ui/HyphenationDialog.h
+    ui/Shortcuts.cpp         ui/Shortcuts.h
+    ui/ShortcutsPanel.cpp    ui/ShortcutsPanel.h
 )
 target_link_libraries(txdialogs PUBLIC txcore Qt6::Widgets)
 tx_warnings(txdialogs)
@@ -101,6 +103,7 @@ qt_add_executable(TX
     ui/PageCanvasMargins.cpp
     ui/PageCanvasInvisibles.cpp
     ui/PageCanvasFind.cpp
+    ui/PageCanvasCommands.cpp
     ui/FindPanel.cpp         ui/FindPanel.h
     platform/Platform.h
 )

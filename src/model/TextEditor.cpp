@@ -447,3 +447,39 @@ void TextEditor::openBeforeContents()
         m_file.paragraphs[p].reset();
     m_caret = m_anchor = position;
 }
+
+void TextEditor::startParagraphHere(const std::function<void(ParagraphOverrides &)> &change)
+{
+    deleteSelection();
+    if (m_caret > 0 && at(m_caret - 1) != '\n') {
+        insertCharacter('\n', std::nullopt);
+        tidySpaces();
+    }
+    matchParagraphs();
+    ParagraphStyle &o = m_file.paragraphs[paragraphAt(m_caret)];
+    if (!o)
+        o = ParagraphOverrides();
+    change(*o);
+}
+
+bool TextEditor::setMainMatter(bool on)
+{
+    matchParagraphs();
+    bool changed = false;
+    for (ParagraphStyle &o : m_file.paragraphs) {
+        if (o && o->mainMatter) {
+            o->mainMatter.reset();
+            if (o->isEmpty())
+                o.reset();
+            changed = true;
+        }
+    }
+    if (on) {
+        ParagraphStyle &o = m_file.paragraphs[paragraphAt(m_caret)];
+        if (!o)
+            o = ParagraphOverrides();
+        o->mainMatter = true;
+        changed = true;
+    }
+    return changed;
+}

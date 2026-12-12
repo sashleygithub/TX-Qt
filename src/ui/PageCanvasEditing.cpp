@@ -12,6 +12,8 @@
 
 #include <QApplication>
 #include <QClipboard>
+#include <QContextMenuEvent>
+#include <QMenu>
 #include <QInputMethodEvent>
 #include <QKeyEvent>
 #include <QMouseEvent>
@@ -398,7 +400,15 @@ void PageCanvas::keyPressEvent(QKeyEvent *event)
             e.type(QString(QChar(LineBuilder::newline)));
             return true;
         });
-    else if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter)
+    else if (event->key() == Qt::Key_Space && (event->modifiers() & Qt::AltModifier)) {
+        // Option-Space: a tie, TeX's ~ (a space where no line breaks); Shift-Option-
+        // Space: a control space, TeX's \␣ (a space that a period doesn't widen).
+        const QChar space = (event->modifiers() & Qt::ShiftModifier) ? QChar(0x2004) : QChar(0x00A0);
+        edit(tr("Typing"), true, [space](TextEditor &e) {
+            e.type(QString(space));
+            return true;
+        });
+    } else if (event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter)
         edit(tr("Typing"), true, [](TextEditor &e) {
             e.newParagraph();
             return true;
@@ -421,6 +431,19 @@ void PageCanvas::mousePressEvent(QMouseEvent *event)
         return;
     setFocus();
     m_goalX = -1;
+    // A third click: the paragraph.
+    if (m_doubleClickTime.isValid() && m_doubleClickTime.elapsed() < QApplication::doubleClickInterval()
+        && (event->position() - m_doubleClickAt).manhattanLength() < 6) {
+        m_doubleClickTime.invalidate();
+        const QString &text = m_file.text;
+        const int at = positionAt(event->position());
+        const int end = text.indexOf('\n', at);
+        m_anchor = int(text.lastIndexOf('\n', std::max(0, at - 1)) + 1);
+        if (at > 0 && at <= text.size() && text[at - 1] == '\n')
+            m_anchor = at;
+        moveCaret(end < 0 ? int(text.size()) : end, true);
+        return;
+    }
     // With the invisibles: a brace or an index marker.
     if (invisiblesClick(event->position()))
         return;
@@ -482,6 +505,27 @@ void PageCanvas::mouseDoubleClickEvent(QMouseEvent *event)
     const int end = wordBoundary(start, true);
     m_anchor = start;
     moveCaret(end, true);
+    m_doubleClickTime.start();
+    m_doubleClickAt = event->position();
+}
+
+// Right-click (Control-click on the Mac): the word's hyphenation, and Cut, Copy and
+// Paste, as in the Swift TX.
+void PageCanvas::contextMenuEvent(QContextMenuEvent *event)
+{
+    const int at = positionAt(event->pos());
+    // A click outside the selection moves the insertion point there first.
+    if (!(m_anchor != m_caret && at >= std::min(m_anchor, m_caret) && at <= std::max(m_anchor, m_caret)))
+        moveCaret(at, false);
+    QMenu menu(this);
+    menu.addAction(tr("Hyphenation\u2026"), this, [this, at] { showHyphenation(at); });
+    menu.addSeparator();
+    QAction *cutAction = menu.addAction(tr("Cut"), this, &PageCanvas::cut);
+    QAction *copyAction = menu.addAction(tr("Copy"), this, &PageCanvas::copy);
+    menu.addAction(tr("Paste"), this, &PageCanvas::paste);
+    cutAction->setEnabled(m_anchor != m_caret);
+    copyAction->setEnabled(m_anchor != m_caret);
+    menu.exec(event->globalPos());
 }
 
 void PageCanvas::focusInEvent(QFocusEvent *event)

@@ -12,6 +12,10 @@
 #include "ui/HeadingStyleDialog.h"
 #include "ui/FootnoteDialog.h"
 #include "ui/HyphenationDialog.h"
+#include "ui/ShortcutsPanel.h"
+#include <QMenu>
+#include <QMenuBar>
+#include <QTabBar>
 #include "engine/Hyphenator.h"
 #include <QTemporaryDir>
 #include <QTextEdit>
@@ -398,6 +402,40 @@ private slots:
         QCOMPARE(again.hyphens("Hyphenation"), QList<int>({2}));
         dialog.useTeX();
         QCOMPARE(hyphenator.hyphens("hyphenation"), QList<int>({2, 6}));
+    }
+
+    // Help > Show TX Shortcuts: the extras and the menus' keys, by tab and by search.
+    void shortcutsPanel()
+    {
+        QMenuBar bar;
+        QMenu *edit = bar.addMenu("&Edit");
+        edit->addAction("Find\u2026")->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_F));
+        edit->addAction("No key");
+        QMenu *sub = edit->addMenu("Insert Logo");
+        sub->addAction("Insert Footnote")->setShortcut(QKeySequence(Qt::Key_F7));
+        const QList<ShortcutSection> menus = Shortcuts::fromMenus(&bar);
+        QCOMPARE(menus.size(), 1);
+        QCOMPARE(menus[0].title, QString("Edit"));
+        QCOMPARE(menus[0].shortcuts.size(), 2);                 // "No key" is left out
+        QCOMPARE(menus[0].shortcuts[0].action, QString("Find"));
+        QCOMPARE(menus[0].shortcuts[1].keys, QString("F7"));
+
+        ShortcutsPanel *panel = ShortcutsPanel::shared();
+        panel->showPanel(&bar, Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier);
+        QCOMPARE(panel->tabs()->tabText(0), QString("Typing"));
+        QCOMPARE(panel->tabs()->tabText(panel->tabs()->count() - 1), QString("Edit"));
+        QVERIFY(panel->shownText().contains("En dash"));
+        QVERIFY(!panel->shownText().contains("Footnote"));
+        panel->searchBox()->setText("footnote");
+        QVERIFY(panel->shownText().contains("Insert Footnote"));
+        QVERIFY(panel->shownText().contains("Click a footnote"));
+        QVERIFY(!panel->shownText().contains("En dash"));
+        panel->searchBox()->setText("zzzz");
+        QVERIFY(panel->shownText().contains("No shortcut matches."));
+        panel->tabs()->setCurrentIndex(1);                      // a tab empties the search
+        QVERIFY(panel->searchBox()->text().isEmpty());
+        QVERIFY(panel->shownText().contains("Select as you move"));
+        panel->hide();
     }
 };
 

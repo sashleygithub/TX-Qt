@@ -19,6 +19,7 @@ private slots:
     void headings();
     void characterSettings();
     void contents();
+    void breaksAndMainMatter();
 };
 
 namespace {
@@ -227,3 +228,27 @@ void TestEditing::contents()
 
 QTEST_MAIN(TestEditing)
 #include "test_editing.moc"
+
+// Edit > Insert Page Break and Start Main Matter Here.
+void TestEditing::breaksAndMainMatter()
+{
+    TXFile file;
+    file.text = "One two";
+    TextEditor e(file, 3, 3);                   // after "One"
+    e.startParagraphHere([](ParagraphOverrides &o) { o.pageBreakBefore = PageBreak::LeaveSpace; });
+    QCOMPARE(file.text, QString("One\ntwo"));
+    QCOMPARE(file.paragraphs.size(), 2);
+    QVERIFY(file.paragraphs[1] && file.paragraphs[1]->pageBreakBefore == PageBreak::LeaveSpace);
+    // At a paragraph's start, nothing is split.
+    TextEditor f(file, 4, 4);
+    f.startParagraphHere([](ParagraphOverrides &o) { o.vfillBefore = true; });
+    QCOMPARE(file.text, QString("One\ntwo"));
+    QVERIFY(file.paragraphs[1]->vfillBefore == true);
+    // Main matter: on one paragraph only.
+    TextEditor g(file, 0, 0);
+    QVERIFY(g.setMainMatter(true));
+    TextEditor h(file, 5, 5);
+    QVERIFY(h.setMainMatter(true));
+    QVERIFY(!file.paragraphs[0]);
+    QVERIFY(file.paragraphs[1]->mainMatter == true);
+}

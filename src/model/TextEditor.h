@@ -72,6 +72,13 @@ public:
     // Edit > Insert Table of Contents and Insert Index: a paragraph of its own at the
     // insertion point, which TX fills. False if the document has one already.
     bool insertContents(bool index);
+    // A paragraph starts at the insertion point (the selection taken out, and the
+    // paragraph split there unless it starts there), and `change` gives it a break,
+    // fill or space before it.
+    void startParagraphHere(const std::function<void(ParagraphOverrides &)> &change);
+    // Edit > Start Main Matter Here: on the insertion point's paragraph (and no other),
+    // or on none. False if nothing changed.
+    bool setMainMatter(bool on);
     // Whether paragraph p is a table of contents or an index (nothing can be typed in it).
     bool isContents(int p) const;
 

@@ -1,0 +1,181 @@
+#include "ui/Shortcuts.h"
+
+#include <QAction>
+#include <QKeySequence>
+#include <QMenu>
+#include <QMenuBar>
+
+namespace Shortcuts {
+
+QString keyText(Qt::KeyboardModifiers modifiers, Qt::Key key)
+{
+    // NativeText: "⇧⌘G" on the Mac, "Shift+Ctrl+G" elsewhere (Qt writes Command as Ctrl).
+    return QKeySequence(QKeyCombination(modifiers, key)).toString(QKeySequence::NativeText);
+}
+
+QString modifierText(Qt::KeyboardModifiers modifiers)
+{
+    // The modifiers with a key, less the key's name.
+    const QString space = QKeySequence(Qt::Key_Space).toString(QKeySequence::NativeText);
+    QString text = keyText(modifiers, Qt::Key_Space);
+    text.chop(space.size());
+    return text;
+}
+
+namespace {
+
+// "⇧-click" on the Mac, "Shift+click" elsewhere.
+QString withMouse(Qt::KeyboardModifiers modifiers, const QString &action)
+{
+    const QString mods = modifierText(modifiers);
+    return mods.endsWith('+') ? mods + action : mods + "-" + action;
+}
+
+}  // namespace
+
+QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl)
+{
+    const Qt::KeyboardModifiers Cmd = Qt::ControlModifier, Opt = Qt::AltModifier, Shift = Qt::ShiftModifier;
+    const QString orSep = QStringLiteral(" / ");
+    auto tr = [](const char *text) { return QObject::tr(text); };
+    QList<ShortcutSection> sections;
+    sections.append({tr("Typing"), {
+        {"--", tr("En dash –")},
+        {"---", tr("Em dash —")},
+        {"`` / ''", tr("Opening or closing double quotes “ ”")},
+        {"` / '", tr("Opening or closing single quote ‘ ’ (’ is also the apostrophe)")},
+        {keyText(Opt, Qt::Key_Space), tr("Tie: a space where no line breaks (TeX’s ~)")},
+        {keyText(Shift | Opt, Qt::Key_Space), tr("Control space (TeX’s \\␣)")},
+        {keyText({}, Qt::Key_Return), tr("New paragraph")},
+        {keyText({}, Qt::Key_Backspace),
+         tr("At the start of a paragraph after a page break, vertical space or vertical fill: remove it")},
+        {keyText({}, Qt::Key_Backspace) + tr(" after it"), tr("Remove a table of contents or an index")},
+        {keyText(cmdCtrl, Qt::Key_Up) + orSep + keyText(cmdCtrl, Qt::Key_Down),
+         tr("Raise or lower the selected letters (0.05 em a press)")},
+        {keyText(cmdCtrl, Qt::Key_Left) + orSep + keyText(cmdCtrl, Qt::Key_Right),
+         tr("Less or more space after each selected letter (0.05 em a press)")},
+        {tr("Edit > Insert Logo"), tr("The TeX, LaTeX or TX logo, with its letters raised, lowered and kerned")},
+    }});
+    sections.append({tr("Moving"), {
+        {"F3", tr("Switch between Fit Page and Fit Width")},
+        {keyText({}, Qt::Key_PageUp) + orSep + keyText({}, Qt::Key_PageDown), tr("Previous or next page")},
+        {QKeySequence(QKeySequence::MoveToPreviousWord).toString(QKeySequence::NativeText) + orSep
+             + QKeySequence(QKeySequence::MoveToNextWord).toString(QKeySequence::NativeText),
+         tr("Word left or right")},
+        {QKeySequence(QKeySequence::MoveToStartOfLine).toString(QKeySequence::NativeText) + orSep
+             + QKeySequence(QKeySequence::MoveToEndOfLine).toString(QKeySequence::NativeText),
+         tr("Start or end of the line")},
+        {QKeySequence(QKeySequence::MoveToStartOfBlock).toString(QKeySequence::NativeText) + orSep
+             + QKeySequence(QKeySequence::MoveToEndOfBlock).toString(QKeySequence::NativeText),
+         tr("Start or end of the paragraph")},
+        {QKeySequence(QKeySequence::MoveToStartOfDocument).toString(QKeySequence::NativeText) + orSep
+             + QKeySequence(QKeySequence::MoveToEndOfDocument).toString(QKeySequence::NativeText),
+         tr("Start or end of the document")},
+        {modifierText(Shift) + tr(" + any move"), tr("Select as you move")},
+        {keyText(Opt, Qt::Key_Backspace), tr("Delete the word before the insertion point")},
+    }});
+    sections.append({tr("Mouse"), {
+        {tr("Double-click"), tr("Select a word")},
+        {tr("Triple-click"), tr("Select a paragraph")},
+        {withMouse(Shift, tr("click")), tr("Select to here")},
+        {tr("Right-click a word"), tr("Hyphenation, Cut, Copy, Paste")},
+        {tr("Drag a margin guide"), tr("Margins of that page only")},
+        {withMouse(Shift, tr("drag a margin guide")), tr("Margins of every page")},
+        {tr("Click “Page n”"), tr("Page Settings")},
+        {tr("Click a paragraph’s button"), tr("Paragraph Settings")},
+        {tr("Click a red brace"), tr("Settings of those characters (F1 shows braces)")},
+        {tr("Click a hyphen mark"), tr("Hyphenation of that word (F1 shows the marks)")},
+        {tr("Click a footnote"), tr("At the foot of the page: change or remove the footnote")},
+        {tr("Click a marginal note"), tr("In the margin: change or remove the note")},
+        {tr("Click an index note"), tr("Its red note in the margin (F1 shows them): change or remove the entry")},
+    }});
+    sections.append({tr("Dialogs"), {
+        {keyText(Cmd, Qt::Key_Return), tr("Footnote or marginal note: Insert (%1 alone starts a new paragraph)")
+                                           .arg(keyText({}, Qt::Key_Return))},
+        {keyText(Cmd, Qt::Key_B) + orSep + keyText(Cmd, Qt::Key_I), tr("Footnote or marginal note: bold, italic")},
+        {keyText({}, Qt::Key_Escape), tr("Cancel; or close this panel")},
+    }});
+    sections.append({tr("Styles and Sections"), {
+        {tr("Body Text, Heading 1–3"), tr("Headings are display lines, such as a title; never numbered")},
+        {tr("Chapter … Subsubsection"), tr("Numbered (1, 1.1, 1.1.1) and listed in the table of contents")},
+        {tr("Format > Style"), tr("The same list as the Style popup in Paragraph Settings")},
+        {tr("Unnumbered"), tr("A section without a number (LaTeX’s \\section*)")},
+        {tr("Edit Style…"), tr("Type, alignment, space and numbering of every paragraph in that style")},
+        {tr("Insert Table of Contents"), tr("Chapters, sections and subsections with their pages")},
+        {tr("Insert Index"), tr("The index entries in order with their pages")},
+        {tr("Start Main Matter Here"),
+         tr("A new page, numbered 1 in arabic (front matter before it as Headers and Footers says, e.g. roman)")},
+    }});
+    sections.append({tr("Headers and Footers"), {
+        {tr("Document menu"), tr("Headers and Footers…: left, center and right parts of each")},
+        {"\\thepage", tr("The page number, typed in any part (or Insert)")},
+        {"\\leftmark", tr("The chapter (“Chapter 2. Methods”), or the section without chapters")},
+        {"\\rightmark", tr("The section (“2.3. Sampling”), or the subsection without chapters")},
+        {tr("Chapter pages"),
+         tr("A chapter’s first page shows only its page number, centered in the footer (LaTeX’s plain style)")},
+        {tr("Start on page"), tr("Pages before it (a title page) have none")},
+        {tr("Number that page"), tr("Its page number; the pages after count on")},
+        {tr("Numbers"), tr("Arabic (1, 2, 3) or lowercase roman (i, ii, iii)")},
+        {tr("Pages"), tr("The same on every page, or different on left and right pages (book)")},
+        {tr("Arabic from page"), tr("Main matter: arabic numbers from there, starting again")},
+        {tr("Format… under a box"), tr("Font, size, style, capitals, underline of that part")},
+    }});
+    return sections;
+}
+
+namespace {
+
+// Every item in `menu` (and its submenus) that has a key.
+void collect(const QMenu *menu, QList<Shortcut> &list)
+{
+    for (QAction *action : menu->actions()) {
+        if (action->menu()) {
+            collect(action->menu(), list);
+            continue;
+        }
+        if (action->isSeparator() || !action->isVisible() || action->shortcut().isEmpty())
+            continue;
+        QString title = action->text();
+        title.remove(QChar(0x2026));            // "Find…" as "Find"
+        title.remove('&');                      // the mnemonic marks of Linux and Windows
+        list.append({action->shortcut().toString(QKeySequence::NativeText), title});
+    }
+}
+
+}  // namespace
+
+QList<ShortcutSection> fromMenus(const QMenuBar *bar)
+{
+    QList<ShortcutSection> sections;
+    if (!bar)
+        return sections;
+    for (QAction *top : bar->actions()) {
+        if (!top->menu())
+            continue;
+        QList<Shortcut> list;
+        collect(top->menu(), list);
+        if (list.isEmpty())
+            continue;
+        QString title = top->text();
+        title.remove('&');
+        sections.append({title, list});
+    }
+    return sections;
+}
+
+QList<ShortcutSection> matching(const QString &query, const QList<ShortcutSection> &sections)
+{
+    QList<ShortcutSection> result;
+    for (const ShortcutSection &section : sections) {
+        ShortcutSection found{section.title, {}};
+        for (const Shortcut &s : section.shortcuts) {
+            if (s.action.contains(query, Qt::CaseInsensitive) || s.keys.contains(query, Qt::CaseInsensitive))
+                found.shortcuts.append(s);
+        }
+        if (!found.shortcuts.isEmpty())
+            result.append(found);
+    }
+    return result;
+}
+
+}  // namespace Shortcuts

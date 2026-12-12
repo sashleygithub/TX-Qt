@@ -7,6 +7,7 @@
 #include "ui/Document.h"
 #include "ui/PageCanvas.h"
 #include "ui/RecentFiles.h"
+#include "ui/ShortcutsPanel.h"
 
 #include <QAction>
 #include <QFileInfo>
@@ -100,7 +101,8 @@ void Menus::buildStart(QMenuBar *bar, QWidget *window)
     }
 
     QMenu *help = bar->addMenu(QObject::tr("&Help"));
-    add(help, QObject::tr("Show TX Shortcuts"), key(Qt::Key_F5));
+    add(help, QObject::tr("Show TX Shortcuts"), key(Qt::Key_F5),
+        [bar] { ShortcutsPanel::shared()->toggle(bar, Platform::commandControl()); });
     QAction *about = add(help, QObject::tr("About TX"), {}, [app] { app->showAbout(); });
     about->setMenuRole(QAction::AboutRole);
 }
@@ -162,29 +164,35 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     add(find, QObject::tr("Find Previous"), key(Cmd | Shift, Qt::Key_G), [] { FindPanel::shared()->find(true); });
     add(find, QObject::tr("Use Selection for Find"), key(Cmd, Qt::Key_E), [] { FindPanel::shared()->useSelection(); });
     edit->addSeparator();
-    add(edit, QObject::tr("Insert Page Break"), key(Cmd, Qt::Key_Return));
-    add(edit, QObject::tr("Insert Page Break, Filling the Page"), key(Cmd | Opt, Qt::Key_Return));
-    add(edit, QObject::tr("Insert Column Break"), key(Cmd | Shift, Qt::Key_Return));
-    add(edit, QObject::tr("Insert Fill"), key(Opt, Qt::Key_Tab));
-    add(edit, QObject::tr("Insert Vertical Fill"));
-    add(edit, QObject::tr("Insert Horizontal Space…"));
-    add(edit, QObject::tr("Insert Vertical Space…"));
+    add(edit, QObject::tr("Insert Page Break"), key(Cmd, Qt::Key_Return),
+        [window] { window->canvas()->insertPageBreak(PageBreak::LeaveSpace); });
+    add(edit, QObject::tr("Insert Page Break, Filling the Page"), key(Cmd | Opt, Qt::Key_Return),
+        [window] { window->canvas()->insertPageBreak(PageBreak::FillPage); });
+    add(edit, QObject::tr("Insert Column Break"), key(Cmd | Shift, Qt::Key_Return),
+        [window] { window->canvas()->insertPageBreak(PageBreak::Column); });
+    add(edit, QObject::tr("Insert Fill"), key(Opt, Qt::Key_Tab),
+        [window] { window->canvas()->insertSpecial(LineBuilder::fill, QObject::tr("Insert Fill")); });
+    add(edit, QObject::tr("Insert Vertical Fill"), key(Shift | Opt, Qt::Key_Tab), [window] { window->canvas()->insertVerticalFill(); });
+    add(edit, QObject::tr("Insert Horizontal Space…"), {}, [window] { window->canvas()->insertHorizontalSpace(); });
+    add(edit, QObject::tr("Insert Vertical Space…"), {}, [window] { window->canvas()->insertVerticalSpace(); });
     edit->addSeparator();
     add(edit, QObject::tr("Insert Table of Contents"), QKeySequence(), [window] { window->canvas()->insertContents(false); });
     add(edit, QObject::tr("Insert Index Entry…"), key(Qt::Key_F6), [window] { window->canvas()->insertIndexEntry(); });
     add(edit, QObject::tr("Insert Index"), QKeySequence(), [window] { window->canvas()->insertContents(true); });
     QMenu *logo = edit->addMenu(QObject::tr("Insert Logo"));
-    add(logo, QObject::tr("TeX"));
-    add(logo, QObject::tr("LaTeX"));
-    add(logo, QObject::tr("TX"));
+    add(logo, QObject::tr("TeX"), {}, [window] { window->canvas()->insertLogo("TeX"); });
+    add(logo, QObject::tr("LaTeX"), {}, [window] { window->canvas()->insertLogo("LaTeX"); });
+    add(logo, QObject::tr("TX"), {}, [window] { window->canvas()->insertLogo("TX"); });
     add(edit, QObject::tr("Insert Footnote…"), key(Qt::Key_F7), [window] { window->canvas()->insertNote(false); });
     add(edit, QObject::tr("Insert Marginal Note…"), key(Qt::Key_F8), [window] { window->canvas()->insertNote(true); });
     edit->addSeparator();
     add(edit, QObject::tr("Include Chapter File…"));
-    add(edit, QObject::tr("Start Main Matter Here"));
+    add(edit, QObject::tr("Start Main Matter Here"), {}, [window] { window->canvas()->toggleMainMatter(); });
     edit->addSeparator();
-    add(edit, QObject::tr("Insert Line Break"), key(Shift, Qt::Key_Return));
-    add(edit, QObject::tr("Insert Line Break, Stretched"), key(Shift | Opt, Qt::Key_Return));
+    add(edit, QObject::tr("Insert Line Break"), key(Shift, Qt::Key_Return),
+        [window] { window->canvas()->insertSpecial(LineBuilder::newline, QObject::tr("Insert Line Break")); });
+    add(edit, QObject::tr("Insert Line Break, Stretched"), key(Shift | Opt, Qt::Key_Return),
+        [window] { window->canvas()->insertSpecial(LineBuilder::lineBreak, QObject::tr("Insert Line Break")); });
     edit->addSeparator();
     add(edit, QObject::tr("Insert Lorem Ipsum"), key(Qt::Key_F12),
         [window] { window->insertParagraphs(PageCanvas::loremIpsum(), QObject::tr("Insert Lorem Ipsum")); });
@@ -210,12 +218,14 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
 
     const Qt::KeyboardModifiers cmdCtrl = Platform::commandControl();
     QMenu *position = format->addMenu(QObject::tr("Position"));
-    add(position, QObject::tr("Raise"), key(cmdCtrl, Qt::Key_Up));
-    add(position, QObject::tr("Lower"), key(cmdCtrl, Qt::Key_Down));
-    add(position, QObject::tr("Tighten (Space After)"), key(cmdCtrl, Qt::Key_Left));
-    add(position, QObject::tr("Loosen (Space After)"), key(cmdCtrl, Qt::Key_Right));
+    add(position, QObject::tr("Raise"), key(cmdCtrl, Qt::Key_Up), [window] { window->canvas()->shiftCharacters(1, 0); });
+    add(position, QObject::tr("Lower"), key(cmdCtrl, Qt::Key_Down), [window] { window->canvas()->shiftCharacters(-1, 0); });
+    add(position, QObject::tr("Tighten (Space After)"), key(cmdCtrl, Qt::Key_Left),
+        [window] { window->canvas()->shiftCharacters(0, -1); });
+    add(position, QObject::tr("Loosen (Space After)"), key(cmdCtrl, Qt::Key_Right),
+        [window] { window->canvas()->shiftCharacters(0, 1); });
     position->addSeparator();
-    add(position, QObject::tr("Reset Position and Spacing"));
+    add(position, QObject::tr("Reset Position and Spacing"), {}, [window] { window->canvas()->resetPosition(); });
     format->addSeparator();
     add(format, QObject::tr("Paragraph Settings…"), {},
         [window] { window->showParagraphSettings(window->canvas()->caretParagraph()); });
@@ -276,7 +286,8 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
 
     // ---- Help (the Mac adds its search field to a menu named Help by itself)
     QMenu *help = bar->addMenu(QObject::tr("&Help"));
-    add(help, QObject::tr("Show TX Shortcuts"), key(Qt::Key_F5));
+    add(help, QObject::tr("Show TX Shortcuts"), key(Qt::Key_F5),
+        [bar] { ShortcutsPanel::shared()->toggle(bar, Platform::commandControl()); });
     QAction *about = add(help, QObject::tr("About TX"), {}, [app] { app->showAbout(); });
     about->setMenuRole(QAction::AboutRole);
 }

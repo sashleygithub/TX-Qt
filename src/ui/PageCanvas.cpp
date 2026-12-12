@@ -325,6 +325,9 @@ void PageCanvas::drawText(QPainter &p, double k, const QRect &visible)
     // ... in a builder's font: imitation small capitals a run at a time, the smaller
     // capitals in their own font.
     auto drawString = [&](const LineBuilder &builder, double x, double baseline, const QString &text) {
+        // Raised or lowered letters (\raise, \lower) sit off the baseline: up is
+        // minus on the screen, where y grows downwards.
+        baseline -= spToBp(builder.spec().raise) * k;
         const FontShaper *small = builder.smallCapsShaper();
         if (!small) {
             drawWithShaper(builder.shaper(), x, baseline, text);
@@ -358,7 +361,10 @@ void PageCanvas::drawText(QPainter &p, double k, const QRect &visible)
             // words that both have it.
             auto decorations = [&](const LineItem &it) -> const LineBuilder * {
                 const LineBuilder *b = it.builder ? it.builder.get() : placed.builder.get();
-                return it.kind == LineItem::Kind::Word && (b->spec().underline || b->spec().strikethrough) ? b : nullptr;
+                // A word, or a horizontal space (an hbox one character long; a \kern
+                // after a letter has none), underlined as a blank to write on.
+                const bool drawn = it.kind == LineItem::Kind::Word || (it.kind == LineItem::Kind::HBox && it.length == 1);
+                return drawn && (b->spec().underline || b->spec().strikethrough) ? b : nullptr;
             };
             const LineBuilder *decorated = decorations(item);
             if (!decorated && item.isSpace() && i > 0 && i + 1 < items.size()) {
