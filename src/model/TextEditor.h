@@ -67,6 +67,12 @@ public:
     // numbered again. False if the first isn't a section.
     bool toggleUnnumbered();
 
+    // Edit > Insert Table of Contents and Insert Index: a paragraph of its own at the
+    // insertion point, which TX fills. False if the document has one already.
+    bool insertContents(bool index);
+    // Whether paragraph p is a table of contents or an index (nothing can be typed in it).
+    bool isContents(int p) const;
+
     // Pasted plain text: Return or line feeds between paragraphs, TeX's quotes curly.
     void paste(const QString &text);
 
@@ -94,6 +100,7 @@ private:
     void tidySpaces();
     void makeDash();
     void makeQuote();
+    void openBeforeContents();
 
     TXFile &m_file;
     CharStyle m_typing;

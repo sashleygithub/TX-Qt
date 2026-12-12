@@ -26,6 +26,7 @@ private slots:
     void headings();
     void changeAndChangeBack();
     void footnotes();
+    void contentsAndIndex();
 };
 
 static const Scaled pt = kSpPerPoint;
@@ -465,4 +466,74 @@ void TestDocument::footnotes()
     QVERIFY(!t.marginLines().isEmpty());
     QCOMPARE(t.marginLines().first().line.depthOnPage, t.lines().first().depthOnPage);
     QVERIFY(t.marginLines().first().line.left > 72 * pt + 200 * pt);
+}
+
+// A table of contents lists the chapters and sections with their pages; an index
+// lists its entries with the pages their markers fall on, in two columns.
+void TestDocument::contentsAndIndex()
+{
+    TXFile file = loremDocument(30);
+    QStringList paragraphs = file.text.split('\n');
+    const QString marker{QChar(LineBuilder::indexMark)};
+    paragraphs.insert(0, "");                    // the table of contents
+    paragraphs.insert(1, "Beginnings");
+    paragraphs.insert(10, "Middles");
+    paragraphs[3] += marker;                     // "apple" on the chapter's first page
+    paragraphs[25] += marker;                    // "banana" later
+    paragraphs.append("");                       // the index
+    file.text = paragraphs.join('\n');
+    file.paragraphs = QList<ParagraphStyle>(paragraphs.size());
+    ParagraphOverrides contents, chapter, index;
+    contents.contents = true;
+    chapter.heading = HeadingStyle::firstSection;
+    index.printIndex = true;
+    file.paragraphs[0] = contents;
+    file.paragraphs[1] = chapter;
+    file.paragraphs[10] = chapter;
+    file.paragraphs.last() = index;
+    file.styles = CharStyles(file.text.size());
+    auto mark = [&](int paragraph, const QString &entry) {
+        int c = 0;
+        for (int p = 0; p < paragraph; ++p)
+            c += int(paragraphs[p].size()) + 1;
+        c += int(paragraphs[paragraph].size()) - 1;
+        CharacterOverrides style;
+        style.indexEntry = QStringList{entry};
+        file.styles[c] = style;
+    };
+    mark(3, "apple");
+    mark(25, "banana");
+
+    Typesetter t;
+    t.setFile(file);
+    // The contents: each chapter's title and page number.
+    QStringList labels;
+    int indexPage = -1;
+    QStringList indexWords;
+    for (const Typesetter::PlacedLine &l : t.lines()) {
+        if (l.paragraph == 0)
+            for (const LineItem &item : l.line.items)
+                if (item.kind == LineItem::Kind::Label && !item.text.isEmpty())
+                    labels.append(item.text);
+        if (l.paragraph == paragraphs.size() - 1) {
+            if (indexPage < 0)
+                indexPage = l.page;
+            for (const LineItem &item : l.line.items)
+                if (item.kind == LineItem::Kind::Label && !item.text.isEmpty())
+                    indexWords.append(item.text);
+        }
+    }
+    int chapterTwoPage = -1;
+    for (const Typesetter::PlacedLine &l : t.lines())
+        if (l.paragraph == 10 && l.isFirstOfParagraph)
+            chapterTwoPage = l.page;
+    QVERIFY2(labels.contains("Beginnings") && labels.contains("Middles"), qPrintable(labels.join(" ")));
+    QVERIFY(labels.contains(QString::number(chapterTwoPage + 1)));
+    QVERIFY(!labels.contains("?"));
+    // The index: a page of its own, its entries with their pages, in one column of
+    // the page (it makes its own two).
+    QVERIFY(indexPage > chapterTwoPage);
+    QCOMPARE(t.columns(indexPage).count, 1);
+    QVERIFY2(indexWords.contains("Index") && indexWords.contains("apple,") && indexWords.contains("banana,"),
+             qPrintable(indexWords.join(" ")));
 }

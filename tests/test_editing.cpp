@@ -18,6 +18,7 @@ private slots:
     void paste();
     void headings();
     void characterSettings();
+    void contents();
 };
 
 namespace {
@@ -196,6 +197,32 @@ void TestEditing::characterSettings()
     QCOMPARE(file.text, QString("onex two\nthree"));
     QVERIFY(file.styles[3]->italic == true);
     QVERIFY(!file.styles[2]);
+}
+
+// Insert Table of Contents: an empty paragraph of its own; typing there goes into a
+// new paragraph above it; Delete after it takes it out.
+void TestEditing::contents()
+{
+    TXFile file;
+    file.text = "Title\nBody";
+    ParagraphOverrides chapter;
+    chapter.heading = HeadingStyle::firstSection;
+    file.paragraphs = {std::nullopt, chapter};
+    TextEditor e(file, 6, 6);                   // at the start of "Body"
+    QVERIFY(e.insertContents(false));
+    QCOMPARE(file.text, QString("Title\n\nBody"));
+    QVERIFY(e.isContents(1));
+    QCOMPARE(file.paragraphs[2], ParagraphStyle(chapter));     // the chapter stays a chapter
+    QCOMPARE(e.caret(), 7);
+    QVERIFY(!e.insertContents(false));          // only one
+    e.select(6, 6);                             // in the table of contents
+    e.type("X");
+    QCOMPARE(file.text, QString("Title\nX\n\nBody"));
+    QVERIFY(!e.isContents(1) && e.isContents(2));
+    e.select(9, 9);                             // after it
+    QVERIFY(e.deleteBackward());
+    QCOMPARE(file.text, QString("Title\nX\nBody"));
+    QCOMPARE(file.paragraphs[2], ParagraphStyle(chapter));
 }
 
 QTEST_MAIN(TestEditing)

@@ -145,6 +145,7 @@ void TextEditor::type(const QString &typed)
 {
     const CharStyle style = typingStyle();
     deleteSelection(false);              // typing replaces the selection
+    openBeforeContents();
     for (QChar c : typed) {
         if (c == '\r' || c == '\n') {
             newParagraph();
@@ -245,6 +246,15 @@ bool TextEditor::deleteBackward()
                 o.reset();
             return true;
         }
+        // Just after a table of contents or an index: take it out (its paragraph is
+        // empty); the paragraph after it keeps its settings.
+        const int p = paragraphAt(m_caret);
+        if (isContents(p - 1)) {
+            const ParagraphStyle keep = m_file.paragraphs[p];
+            removeBefore();
+            m_file.paragraphs[p - 1] = keep;
+            return true;
+        }
     }
     const int from = previousCharacter(m_file.text, m_caret);
     replace(from, m_caret, QString(), std::nullopt);
@@ -281,6 +291,7 @@ void TextEditor::paste(const QString &text)
         t.chop(1);                                // a text file's last line feed
     const CharStyle style = typingStyle();
     deleteSelection(false);
+    openBeforeContents();
     replace(m_caret, m_caret, t, style);
     m_anchor = m_caret;
     tidySpaces();
@@ -364,4 +375,53 @@ bool TextEditor::changeStyles(const std::function<void(CharacterOverrides &, int
     if (!any)
         m_file.styles.clear();
     return true;
+}
+
+bool TextEditor::isContents(int p) const
+{
+    if (p < 0 || p >= m_file.paragraphs.size() || !m_file.paragraphs[p])
+        return false;
+    return m_file.paragraphs[p]->contents == true || m_file.paragraphs[p]->printIndex == true;
+}
+
+bool TextEditor::insertContents(bool index)
+{
+    for (const ParagraphStyle &o : std::as_const(m_file.paragraphs))
+        if (o && (index ? o->printIndex == true : o->contents == true))
+            return false;                // only one
+    deleteSelection();
+    if (m_caret > 0 && at(m_caret - 1) != '\n') {
+        insertCharacter('\n', std::nullopt);
+        tidySpaces();
+    }
+    insertCharacter('\n', std::nullopt);   // an empty paragraph before the insertion point
+    matchParagraphs();
+    const int p = paragraphAt(m_caret) - 1;
+    // The paragraph the insertion point was in keeps all its settings (a chapter stays
+    // a chapter); the new empty one before it is the table of contents or the index.
+    m_file.paragraphs[p + 1] = m_file.paragraphs[p];
+    ParagraphOverrides o;
+    if (index)
+        o.printIndex = true;
+    else
+        o.contents = true;
+    m_file.paragraphs[p] = o;
+    return true;
+}
+
+// With the insertion point in a table of contents or an index (whose paragraph is
+// empty), put an empty paragraph just before it and leave the insertion point there,
+// so that what is typed goes above it.
+void TextEditor::openBeforeContents()
+{
+    matchParagraphs();
+    const int p = paragraphAt(m_caret);
+    if (!isContents(p))
+        return;
+    const int position = m_caret;
+    replace(position, position, "\n", std::nullopt);
+    std::swap(m_file.paragraphs[p], m_file.paragraphs[p + 1]);
+    if (m_file.paragraphs[p] && m_file.paragraphs[p]->isEmpty())
+        m_file.paragraphs[p].reset();
+    m_caret = m_anchor = position;
 }

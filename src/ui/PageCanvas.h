@@ -49,6 +49,9 @@ public:
     void insertParagraphs(const QStringList &paragraphs, const QString &title);
     // Edit > Insert Footnote… and Insert Marginal Note…: the dialog, then the mark.
     void insertNote(bool margin);
+    // Edit > Insert Table of Contents, Insert Index, and Insert Index Entry….
+    void insertContents(bool index);
+    void insertIndexEntry();
     // Format > Style.
     void setHeading(int level);
     void toggleUnnumbered();

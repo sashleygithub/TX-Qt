@@ -375,6 +375,15 @@ void PageCanvas::drawText(QPainter &p, double k, const QRect &visible)
                                QString::number(number));
                 }
             }
+            // Leaders: a period every 4.5mu (a quarter em), at the same places on every
+            // line (as TeX's \leaders lines its boxes up from the left edge), so the
+            // dots of a table of contents form columns.
+            if (item.kind == LineItem::Kind::Leaders) {
+                const Scaled step = builder.quad() * 18 / 40;              // \@dotsep: 4.5mu
+                const Scaled x0 = placed.left + item.x, x1 = x0 + item.width;
+                for (Scaled x = (x0 + step - 1) / step * step; x + step <= x1; x += step)
+                    drawString(builder, page.left() + spToBp(x) * k, baseline, ".");
+            }
             if (item.kind != LineItem::Kind::Word && item.kind != LineItem::Kind::Label)
                 continue;
             drawString(builder, page.left() + spToBp(placed.left + item.x) * k, baseline, item.text);

@@ -5,7 +5,8 @@
 // PageCanvasView.layOutLines in the Swift TX that doesn't depend on the screen.)
 //
 // Footnotes go at the foot of the column their marks fall in, and marginal notes in
-// the margin beside their lines. Not yet: the table of contents and the index.
+// the margin beside their lines. A table of contents and an index are made from the
+// headings and the index markers, with the pages they fall on.
 
 #pragma once
 
@@ -124,6 +125,16 @@ public:
     static int badness(Scaled t, Scaled s);
 
 private:
+    // One layout of the text; setFile repeats it until the pages the table of contents
+    // and the index show agree with where things fell.
+    void layOut(const TXFile &file);
+    // The table of contents and the index: lines TX makes, not text.
+    QList<BuiltLine> contentsLines(const QStringList &paragraphs, const QStringList &numbers, Scaled width,
+                                   const LineBuilderPtr &builder);
+    QList<BuiltLine> indexLines(Scaled width, const LineBuilderPtr &builder, Scaled spacing, int startPage,
+                                const CharStyles &styles);
+    QList<BuiltLine> titleLines(const QString &title, Scaled width, const LineBuilderPtr &builder);
+    LineBuilderPtr boldOf(const LineBuilder &builder);
     // Where the next line goes: TeX's page builder, as it stands after the lines so far.
     struct PagePlace {
         int page = 0;
@@ -179,6 +190,11 @@ private:
     QList<NoteLine> m_footnoteLines, m_marginLines;
     QList<Rule> m_footnoteRules;
     QHash<int, int> m_footnoteNumbers;
-    QHash<int, Scaled> m_footnoteRoom;              // page * 1000 + column: its footnotes' height
+    QHash<int, Scaled> m_footnoteRoom;
+    // As of the last layout: the page each heading (by paragraph) and each index marker
+    // (by text position) fell on, and the page the index starts on (its pages are set
+    // in one column: the index makes its own two).
+    QHash<int, int> m_contentsPages, m_indexPages;
+    std::optional<int> m_indexStartPage;              // page * 1000 + column: its footnotes' height
     QHash<QString, LineBuilderPtr> m_builders;     // as an NSDictionary of builders by a key string
 };

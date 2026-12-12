@@ -169,9 +169,9 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     add(edit, QObject::tr("Insert Horizontal Space…"));
     add(edit, QObject::tr("Insert Vertical Space…"));
     edit->addSeparator();
-    add(edit, QObject::tr("Insert Table of Contents"));
-    add(edit, QObject::tr("Insert Index Entry…"), key(Qt::Key_F6));
-    add(edit, QObject::tr("Insert Index"));
+    add(edit, QObject::tr("Insert Table of Contents"), QKeySequence(), [window] { window->canvas()->insertContents(false); });
+    add(edit, QObject::tr("Insert Index Entry…"), key(Qt::Key_F6), [window] { window->canvas()->insertIndexEntry(); });
+    add(edit, QObject::tr("Insert Index"), QKeySequence(), [window] { window->canvas()->insertContents(true); });
     QMenu *logo = edit->addMenu(QObject::tr("Insert Logo"));
     add(logo, QObject::tr("TeX"));
     add(logo, QObject::tr("LaTeX"));

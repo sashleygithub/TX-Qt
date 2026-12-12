@@ -8,6 +8,7 @@
 #include "model/TextEditor.h"
 #include "ui/Document.h"
 #include "ui/FootnoteDialog.h"
+#include "ui/IndexEntryDialog.h"
 
 #include <QApplication>
 #include <QClipboard>
@@ -893,4 +894,45 @@ int PageCanvas::noteAt(const QPointF &point, bool aboveBaseline) const
         if (hit(note))
             return note.character;
     return -1;
+}
+
+// MARK: - The table of contents and the index
+
+// Edit > Insert Table of Contents (LaTeX's \tableofcontents) and Insert Index
+// (\printindex): a paragraph of its own at the insertion point. Delete at the start
+// of the paragraph after it takes it out again.
+void PageCanvas::insertContents(bool index)
+{
+    edit(index ? tr("Insert Index") : tr("Insert Table of Contents"), false,
+         [index](TextEditor &editor) { return editor.insertContents(index); });
+}
+
+// Edit > Insert Index Entry… (F6): LaTeX's \index{entry!subentry!subsubentry}, a
+// marker at the insertion point (after the selection, if there is one; the selected
+// words are offered as the entry).
+void PageCanvas::insertIndexEntry()
+{
+    if (!m_document)
+        return;
+    QString offered;
+    if (hasSelection()) {
+        const int from = std::min(m_caret, m_anchor), to = std::max(m_caret, m_anchor);
+        for (QChar c : m_file.text.mid(from, to - from))
+            if (c != '\n' && c.unicode() != LineBuilder::indexMark && c.unicode() != LineBuilder::hbox
+                && c.unicode() != LineBuilder::footnoteMark && c.unicode() != LineBuilder::marginMark)
+                offered += c;
+        offered = offered.trimmed();
+    }
+    IndexEntryDialog dialog(tr("Insert Index Entry"), {offered}, false, window());
+    if (dialog.exec() != QDialog::Accepted || dialog.entry().isEmpty())
+        return;
+    const QStringList entry = dialog.entry();
+    m_caret = m_anchor = std::max(m_caret, m_anchor);
+    edit(tr("Insert Index Entry"), false, [&](TextEditor &editor) {
+        CharacterOverrides style = editor.typingStyle().value_or(CharacterOverrides());
+        style.indexEntry = entry;
+        editor.setTypingStyle(style);
+        editor.type(QString(QChar(LineBuilder::indexMark)));
+        return true;
+    });
 }

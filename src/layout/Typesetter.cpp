@@ -102,6 +102,8 @@ Scaled Typesetter::textHeight(int page) const
 
 Columns Typesetter::columns(int page) const
 {
+    if (m_indexStartPage && page >= *m_indexStartPage)
+        return Columns();                       // the index sets its own two columns
     const Columns c = m_settings.columnsOnPage(page + 1);
     return c.count >= 1 ? c : Columns();
 }
@@ -463,8 +465,56 @@ void Typesetter::balance(int page, QList<PlacedLine> &all) const
 
 void Typesetter::setFile(const TXFile &file)
 {
+    layOut(file);
+    bool any = false;
+    bool index = false;
+    for (const ParagraphStyle &o : file.paragraphs) {
+        any = any || (o && (o->contents == true || o->printIndex == true));
+        index = index || (o && o->printIndex == true);
+    }
+    // An index taken out: its pages have their columns back.
+    if (m_indexStartPage && !index) {
+        m_indexStartPage.reset();
+        layOut(file);
+    }
+    // A table of contents shows the pages its sections fall on, which it can move (it
+    // takes room itself). LaTeX needs a second run for that; TX looks at where they
+    // fell and lays the pages out again until the numbers agree (once, as a rule). An
+    // index likewise shows the pages its markers fall on.
+    if (!any) {
+        m_contentsPages.clear();
+        m_indexPages.clear();
+        return;
+    }
+    for (int run = 0; run < 3; ++run) {
+        QHash<int, int> pages, markers;
+        std::optional<int> start;
+        for (const PlacedLine &line : std::as_const(m_lines)) {
+            if (line.isFirstOfParagraph && isHeading(line.paragraph))
+                pages.insert(line.paragraph, line.page);
+            if (line.isFirstOfParagraph && !start && own(line.paragraph) && own(line.paragraph)->printIndex == true)
+                start = line.page;
+            for (const LineItem &item : line.line.items) {
+                const int c = line.paragraphStart + item.start;
+                if (item.kind == LineItem::Kind::HBox && c >= 0 && c < file.styles.size() && file.styles[c]
+                    && file.styles[c]->indexEntry)
+                    markers.insert(c, line.page);
+            }
+        }
+        if (pages == m_contentsPages && markers == m_indexPages && start == m_indexStartPage)
+            break;
+        m_contentsPages = pages;
+        m_indexPages = markers;
+        m_indexStartPage = start;
+        layOut(file);
+    }
+}
+
+void Typesetter::layOut(const TXFile &file)
+{
     m_settings = file.settings;
-    m_numbering = file.settings.headers;
+    // m_numbering (with the main matter's start) is kept from the last layout until
+    // findMarks: the table of contents and the index number their pages with it.
     m_paragraphs = file.paragraphs;
     m_substitutions.clear();
     const DocumentSettings &document = file.settings;
@@ -688,7 +738,12 @@ void Typesetter::setFile(const TXFile &file)
         QList<PagePlace> places;
         for (int attempt = 0; attempt < 4; ++attempt) {
             options.lineHsizes = widths.size() > 1 ? widths : QList<Scaled>();
-            lines = paragraphBuilder->breakLines(text, widths[0], options);
+            if (ownStyle && ownStyle->contents == true)
+                lines = contentsLines(paragraphs, numbers, widths[0], paragraphBuilder);
+            else if (ownStyle && ownStyle->printIndex == true)
+                lines = indexLines(widths[0], paragraphBuilder, spacing, spot.page, file.styles);
+            else
+                lines = paragraphBuilder->breakLines(text, widths[0], options);
             places.clear();
             PagePlace next = spot;
             for (int k = 0; k < lines.size(); ++k) {
@@ -1001,6 +1056,8 @@ void Typesetter::findMarks(const QStringList &paragraphs)
             && (o->heading == HeadingStyle::firstSection || o->contents == true || o->printIndex == true))
             m_chapterPages.insert(line.page);
     }
+    for (const NoteLine &foot : std::as_const(m_footnoteLines))
+        used.insert(foot.line.page);
     m_blankPages.clear();
     for (int page = 0; page < m_pageCount; ++page)
         if (!used.contains(page))
@@ -1148,4 +1205,351 @@ void Typesetter::placeMarginNotes(const QList<PlacedLine> &all, const CharStyles
             lowest[key] = depth + push;
         }
     }
+}
+
+// MARK: - The table of contents and the index
+
+// A heading's text as a title: TX's special characters as spaces, notes' marks gone.
+static QString plainTitle(QString title)
+{
+    for (char16_t special : {LineBuilder::newline, LineBuilder::lineBreak, LineBuilder::fill, LineBuilder::hbox,
+                             LineBuilder::indexMark})
+        title.replace(QChar(special), ' ');
+    title.remove(QChar(LineBuilder::footnoteMark));
+    title.remove(QChar(LineBuilder::marginMark));
+    return title.trimmed();
+}
+
+// Lines whose words are pieces TX draws, not text: each word becomes a label in its
+// font, standing for no characters (the insertion point can't go into them).
+static void makeLabels(QList<BuiltLine> &lines, const LineBuilderPtr &b, const LineBuilderPtr &paragraph)
+{
+    for (BuiltLine &line : lines) {
+        for (LineItem &item : line.items) {
+            if (item.kind == LineItem::Kind::Word || item.isSpace()) {
+                if (item.isSpace())
+                    item.text.clear();
+                item.kind = LineItem::Kind::Label;
+            }
+            if (!item.builder && b != paragraph)
+                item.builder = b;
+            item.start = 0;
+            item.length = 0;
+        }
+        line.start = 0;
+        line.end = 0;
+        line.endsWithHyphen = false;
+    }
+}
+
+LineBuilderPtr Typesetter::boldOf(const LineBuilder &builder)
+{
+    FontSpec spec = builder.spec();
+    spec.bold = true;
+    return this->builder(spec);
+}
+
+// The title TX sets above a list it makes (the index): bold, centered across the
+// page, a chapter's size when there are chapters and a section's otherwise, with a
+// blank line under it.
+QList<BuiltLine> Typesetter::titleLines(const QString &title, Scaled width, const LineBuilderPtr &builder)
+{
+    bool chapters = false;
+    for (int p = 0; p < m_paragraphs.size(); ++p)
+        chapters = chapters || (own(p) && own(p)->heading == HeadingStyle::firstSection);
+    const int level = chapters ? HeadingStyle::firstSection : HeadingStyle::firstSection + 1;
+    const HeadingStyle style = m_settings.headings.value(level - 1);
+    FontSpec spec = this->builder(style.font && style.font->fontName ? *style.font->fontName : m_settings.fontName,
+                                  style.font && style.font->fontSize ? *style.font->fontSize
+                                                                     : HeadingStyle::defaultSize(level, m_settings.fontSize),
+                                  m_settings.frenchSpacing, m_settings.hangingPunctuation)->spec();
+    spec.bold = style.font ? style.font->bold.value_or(true) : true;
+    const LineBuilderPtr b = this->builder(spec);
+    LineBuilder::BreakOptions options;
+    options.hyphenate = false;
+    QList<BuiltLine> lines = b->breakLines(title, width, options);
+    makeLabels(lines, b, builder);
+    for (BuiltLine &line : lines) {
+        const Scaled shift = std::max(0, (width - line.width) / 2);
+        for (LineItem &item : line.items)
+            item.x += shift;
+    }
+    return lines + builder->breakLines(QString(), width);
+}
+
+// The table of contents, as LaTeX's book and article classes set it: an entry for
+// each numbered chapter, section and subsection (sections, subsections and
+// subsubsections when there are no chapters; LaTeX's \tocdepth). The top level is
+// bold, with its page number and no dots; the others indented by 1.5em and 3.8em,
+// with dots to the page number. A title too long for a line goes on under itself,
+// clear of its number. Headings, and sections made unnumbered (\section*), are left
+// out, as in LaTeX.
+QList<BuiltLine> Typesetter::contentsLines(const QStringList &paragraphs, const QStringList &numbers, Scaled width,
+                                           const LineBuilderPtr &builder)
+{
+    auto level = [&](int p) { return own(p) && own(p)->heading ? *own(p)->heading : 0; };
+    const int first = HeadingStyle::firstSection;
+    int top = first + 1;
+    for (int p = 0; p < paragraphs.size(); ++p)
+        if (level(p) == first)
+            top = first;
+    const Scaled em = builder->quad();
+    auto ems = [&](double x) { return Scaled(std::llround(double(em) * x)); };
+    const double indents[] = {0, 1.5, 3.8}, numberWidths[] = {1.5, 2.3, 3.2};
+    const LineBuilderPtr bold = boldOf(*builder);
+    QList<BuiltLine> result;
+    for (int p = 0; p < paragraphs.size(); ++p) {
+        const int l = level(p);
+        if (l < top || l > top + 2 || own(p)->unnumbered == true)
+            continue;
+        const int d = l - top;
+        const LineBuilderPtr b = d == 0 ? bold : builder;
+        const QString number = numbers.value(p);
+        LineBuilder::BreakOptions options;
+        options.indents.left = ems(indents[d]);
+        options.indents.right = ems(2.55);                          // \@tocrmarg
+        options.hyphenate = false;
+        if (!number.isEmpty()) {
+            options.label = number;
+            options.indents.hanging = std::max(ems(numberWidths[d]), b->labelItem(number).width);
+        }
+        QList<BuiltLine> lines = b->breakLines(plainTitle(paragraphs[p]), width, options);
+        // The number takes its whole width (LaTeX's \numberline), so the titles line up.
+        if (!number.isEmpty() && !lines.isEmpty() && !lines[0].items.isEmpty()) {
+            LineItem &label = lines[0].items[0];
+            const Scaled extra = options.indents.hanging - (label.x - options.indents.left) - label.width;
+            if (label.kind == LineItem::Kind::Label && extra > 0) {
+                label.width += extra;
+                for (int j = 1; j < lines[0].items.size(); ++j)
+                    lines[0].items[j].x += extra;
+                lines[0].width += extra;
+            }
+        }
+        makeLabels(lines, b, builder);
+        // The page number, flush with the right margin, and dots up to it.
+        const QString page = m_contentsPages.contains(p) ? m_numbering.pageNumber(m_contentsPages.value(p)) : "?";
+        const Scaled pageWidth = b->width(page);
+        BuiltLine &last = lines.last();
+        const Scaled textEnd = last.width;
+        if (d > 0) {
+            const Scaled dotsEnd = width - ems(1.55);                // \@pnumwidth
+            if (dotsEnd > textEnd + ems(0.3)) {
+                LineItem dots;
+                dots.kind = LineItem::Kind::Leaders;
+                dots.x = textEnd + ems(0.3);
+                dots.width = dotsEnd - dots.x;
+                dots.builder = b == builder ? nullptr : b;
+                last.items.append(dots);
+            }
+        }
+        LineItem pageItem;
+        pageItem.kind = LineItem::Kind::Label;
+        pageItem.text = page;
+        pageItem.x = width - pageWidth;
+        pageItem.width = pageWidth;
+        pageItem.builder = b == builder ? nullptr : b;
+        last.items.append(pageItem);
+        last.width = width;
+        result += lines;
+    }
+    if (result.isEmpty())
+        result = builder->breakLines(QString(), width);    // no sections yet: an empty line keeps its place
+    return result;
+}
+
+// The index, as LaTeX's theindex environment sets what makeindex sorted: each entry
+// with its pages ("apple, 3, 7–9"), its subentries under it indented 20pt (\subitem)
+// and theirs 30pt (\subsubitem); a line that runs over goes on 40pt in. Entries are in
+// alphabetical order, ignoring case, symbols and numbers first, with a blank line
+// between letters (\indexspace). Three or more pages in a row become a range.
+QList<BuiltLine> Typesetter::indexLines(Scaled width, const LineBuilderPtr &builder, Scaled spacing, int startPage,
+                                        const CharStyles &styles)
+{
+    // The entries as a tree: each name with its pages and the names under it.
+    struct Node {
+        QSet<int> pages;
+        std::map<QString, Node> children;       // std::map: a dictionary kept in key order
+    };
+    Node root;
+    for (auto it = m_indexPages.cbegin(); it != m_indexPages.cend(); ++it) {
+        const int c = it.key();
+        if (c >= styles.size() || !styles[c] || !styles[c]->indexEntry)
+            continue;
+        QStringList entry;
+        for (const QString &name : *styles[c]->indexEntry)
+            if (!name.trimmed().isEmpty())
+                entry.append(name.trimmed());
+        Node *node = &root;
+        for (int k = 0; k < entry.size() && k < 3; ++k)
+            node = &node->children[entry[k]];   // [] makes the entry if it isn't there
+        if (node != &root)
+            node->pages.insert(it.value());
+    }
+    // Alphabetical, ignoring case; symbols and numbers before letters.
+    auto isLetter = [](const QString &name) { return !name.isEmpty() && name[0].isLetter(); };
+    auto sorted = [&](const Node &node) {
+        QStringList names;
+        for (const auto &[name, child] : node.children)
+            names.append(name);
+        std::sort(names.begin(), names.end(), [&](const QString &a, const QString &b) {
+            if (isLetter(a) != isLetter(b))
+                return !isLetter(a);
+            const int order = QString::compare(a, b, Qt::CaseInsensitive);
+            return order == 0 ? a < b : order < 0;
+        });
+        return names;
+    };
+    // The pages, with runs of three or more as ranges (not across the start of the
+    // main matter, where the numbering starts again).
+    const std::optional<int> main = m_numbering.mainMatterPage ? std::optional<int>(*m_numbering.mainMatterPage - 1)
+                                                               : std::nullopt;
+    auto sameNumbering = [&](int a, int b) { return !main || ((a >= *main) == (b >= *main)); };
+    auto pageList = [&](const QSet<int> &pages) {
+        QList<int> list(pages.begin(), pages.end());
+        std::sort(list.begin(), list.end());
+        QStringList parts;
+        int i = 0;
+        while (i < list.size()) {
+            int j = i;
+            while (j + 1 < list.size() && list[j + 1] == list[j] + 1 && sameNumbering(list[i], list[j + 1]))
+                ++j;
+            if (j - i >= 2) {
+                parts.append(m_numbering.pageNumber(list[i]) + QChar(0x2013) + m_numbering.pageNumber(list[j]));
+                i = j + 1;
+            } else {
+                parts.append(m_numbering.pageNumber(list[i]));
+                ++i;
+            }
+        }
+        return parts.join(", ");
+    };
+    const Scaled pt = 65536;
+    // Two columns 35pt apart, as LaTeX's theindex sets them (\columnsep 35pt).
+    const Scaled gap = 35 * pt;
+    const Scaled columnWidth = std::max(pt, (width - gap) / 2);
+    const LineBuilderPtr bold = boldOf(*builder);
+
+    // The entries, one column wide. Each letter starts with its letter in bold,
+    // centered in the column, after a blank line (\indexspace).
+    enum class Kind { Entry, Blank, Letter };
+    struct Entry {
+        BuiltLine line;
+        Kind kind;
+    };
+    QList<Entry> entries;
+    // C++ idiom: a std::function can call itself (a lambda can't name itself).
+    std::function<void(const QString &, const Node &, int)> add = [&](const QString &name, const Node &node, int depth) {
+        const QString pages = pageList(node.pages);
+        LineBuilder::BreakOptions options;
+        options.indents.firstLine = QList<Scaled>{0, 20 * pt, 30 * pt}.value(depth);
+        options.indents.hanging = 40 * pt;
+        options.hyphenate = false;
+        QList<BuiltLine> lines = builder->breakLines(pages.isEmpty() ? name : name + ", " + pages, columnWidth, options);
+        makeLabels(lines, builder, builder);
+        for (const BuiltLine &line : std::as_const(lines))
+            entries.append({line, Kind::Entry});
+        for (const QString &child : sorted(node))
+            add(child, node.children.at(child), depth + 1);
+    };
+    QString lastGroup;
+    for (const QString &name : sorted(root)) {
+        const QString group = isLetter(name) ? name.left(1).toUpper() : QStringLiteral("Symbols");
+        if (group != lastGroup) {
+            if (!lastGroup.isEmpty())
+                for (const BuiltLine &line : builder->breakLines(QString(), columnWidth))
+                    entries.append({line, Kind::Blank});
+            LineBuilder::BreakOptions options;
+            options.hyphenate = false;
+            QList<BuiltLine> lines = bold->breakLines(group, columnWidth, options);
+            makeLabels(lines, bold, builder);
+            for (BuiltLine &line : lines) {
+                const Scaled shift = std::max(0, (columnWidth - line.width) / 2);
+                for (LineItem &item : line.items)
+                    item.x += shift;
+                entries.append({line, Kind::Letter});
+            }
+        }
+        lastGroup = group;
+        add(name, root.children.at(name), 0);
+    }
+
+    // The title across the page, as LaTeX's \printindex heads it (\indexname).
+    QList<BuiltLine> result = titleLines(QObject::tr("Index"), width, builder);
+
+    // How many lines of entries fit in a column of page `page` (below the title, on
+    // the first page), found by placing them as the page builder will.
+    const QList<BuiltLine> samples = builder->breakLines("Ag", columnWidth);
+    const BuiltLine sample = samples.isEmpty() ? BuiltLine() : samples.first();
+    auto room = [&](int page, const QList<BuiltLine> &title) {
+        PagePlace spot;
+        spot.page = page;
+        for (const BuiltLine &line : title)
+            spot = place(line, spot, false, spacing, 0, 0, false);
+        int count = 0;
+        while (count < 2000) {
+            const PagePlace next = place(sample, spot, false, spacing, 0, 0, false);
+            if (next.page != page || next.column != spot.column)
+                break;
+            spot = next;
+            ++count;
+        }
+        return std::max(count, 1);
+    };
+    // Fill the columns page by page, left then right, the last page's two columns
+    // balanced. A column doesn't start with a blank line, nor end with a letter or a
+    // blank line (those go on to the next column).
+    QList<Entry> rest = entries;
+    auto takeColumn = [&](int n) {
+        while (!rest.isEmpty() && rest.first().kind == Kind::Blank)
+            rest.removeFirst();
+        QList<Entry> column = rest.mid(0, n);
+        rest.remove(0, column.size());
+        while (column.size() > 1 && column.last().kind != Kind::Entry && !rest.isEmpty())
+            rest.prepend(column.takeLast());
+        return column;
+    };
+    // Two columns side by side, a row at a time.
+    auto merge = [&](const QList<Entry> &left, const QList<Entry> &right) {
+        QList<BuiltLine> rows;
+        for (int r = 0; r < std::max(left.size(), right.size()); ++r) {
+            BuiltLine row;
+            if (r < left.size()) {
+                row.items = left[r].line.items;
+                row.height = left[r].line.height;
+                row.depth = left[r].line.depth;
+            }
+            if (r < right.size()) {
+                const BuiltLine &line = right[r].line;
+                for (LineItem item : line.items) {   // a copy of each, moved over
+                    item.x += columnWidth + gap;
+                    row.items.append(item);
+                }
+                row.height = std::max(row.height, line.height);
+                row.depth = std::max(row.depth, line.depth);
+            }
+            row.width = width;
+            rows.append(row);
+        }
+        return rows;
+    };
+    int page = startPage;
+    bool firstPage = true;
+    while (!rest.isEmpty()) {
+        const int n = room(page, firstPage ? result : QList<BuiltLine>());
+        int remaining = 0;
+        for (const Entry &e : std::as_const(rest))
+            remaining += e.kind != Kind::Blank ? 1 : 0;
+        if (remaining <= 2 * n) {
+            const QList<Entry> left = takeColumn((remaining + 1) / 2);
+            const QList<Entry> right = takeColumn(int(rest.size()));
+            result += merge(left, right);
+        } else {
+            const QList<Entry> left = takeColumn(n);
+            const QList<Entry> right = takeColumn(n);
+            result += merge(left, right);
+        }
+        ++page;
+        firstPage = false;
+    }
+    return result;
 }
