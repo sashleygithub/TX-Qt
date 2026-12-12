@@ -8,6 +8,7 @@
 #pragma once
 
 #include "layout/Typesetter.h"
+#include "model/Find.h"
 #include "ui/CharacterSettingsDialog.h"
 
 #include <QTimer>
@@ -50,6 +51,13 @@ public:
     void paste();
     void selectAll();
     void insertParagraphs(const QStringList &paragraphs, const QString &title);
+    // Edit > Find (PageCanvasFind.cpp): the canvas the Find panel works on (the one
+    // that last had the keyboard), finding and replacing.
+    static PageCanvas *current();
+    bool findNext(const QString &target, bool backwards, bool ignoreCase);
+    bool replaceSelection(const QString &target, const QString &replacement, bool ignoreCase);
+    int replaceAll(const QString &target, const QString &replacement, bool ignoreCase);
+    QString selectedPlainText() const;
     // Edit > Insert Footnote… and Insert Marginal Note…: the dialog, then the mark.
     void insertNote(bool margin);
     // Edit > Insert Table of Contents, Insert Index, and Insert Index Entry….
@@ -159,7 +167,12 @@ private:
     };
     QList<BraceHit> m_braceHits;
     QList<IndexHit> m_indexHits;
-    bool m_showInvisibles = false;       // the pointer's shape over a guide
+    bool m_showInvisibles = false;
+    // Find: the last match it showed in a note, while its mark stays selected.
+    std::optional<Find::Match> m_noteMatch;
+    std::optional<Find::Match> currentNoteMatch() const;
+    void drawNoteMatch(QPainter &p, double k);
+    void becomeCurrent();       // the pointer's shape over a guide
     void drawDragLabel(QPainter &p);
 
     // Each paragraph's round button, level with its first line in the left margin.

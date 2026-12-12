@@ -1,6 +1,7 @@
 // Tests of the document model and .tx files: what the Swift TX writes, TX-Qt reads,
 // and the other way round. (Ported from SelfTest.swift, plus files in its format.)
 
+#include "model/Find.h"
 #include "model/PaperSize.h"
 #include "model/TXFile.h"
 
@@ -22,6 +23,7 @@ private slots:
     void paragraphs();
     void headers();
     void swiftFile();
+    void find();
 };
 
 static const Scaled pt = kSpPerPoint;
@@ -229,6 +231,39 @@ void TestModel::swiftFile()
     QVERIFY(!file->styles[9]);
     QCOMPARE(file->paragraphs[1]->heading, 4);
     QCOMPARE(*file->paragraphs[1]->alignment, Alignment::Centered);
+}
+
+// Find: matches in the text and in a footnote (just after its mark), not
+// overlapping, with or without case; a note's text replaced, its settings kept.
+void TestModel::find()
+{
+    QCOMPARE(Find::matches("aaaa", "aa", false), QList<Find::Range>({{0, 2}, {2, 4}}));
+    QCOMPARE(Find::matches("Apple apple", "apple", false), QList<Find::Range>({{6, 11}}));
+    QCOMPARE(Find::matches("Apple apple", "apple", true).size(), 2);
+
+    TXFile file;
+    file.text = QString("Cat") + QChar(0xE005) + " dog cat";
+    file.styles = CharStyles(file.text.size());
+    Footnote note;
+    note.text = "A cat note.";
+    CharacterOverrides bold;
+    bold.bold = true;
+    note.styles = CharStyles(note.text.size());
+    note.styles[2] = bold;
+    CharacterOverrides mark;
+    mark.footnote = std::make_shared<const Footnote>(note);
+    file.styles[3] = mark;
+    const QList<Find::Match> found = Find::allMatches(file, "cat", true);
+    QCOMPARE(found.size(), 3);
+    QCOMPARE(found[0].range, Find::Range({0, 3}));
+    QCOMPARE(found[1].range, Find::Range({3, 4}));              // the footnote's mark
+    QCOMPARE(*found[1].inNote, Find::Range({2, 5}));
+    QCOMPARE(found[2].range, Find::Range({9, 12}));
+    const Footnote replaced = Find::replacing(note, {2, 5}, "dog");
+    QCOMPARE(replaced.text, QString("A dog note."));
+    QVERIFY(replaced.styles[2] && replaced.styles[2]->bold == true && replaced.styles[4]);
+    Find::setNote(file, 3, replaced);
+    QCOMPARE(Find::noteAt(file, 3)->text, QString("A dog note."));
 }
 
 QTEST_GUILESS_MAIN(TestModel)

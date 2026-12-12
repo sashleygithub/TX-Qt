@@ -190,6 +190,7 @@ void PageCanvas::paintEvent(QPaintEvent *event)
         }
     }
     drawSelection(p, k);
+    drawNoteMatch(p, k);
     drawText(p, k, event->rect());
     drawInvisibles(p, k);
     drawParagraphButtons(p);

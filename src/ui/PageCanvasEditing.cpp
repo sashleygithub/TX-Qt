@@ -197,7 +197,7 @@ void PageCanvas::drawSelection(QPainter &p, double k)
     if (color.lightness() < 170)
         color = QColor((color.red() + 2 * 255) / 3, (color.green() + 2 * 255) / 3, (color.blue() + 2 * 255) / 3);
     if (!hasFocus())
-        color = QColor(212, 212, 212);
+        color = QColor(196, 196, 196);         // (Find's panel has the keyboard, say): still easy to see
     for (const Typesetter::PlacedLine &l : m_typesetter.lines()) {
         const int start = l.paragraphStart + l.line.start, end = l.paragraphStart + l.line.end;
         if (to <= start || from > end || (from == end && !l.line.endsParagraph))
@@ -487,6 +487,7 @@ void PageCanvas::mouseDoubleClickEvent(QMouseEvent *event)
 void PageCanvas::focusInEvent(QFocusEvent *event)
 {
     QWidget::focusInEvent(event);
+    becomeCurrent();
     showCaret();
 }
 

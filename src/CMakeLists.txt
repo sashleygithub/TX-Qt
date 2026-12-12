@@ -33,6 +33,7 @@ qt_add_library(txcore STATIC
     model/TXFile.cpp         model/TXFile.h
     model/TeXQuotes.cpp      model/TeXQuotes.h
     model/TextEditor.cpp     model/TextEditor.h
+    model/Find.cpp           model/Find.h
     layout/Typesetter.cpp    layout/Typesetter.h
 
     # A document and its undo history use no widgets, so they are here too, where the
@@ -98,6 +99,8 @@ qt_add_executable(TX
     ui/PageCanvasEditing.cpp
     ui/PageCanvasMargins.cpp
     ui/PageCanvasInvisibles.cpp
+    ui/PageCanvasFind.cpp
+    ui/FindPanel.cpp         ui/FindPanel.h
     platform/Platform.h
 )
 

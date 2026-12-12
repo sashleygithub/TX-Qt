@@ -1,3 +1,4 @@
+#include "ui/FindPanel.h"
 #include "ui/Menus.h"
 
 #include "platform/Platform.h"
@@ -155,11 +156,11 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     add(edit, QObject::tr("Select All"), QKeySequence::SelectAll, [window] { window->canvas()->selectAll(); });
     edit->addSeparator();
     QMenu *find = edit->addMenu(QObject::tr("Find"));
-    add(find, QObject::tr("Find…"), key(Cmd, Qt::Key_F));
-    add(find, QObject::tr("Find and Replace…"), key(Cmd | Opt, Qt::Key_F));
-    add(find, QObject::tr("Find Next"), key(Cmd, Qt::Key_G));
-    add(find, QObject::tr("Find Previous"), key(Cmd | Shift, Qt::Key_G));
-    add(find, QObject::tr("Use Selection for Find"), key(Cmd, Qt::Key_E));
+    add(find, QObject::tr("Find…"), key(Cmd, Qt::Key_F), [] { FindPanel::shared()->showPanel(false); });
+    add(find, QObject::tr("Find and Replace…"), key(Cmd | Opt, Qt::Key_F), [] { FindPanel::shared()->showPanel(true); });
+    add(find, QObject::tr("Find Next"), key(Cmd, Qt::Key_G), [] { FindPanel::shared()->find(false); });
+    add(find, QObject::tr("Find Previous"), key(Cmd | Shift, Qt::Key_G), [] { FindPanel::shared()->find(true); });
+    add(find, QObject::tr("Use Selection for Find"), key(Cmd, Qt::Key_E), [] { FindPanel::shared()->useSelection(); });
     edit->addSeparator();
     add(edit, QObject::tr("Insert Page Break"), key(Cmd, Qt::Key_Return));
     add(edit, QObject::tr("Insert Page Break, Filling the Page"), key(Cmd | Opt, Qt::Key_Return));
