@@ -592,6 +592,21 @@ void PageCanvas::setHeading(int level)
     });
 }
 
+void PageCanvas::toggleDropCap()
+{
+    // The change's name depends on what it did, so it is made first and named after.
+    bool on = true;
+    if (m_document) {
+        TXFile probe = m_document->file();
+        TextEditor e(probe, m_caret, m_anchor);
+        on = e.toggleDropCap();
+    }
+    edit(on ? tr("Drop Cap") : tr("Remove Drop Cap"), false, [](TextEditor &e) {
+        e.toggleDropCap();
+        return true;
+    });
+}
+
 void PageCanvas::toggleUnnumbered()
 {
     edit(tr("Unnumbered"), false, [](TextEditor &e) { return e.toggleUnnumbered(); });

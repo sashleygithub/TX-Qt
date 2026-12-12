@@ -715,7 +715,26 @@ void Typesetter::layOut(const TXFile &file)
                 styles[c]->boxWidth = footnoteMarkBuilder(*paragraphBuilder, size)->width(QString::number(m_footnoteNumbers.value(c)));
             }
         }
-        options.fonts = fonts(settings, styles, paragraphStart, text.size());
+        // A drop cap (LaTeX's lettrine): the first letter sunk so many lines, and the
+        // rest of the first word in small capitals.
+        CharStyles shown;
+        const CharStyles *layoutStyles = &styles;
+        if (ownStyle && ownStyle->dropCapLines && *ownStyle->dropCapLines >= 2 && !heading) {
+            options.dropCap = DropCap{*ownStyle->dropCapLines, spacing};
+            if (!text.isEmpty() && text[0].isLetterOrNumber()) {
+                shown = styles;
+                shown.resize(std::max(qsizetype(shown.size()), qsizetype(file.text.size())));
+                for (int k = 1; k < text.size() && (text[k].isLetterOrNumber() || text[k] == '\'' || text[k] == QChar(0x2019)); ++k) {
+                    CharStyle &s = shown[paragraphStart + k];
+                    if (!s)
+                        s = CharacterOverrides();
+                    if (!s->caps)
+                        s->caps = Caps::SmallCaps;
+                }
+                layoutStyles = &shown;
+            }
+        }
+        options.fonts = fonts(settings, *layoutStyles, paragraphStart, text.size());
         options.hyphenate = !heading;                     // headings are never hyphenated
         // A section's number before its title; a chapter's on a line of its own above
         // it ("Chapter 1"). A numbered section's later lines line up after its number,

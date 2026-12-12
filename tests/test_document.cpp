@@ -27,6 +27,7 @@ private slots:
     void changeAndChangeBack();
     void footnotes();
     void contentsAndIndex();
+    void dropCap();
 };
 
 static const Scaled pt = kSpPerPoint;
@@ -536,4 +537,27 @@ void TestDocument::contentsAndIndex()
     QCOMPARE(t.columns(indexPage).count, 1);
     QVERIFY2(indexWords.contains("Index") && indexWords.contains("apple,") && indexWords.contains("banana,"),
              qPrintable(indexWords.join(" ")));
+}
+
+// A drop cap: the first letter large, sunk a line, the second line indented past it,
+// and the rest of the first word in small capitals.
+void TestDocument::dropCap()
+{
+    TXFile file = loremDocument(1);
+    file.text = QString(file.text + " ").repeated(3).trimmed();
+    ParagraphOverrides o;
+    o.dropCapLines = 2;
+    file.paragraphs = {o};
+    Typesetter t;
+    t.setFile(file);
+    const auto &lines = t.lines();
+    QVERIFY(lines.size() > 2);
+    const LineItem &initial = lines[0].line.items.first();
+    QCOMPARE(initial.kind, LineItem::Kind::DropCap);
+    QCOMPARE(initial.text, QString("L"));
+    QCOMPARE(initial.drop, file.settings.lineSpacing);
+    QVERIFY(initial.builder->spec().size > file.settings.fontSize);
+    QVERIFY(lines[0].line.items[1].builder && lines[0].line.items[1].builder->imitatesSmallCaps());   // "orem"
+    QVERIFY(lines[1].line.items.first().x >= initial.width);       // the second line clears it
+    QCOMPARE(lines[2].line.items.first().x, 0);                    // the third doesn't
 }

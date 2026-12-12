@@ -100,6 +100,16 @@ Scaled FontShaper::offset(const QString &word, int count) const
 
 Scaled FontShaper::inkWidth(const QString &text) const
 {
+    return toSp(inkRect(text).width());
+}
+
+Scaled FontShaper::inkLeft(const QString &text) const
+{
+    return toSp(inkRect(text).left());
+}
+
+QRectF FontShaper::inkRect(const QString &text) const
+{
     QTextLayout layout(text, m_font);
     layOut(layout);
     QRectF ink;
@@ -110,5 +120,5 @@ Scaled FontShaper::inkWidth(const QString &text) const
         for (qsizetype k = 0; k < glyphs.size(); ++k)
             ink = ink.united(font.boundingRect(glyphs[k]).translated(positions[k]));
     }
-    return toSp(ink.width());
+    return ink;
 }

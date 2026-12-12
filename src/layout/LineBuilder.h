@@ -180,6 +180,14 @@ public:
     Scaled quad() const { return m_quad; }
     bool isMonospaced() const { return m_monospaced; }
     bool imitatesSmallCaps() const { return m_spec.caps != Caps::Normal; }
+    // Imitation small capitals: the word split into runs of normal and smaller
+    // capitals, and the font of the smaller ones (for drawing them).
+    struct CapsRun {
+        QString text;
+        bool small;
+    };
+    QList<CapsRun> capsRuns(const QString &word) const;
+    const FontShaper *smallCapsShaper() const { return m_smallCaps.get(); }
     Scaled spaceSkip() const { return m_spaceSkip; }
     Scaled xspaceSkip() const { return m_xspaceSkip; }
     Scaled interwordSpace() const { return m_interwordSpace; }
@@ -255,13 +263,6 @@ private:
     QList<BuiltLine> breakEqual(const QString &text, Scaled hsize, const BreakOptions &options) const;
     QList<BuiltLine> evenLastTwo(const QList<BuiltLine> &lines, const QString &text, Scaled hsize,
                                  const BreakOptions &options) const;
-    // Imitation small capitals: the word split into runs of normal and smaller capitals.
-    struct CapsRun {
-        QString text;
-        bool small;
-    };
-    QList<CapsRun> capsRuns(const QString &word) const;
-
     FontSpec m_spec;
     FontShaper m_shaper;
     std::unique_ptr<FontShaper> m_smallCaps;   // the font for imitation small capitals

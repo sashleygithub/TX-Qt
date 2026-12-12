@@ -311,16 +311,29 @@ void PageCanvas::drawText(QPainter &p, double k, const QRect &visible)
     // was measured), shrunk by the painter to the size on screen. So the letters sit
     // exactly where TeX's arithmetic put them, at any zoom.
     p.setPen(Qt::black);
-    // A string in a builder's font, starting at x on the baseline (in widget pixels).
-    auto drawString = [&](const LineBuilder &builder, double x, double baseline, const QString &text) {
-        const FontShaper &shaper = builder.shaper();
-        const double emBp = spToBp(builder.spec().size);
+    // A string in a font, starting at x on the baseline (in widget pixels).
+    auto drawWithShaper = [&](const FontShaper &shaper, double x, double baseline, const QString &text) {
+        const double emBp = spToBp(shaper.size());
         p.save();
         p.translate(x, baseline);
         p.scale(emBp * k / shaper.unitsPerEm(), emBp * k / shaper.unitsPerEm());
         p.setFont(shaper.designFont());
         p.drawText(QPointF(0, 0), text);
         p.restore();
+    };
+    // ... in a builder's font: imitation small capitals a run at a time, the smaller
+    // capitals in their own font.
+    auto drawString = [&](const LineBuilder &builder, double x, double baseline, const QString &text) {
+        const FontShaper *small = builder.smallCapsShaper();
+        if (!small) {
+            drawWithShaper(builder.shaper(), x, baseline, text);
+            return;
+        }
+        for (const LineBuilder::CapsRun &run : builder.capsRuns(text)) {
+            const FontShaper &shaper = run.small ? *small : builder.shaper();
+            drawWithShaper(shaper, x, baseline, run.text);
+            x += spToBp(shaper.width(run.text)) * k;
+        }
     };
     // The text's lines, then the footnotes' and the marginal notes'.
     QList<const Typesetter::PlacedLine *> all;
@@ -384,6 +397,13 @@ void PageCanvas::drawText(QPainter &p, double k, const QRect &visible)
                 const Scaled x0 = placed.left + item.x, x1 = x0 + item.width;
                 for (Scaled x = (x0 + step - 1) / step * step; x + step <= x1; x += step)
                     drawString(builder, page.left() + spToBp(x) * k, baseline, ".");
+            }
+            // A drop cap: its ink against the left edge, its baseline on a line below.
+            if (item.kind == LineItem::Kind::DropCap && item.builder) {
+                const Scaled inkLeft = item.builder->shaper().inkLeft(item.text);
+                drawString(*item.builder, page.left() + spToBp(placed.left + item.x - inkLeft) * k,
+                           baseline + spToBp(item.drop) * k, item.text);
+                continue;
             }
             if (item.kind != LineItem::Kind::Word && item.kind != LineItem::Kind::Label)
                 continue;

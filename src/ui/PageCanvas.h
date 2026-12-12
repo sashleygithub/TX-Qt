@@ -58,6 +58,7 @@ public:
     // Format > Style.
     void setHeading(int level);
     void toggleUnnumbered();
+    void toggleDropCap();                            // Format > Drop Cap
     // Format > Font.
     void makeRoman();
     void toggleBold();

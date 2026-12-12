@@ -46,6 +46,7 @@ public:
     Scaled capHeight() const { return toSp(m_raw.capHeight()); }
     Scaled xHeight() const { return toSp(m_raw.xHeight()); }
     Scaled inkWidth(const QString &text) const;
+    Scaled inkLeft(const QString &text) const;     // where the ink starts, right of the origin
 
     // Where the insertion point goes after the first `count` UTF-16 units of a word,
     // from the start of the word (inside a ligature such as fi too).
@@ -59,6 +60,7 @@ public:
     Scaled toSp(double designUnits) const;
 
 private:
+    QRectF inkRect(const QString &text) const;   // in design units
     QFont m_font;
     QRawFont m_raw;
     int m_unitsPerEm = 1000;

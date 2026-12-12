@@ -66,6 +66,8 @@ public:
     // Format > Style > Unnumbered: the sections made unnumbered (\section*), or
     // numbered again. False if the first isn't a section.
     bool toggleUnnumbered();
+    // Format > Drop Cap: two lines, or none if the first paragraph has one; true if on.
+    bool toggleDropCap();
 
     // Edit > Insert Table of Contents and Insert Index: a paragraph of its own at the
     // insertion point, which TX fills. False if the document has one already.

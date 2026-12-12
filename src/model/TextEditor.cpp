@@ -355,6 +355,28 @@ bool TextEditor::toggleUnnumbered()
     return true;
 }
 
+// Format > Drop Cap: a two-line drop cap on the paragraphs at the insertion point or
+// in the selection, or none if the first already has one. Returns true if it put
+// them on (for the Edit menu's name of the change).
+bool TextEditor::toggleDropCap()
+{
+    matchParagraphs();
+    const int first = paragraphAt(selectionStart()), last = paragraphAt(selectionEnd());
+    const bool on = !m_file.paragraphs[first] || !m_file.paragraphs[first]->dropCapLines;
+    for (int p = first; p <= last; ++p) {
+        ParagraphStyle &o = m_file.paragraphs[p];
+        if (!o)
+            o = ParagraphOverrides();
+        if (on)
+            o->dropCapLines = 2;
+        else
+            o->dropCapLines.reset();
+        if (o->isEmpty())
+            o.reset();
+    }
+    return on;
+}
+
 bool TextEditor::changeStyles(const std::function<void(CharacterOverrides &, int)> &change)
 {
     if (!hasSelection())
