@@ -187,7 +187,13 @@ void PageCanvas::drawSelection(QPainter &p, double k)
         return;
     const int from = std::min(m_caret, m_anchor), to = std::max(m_caret, m_anchor);
     // The Mac's text-selection color when TX has the keyboard; gray when it doesn't.
-    const QColor color = hasFocus() ? palette().color(QPalette::Highlight).lighter(160) : QColor(212, 212, 212);
+    // The system's color is pale already on the Mac (light blue) and strong elsewhere:
+    // a strong one is mixed with white, so the black letters on it stay easy to read.
+    QColor color = palette().color(QPalette::Active, QPalette::Highlight);
+    if (color.lightness() < 170)
+        color = QColor((color.red() + 2 * 255) / 3, (color.green() + 2 * 255) / 3, (color.blue() + 2 * 255) / 3);
+    if (!hasFocus())
+        color = QColor(212, 212, 212);
     for (const Typesetter::PlacedLine &l : m_typesetter.lines()) {
         const int start = l.paragraphStart + l.line.start, end = l.paragraphStart + l.line.end;
         if (to <= start || from > end || (from == end && !l.line.endsParagraph))
