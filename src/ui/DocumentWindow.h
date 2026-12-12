@@ -37,6 +37,7 @@ public slots:
     void fitPage();
     void fitWidth();
     void actualSize();
+    void toggleFit();                  // F3: Fit Page to Fit Width and back
     void toggleMarginGuides();
 
 protected:
@@ -44,6 +45,7 @@ protected:
 
 private:
     void updateTitle();
+    void setViewSize(int size);        // a PageCanvas::ViewSize, kept for next time
     void showError(const QString &message, const QString &detail);
 
     // Qt's convention: m_ for member variables (instance variables).

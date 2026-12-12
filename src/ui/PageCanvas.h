@@ -28,6 +28,11 @@ public:
     ViewSize viewSize() const { return m_viewSize; }
     void setViewSize(ViewSize size);
 
+    // A place on the pages that doesn't depend on the view size: which page, and how
+    // far down it (0 to 1). From and to a y in the canvas.
+    std::pair<int, double> pageOffset(double y) const;
+    double yAt(std::pair<int, double> place) const;
+
     bool showMarginGuides() const { return m_showMarginGuides; }
     void setShowMarginGuides(bool show);
 

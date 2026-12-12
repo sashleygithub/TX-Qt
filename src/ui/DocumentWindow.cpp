@@ -14,6 +14,10 @@
 #include <QPushButton>
 #include <QScreen>
 #include <QScrollArea>
+#include <QScrollBar>
+#include <QSettings>
+#include <QShortcut>
+#include <QTimer>
 #include <QStandardPaths>
 
 DocumentWindow::DocumentWindow(QWidget *parent)
@@ -35,6 +39,12 @@ DocumentWindow::DocumentWindow(QWidget *parent)
     connect(m_document, &Document::pathChanged, this, [this] { updateTitle(); });
 
     Menus::build(menuBar(), this);
+    // F3 switches between Fit Page and Fit Width: no menu item, as in the Swift TX, so a
+    // shortcut of the window's own. (QShortcut: a key that runs code while the window
+    // is in front, like a menu item's key equivalent with no menu item.)
+    auto *f3 = new QShortcut(QKeySequence(Qt::Key_F3), this);
+    connect(f3, &QShortcut::activated, this, &DocumentWindow::toggleFit);
+    m_canvas->setViewSize(PageCanvas::ViewSize(QSettings().value("viewSize", 0).toInt()));
 
     // Two thirds of the screen's height, with the shape of a page and a bit of room.
     const QRect screen = this->screen()->availableGeometry();
@@ -175,7 +185,29 @@ void DocumentWindow::closeEvent(QCloseEvent *event)
     event->accept();
 }
 
-void DocumentWindow::fitPage()       { m_canvas->setViewSize(PageCanvas::ViewSize::FitPage); }
-void DocumentWindow::fitWidth()      { m_canvas->setViewSize(PageCanvas::ViewSize::FitWidth); }
-void DocumentWindow::actualSize()    { m_canvas->setViewSize(PageCanvas::ViewSize::ActualSize); }
+void DocumentWindow::fitPage()       { setViewSize(int(PageCanvas::ViewSize::FitPage)); }
+void DocumentWindow::fitWidth()      { setViewSize(int(PageCanvas::ViewSize::FitWidth)); }
+void DocumentWindow::actualSize()    { setViewSize(int(PageCanvas::ViewSize::ActualSize)); }
+
+void DocumentWindow::toggleFit()
+{
+    // From Actual Size, to Fit Page.
+    const bool page = m_canvas->viewSize() == PageCanvas::ViewSize::FitPage;
+    setViewSize(int(page ? PageCanvas::ViewSize::FitWidth : PageCanvas::ViewSize::FitPage));
+}
+
+void DocumentWindow::setViewSize(int size)
+{
+    // Switching keeps the same place in the middle of the window, rather than going
+    // back to the first page.
+    QScrollBar *bar = m_scroll->verticalScrollBar();
+    const auto place = m_canvas->pageOffset(bar->value() + m_scroll->viewport()->height() / 2.0);
+    m_canvas->setViewSize(PageCanvas::ViewSize(size));
+    QSettings().setValue("viewSize", size);         // remembered for the next window
+    // Once the scroll area has taken the canvas's new size.
+    QTimer::singleShot(0, this, [this, place] {
+        QScrollBar *bar = m_scroll->verticalScrollBar();
+        bar->setValue(int(m_canvas->yAt(place) - m_scroll->viewport()->height() / 2.0));
+    });
+}
 void DocumentWindow::toggleMarginGuides() { m_canvas->setShowMarginGuides(!m_canvas->showMarginGuides()); }

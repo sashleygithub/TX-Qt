@@ -68,6 +68,20 @@ QStringList PageCanvas::gettysburgAddress()
     };
 }
 
+std::pair<int, double> PageCanvas::pageOffset(double y) const
+{
+    const double k = scale();
+    const double stride = m_pageHeight * k + kGap;
+    const int page = std::clamp(int(std::floor((y - kGap) / stride)), 0, m_typesetter.pageCount() - 1);
+    const double down = (y - pageRect(page).top()) / (m_pageHeight * k);
+    return {page, std::clamp(down, 0.0, 1.0)};
+}
+
+double PageCanvas::yAt(std::pair<int, double> place) const
+{
+    return pageRect(place.first).top() + place.second * m_pageHeight * scale();
+}
+
 void PageCanvas::setViewSize(ViewSize size)
 {
     m_viewSize = size;
