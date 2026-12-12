@@ -1,6 +1,7 @@
 // The settings dialogs, driven as a user would, without showing them (the Swift TX's
 // selfTestCustomSize).
 
+#include "layout/Fonts.h"
 #include "model/PaperSize.h"
 #include "ui/DialogParts.h"
 #include "ui/DocumentSettingsDialog.h"
@@ -38,6 +39,9 @@ private:
     }
 
 private slots:
+    // TX's own fonts (TeX Gyre, Latin Modern), as the program loads them at launch.
+    void initTestCase() { Fonts::registerBuiltIn(); }
+
     // In a region that uses inches (Letter paper) and one that uses millimetres (A4).
     void documentSettings_data()
     {
