@@ -82,6 +82,22 @@ void TestFonts::heightDepthAndOffsets()
 
 void TestFonts::fontNames()
 {
+    // A PostScript name that adds to its family's ("ArialMT", "TimesNewRomanPSMT")
+    // is the family with the longest name that starts it.
+    QCOMPARE(FontCatalog::resolve("TeXGyreHerosMT").family, QString("TeX Gyre Heros"));
+    QVERIFY(!FontCatalog::resolve("TeXGyreHerosMT").substituted);
+    // Every name postScriptName gives resolves back to its family and face.
+    for (const QString family : {QString("TeX Gyre Pagella"), QString("TeX Gyre Cursor")}) {
+        for (int face = 0; face < 4; ++face) {
+            const QString name = FontCatalog::postScriptName(family, face & 1, face & 2);
+            QVERIFY(!name.isEmpty());
+            const FontFace back = FontCatalog::resolve(name);
+            QCOMPARE(back.family, family);
+            QCOMPARE(back.bold, bool(face & 1));
+            QCOMPARE(back.italic, bool(face & 2));
+        }
+    }
+
     // PostScript names, read from the fonts themselves.
     QCOMPARE(FontCatalog::postScriptName("TeX Gyre Termes", false, false), QString("TeXGyreTermes-Regular"));
     QCOMPARE(FontCatalog::postScriptName("TeX Gyre Termes", true, true), QString("TeXGyreTermes-BoldItalic"));
