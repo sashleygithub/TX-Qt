@@ -32,18 +32,31 @@ private:
     }
 
 private slots:
+    // In a region that uses inches (Letter paper) and one that uses millimetres (A4).
+    void documentSettings_data()
+    {
+        QTest::addColumn<QString>("locale");
+        QTest::newRow("inches") << "en_US";
+        QTest::newRow("millimetres") << "de_DE";
+    }
+
     void documentSettings()
     {
+        QFETCH(QString, locale);           // Qt Test idiom: this row's value
+        QLocale::setDefault(QLocale(locale));
         DocumentSettingsDialog dialog(DocumentSettings::standard(), "Words and more words");
         auto box = [&](const char *name) { return dialog.findChild<QLineEdit *>(name); };
         auto combo = [&](const char *name) { return dialog.findChild<QComboBox *>(name); };
         const Unit unit = dialog.settings().displayUnit();
 
         // Typing a width while a standard paper is chosen switches to Custom.
-        type(box("width"), "100");
+        // (In millimetres, whatever the region: a bare 100 would be 100 inches where
+        // the region uses inches, a page wider than tall.)
+        type(box("width"), "100mm");
         QCOMPARE(dialog.settings().paperName, PaperSize::customName);
         QCOMPARE(combo("paper")->currentData().toString(), PaperSize::customName);
-        QCOMPARE(dialog.settings().pageWidth, Length::toSp(100, unit));
+        QCOMPARE(dialog.settings().pageWidth, Length::toSp(100, Unit::mm));
+        QCOMPARE(combo("orientation")->currentIndex(), 0);
 
         // Choosing A5 sets its size; Landscape swaps width and height.
         choose(combo("paper"), combo("paper")->findData("A5"));
@@ -121,6 +134,7 @@ private slots:
         QVERIFY(!DocumentSettingsDialog::problem(zero).isEmpty());
         QCOMPARE(DialogParts::parsePoints(" 10,5 "), std::optional<double>(10.5));
         QVERIFY(!DialogParts::parsePoints("12pt"));
+        QLocale::setDefault(QLocale::system());
     }
 
     void paragraphSettings()
