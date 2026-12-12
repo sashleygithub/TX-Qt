@@ -6,6 +6,7 @@
 #include "ui/DocumentSettingsDialog.h"
 #include "ui/ParagraphSettingsDialog.h"
 #include "ui/CharacterSettingsDialog.h"
+#include "ui/PageSettingsDialog.h"
 #include <QCheckBox>
 
 #include <QApplication>
@@ -245,6 +246,44 @@ private slots:
         QCOMPARE(info.caps, Caps::SmallCaps);
         dialog.findChild<QCheckBox *>("underline")->click();
         QVERIFY(info.underline && !info.strikethrough);
+    }
+
+    void pageSettings()
+    {
+        QLocale::setDefault(QLocale("de_DE"));             // millimetres
+        DocumentSettings document = DocumentSettings::standard();
+        document.pageColumns = {PageColumns{2, Columns{3, 12 * kSpPerPoint}}};
+        PageSettingsDialog dialog(document, 2);
+        auto box = [&](const char *name) { return dialog.findChild<QLineEdit *>(name); };
+        auto combo = [&](const char *name) { return dialog.findChild<QComboBox *>(name); };
+        std::optional<Margins> margins;
+        std::optional<Columns> columns = Columns{3, 12 * kSpPerPoint};
+        connect(&dialog, &PageSettingsDialog::marginsChanged, this, [&](const std::optional<Margins> &m) { margins = m; });
+        connect(&dialog, &PageSettingsDialog::columnsChanged, this, [&](const std::optional<Columns> &c) { columns = c; });
+
+        QCOMPARE(box("top")->text(), QString("25"));
+        QVERIFY(!box("top")->font().bold());
+        QCOMPARE(combo("columns")->currentIndex(), 3);    // its own 3 columns
+        QVERIFY(box("gap")->font().bold());
+
+        type(box("top"), "40");
+        QVERIFY(margins);
+        QCOMPARE(margins->top, Length::toSp(40, Unit::mm));
+        QCOMPARE(margins->left, document.marginLeft);
+        type(box("left"), "200");                          // no room left: refused
+        QCOMPARE(margins->left, document.marginLeft);
+        type(box("top"), "25");                            // the document's again
+        QVERIFY(!margins);
+
+        choose(combo("columns"), 0);                       // the document's
+        QVERIFY(!columns);
+        choose(combo("columns"), 2);
+        QCOMPARE(columns->count, 2);
+
+        dialog.reject();                                   // back as it was
+        QCOMPARE(columns->count, 3);
+        QVERIFY(!margins);
+        QLocale::setDefault(QLocale::system());
     }
 };
 

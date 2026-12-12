@@ -5,6 +5,7 @@
 #include "ui/DocumentSettingsDialog.h"
 #include "ui/ParagraphSettingsDialog.h"
 #include "ui/CharacterSettingsDialog.h"
+#include "ui/PageSettingsDialog.h"
 #include "ui/Menus.h"
 #include "ui/PageCanvas.h"
 #include "ui/RecentFiles.h"
@@ -59,6 +60,7 @@ DocumentWindow::DocumentWindow(QWidget *parent)
 
     m_canvas->setDocument(m_document);
     connect(m_canvas, &PageCanvas::paragraphButtonClicked, this, &DocumentWindow::showParagraphSettings);
+    connect(m_canvas, &PageCanvas::pageButtonClicked, this, &DocumentWindow::showPageSettings);
     m_canvas->setFocus();
     updateTitle();
 }
@@ -223,6 +225,56 @@ void DocumentWindow::showCharacterSettings()
         canvas->endCharacterSettings(result == QDialog::Accepted);
     });
     placeBeside(dialog, canvas->caretRectInCanvas());
+    dialog->open();
+}
+
+// One page's own margins, columns and header (page 0 = the first), from its button.
+// Changes show at once; the visit is one step for Undo.
+void DocumentWindow::showPageSettings(int page)
+{
+    const int number = page + 1;                // pages count from 1 in the file
+    auto *dialog = new PageSettingsDialog(m_document->file().settings, number, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    m_document->endTyping();
+    // Each change: a copy of the settings with this page's entry replaced.
+    auto changeSettings = [this](const std::function<void(DocumentSettings &)> &change) {
+        TXFile changed = m_document->file();
+        change(changed.settings);
+        if (!(changed == m_document->file()))
+            m_document->change(tr("Page Settings"), changed, true);
+    };
+    connect(dialog, &PageSettingsDialog::marginsChanged, this, [=](const std::optional<Margins> &margins) {
+        changeSettings([&](DocumentSettings &s) {
+            // C++20 idiom: erase_if removes every element the lambda says yes to.
+            erase_if(s.pageMargins, [&](const PageMargins &m) { return m.page == number; });
+            if (margins) {
+                s.pageMargins.append({number, *margins});
+                std::sort(s.pageMargins.begin(), s.pageMargins.end(),
+                          [](const PageMargins &a, const PageMargins &b) { return a.page < b.page; });
+            }
+        });
+    });
+    connect(dialog, &PageSettingsDialog::columnsChanged, this, [=](const std::optional<Columns> &columns) {
+        changeSettings([&](DocumentSettings &s) {
+            erase_if(s.pageColumns, [&](const PageColumns &c) { return c.page == number; });
+            if (columns) {
+                s.pageColumns.append({number, *columns});
+                std::sort(s.pageColumns.begin(), s.pageColumns.end(),
+                          [](const PageColumns &a, const PageColumns &b) { return a.page < b.page; });
+            }
+        });
+    });
+    connect(dialog, &PageSettingsDialog::plainChanged, this, [=](bool plain) {
+        changeSettings([&](DocumentSettings &s) {
+            s.plainPages.removeAll(number);
+            if (plain) {
+                s.plainPages.append(number);
+                std::sort(s.plainPages.begin(), s.plainPages.end());
+            }
+        });
+    });
+    connect(dialog, &QDialog::finished, m_document, &Document::endTyping);
+    placeBeside(dialog, m_canvas->pageButtonRect(page));
     dialog->open();
 }
 

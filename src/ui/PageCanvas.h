@@ -77,11 +77,14 @@ public:
     // its column.
     int caretParagraph() const;
     QRect paragraphButtonRect(int paragraph) const;
+    QRect pageButtonRect(int page) const;
     Scaled measureOf(int paragraph) const;
 
 signals:
     // A paragraph's button was clicked: the window opens its settings.
     void paragraphButtonClicked(int paragraph);
+    // A page's "Page N" button (page 0 = the first): the window opens its settings.
+    void pageButtonClicked(int page);
 
 public:
 
@@ -121,6 +124,7 @@ private:
         QRectF rect;
     };
     QList<ParagraphButton> paragraphButtons() const;
+    void drawPageButton(QPainter &p, int page);
 
     // Laying out (the document's text and settings) and finding things on the pages.
     void layOut(const TXFile &file);

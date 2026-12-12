@@ -78,6 +78,7 @@ qt_add_library(txdialogs STATIC
     ui/DocumentSettingsDialog.cpp ui/DocumentSettingsDialog.h
     ui/ParagraphSettingsDialog.cpp ui/ParagraphSettingsDialog.h
     ui/CharacterSettingsDialog.cpp ui/CharacterSettingsDialog.h
+    ui/PageSettingsDialog.cpp ui/PageSettingsDialog.h
 )
 target_link_libraries(txdialogs PUBLIC txcore Qt6::Widgets)
 tx_warnings(txdialogs)

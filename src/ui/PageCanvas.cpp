@@ -185,6 +185,7 @@ void PageCanvas::paintEvent(QPaintEvent *event)
                 if (text.width() > 0 && text.height() > 0)
                     p.drawRect(text.adjusted(0.5, 0.5, -0.5, -0.5));
             }
+            drawPageButton(p, n);
         }
     }
     drawSelection(p, k);
@@ -232,6 +233,49 @@ void PageCanvas::drawParagraphButtons(QPainter &p)
         p.drawEllipse(circle);
     }
     p.setBrush(Qt::NoBrush);
+}
+
+// Each page has a "Page N" button at its top right, shown with the margin guides,
+// that opens the page's own settings: outlined, or filled blue when the page has
+// margins or columns of its own.
+QRect PageCanvas::pageButtonRect(int page) const
+{
+    if (!m_showMarginGuides || page < 0 || page >= m_typesetter.pageCount())
+        return {};
+    const QFontMetrics metrics(font());
+    const QString title = tr("Page %1").arg(page + 1);
+    const int w = metrics.horizontalAdvance(title) + 14, h = metrics.height() + 4;
+    const QRectF paper = pageRect(page);
+    return QRect(int(paper.right()) - 8 - w, int(paper.top()) + 8, w, h);
+}
+
+void PageCanvas::drawPageButton(QPainter &p, int page)
+{
+    const QRect button = pageButtonRect(page);
+    if (button.isEmpty())
+        return;
+    const int number = page + 1;
+    bool hasOwn = false;
+    for (const PageMargins &own : m_file.settings.pageMargins)
+        hasOwn = hasOwn || own.page == number;
+    for (const PageColumns &own : m_file.settings.pageColumns)
+        hasOwn = hasOwn || own.page == number;
+    const QRectF shape = QRectF(button).adjusted(0.5, 0.5, -0.5, -0.5);
+    p.save();                          // (save and restore the pen and brush, as CGContextSaveGState)
+    if (hasOwn) {
+        p.setPen(Qt::NoPen);
+        p.setBrush(QColor(0, 122, 255));
+        p.drawRoundedRect(shape, 4, 4);
+        p.setPen(Qt::white);
+    } else {
+        p.setPen(QPen(QColor(120, 120, 120), 1));
+        p.setBrush(Qt::NoBrush);
+        p.drawRoundedRect(shape, 4, 4);
+        p.setPen(QColor(60, 60, 60));
+    }
+    p.setFont(font());
+    p.drawText(button, Qt::AlignCenter, tr("Page %1").arg(number));
+    p.restore();
 }
 
 QRect PageCanvas::paragraphButtonRect(int paragraph) const

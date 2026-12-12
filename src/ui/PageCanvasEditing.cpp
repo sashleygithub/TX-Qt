@@ -419,6 +419,12 @@ void PageCanvas::mousePressEvent(QMouseEvent *event)
         return;
     setFocus();
     m_goalX = -1;
+    for (int page = 0; page < m_typesetter.pageCount(); ++page) {
+        if (pageButtonRect(page).adjusted(-2, -2, 2, 2).contains(event->position().toPoint())) {
+            emit pageButtonClicked(page);
+            return;
+        }
+    }
     for (const ParagraphButton &button : paragraphButtons()) {
         if (button.rect.adjusted(-3, -3, 3, 3).contains(event->position())) {
             emit paragraphButtonClicked(button.paragraph);
