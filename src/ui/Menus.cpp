@@ -176,8 +176,8 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     add(logo, QObject::tr("TeX"));
     add(logo, QObject::tr("LaTeX"));
     add(logo, QObject::tr("TX"));
-    add(edit, QObject::tr("Insert Footnote…"), key(Qt::Key_F7));
-    add(edit, QObject::tr("Insert Marginal Note…"), key(Qt::Key_F8));
+    add(edit, QObject::tr("Insert Footnote…"), key(Qt::Key_F7), [window] { window->canvas()->insertNote(false); });
+    add(edit, QObject::tr("Insert Marginal Note…"), key(Qt::Key_F8), [window] { window->canvas()->insertNote(true); });
     edit->addSeparator();
     add(edit, QObject::tr("Include Chapter File…"));
     add(edit, QObject::tr("Start Main Matter Here"));

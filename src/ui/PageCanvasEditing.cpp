@@ -7,6 +7,7 @@
 
 #include "model/TextEditor.h"
 #include "ui/Document.h"
+#include "ui/FootnoteDialog.h"
 
 #include <QApplication>
 #include <QClipboard>
@@ -419,6 +420,12 @@ void PageCanvas::mousePressEvent(QMouseEvent *event)
         return;
     setFocus();
     m_goalX = -1;
+    // A footnote's letters (the last footnote line's baseline is on the bottom margin
+    // guide: below its letters, the guide is grabbed).
+    if (const int note = noteAt(event->position(), true); note >= 0) {
+        editNote(note);
+        return;
+    }
     // A guide grabbed: drag the margins (with Shift, every page's).
     if (startMarginDrag(event->position(), event->modifiers() & Qt::ShiftModifier))
         return;
@@ -433,6 +440,11 @@ void PageCanvas::mousePressEvent(QMouseEvent *event)
             emit paragraphButtonClicked(button.paragraph);
             return;
         }
+    }
+    // A footnote at the foot of a column, or a marginal note: change or remove it.
+    if (const int note = noteAt(event->position()); note >= 0) {
+        editNote(note);
+        return;
     }
     // Shift-click extends the selection to the click.
     moveCaret(positionAt(event->position()), event->modifiers() & Qt::ShiftModifier);
@@ -792,4 +804,93 @@ void PageCanvas::removeCharacterSettings()
     changeStyles(tr("Remove Character Settings"), [](CharacterOverrides &o, int) {
         o = o.contentOnly().value_or(CharacterOverrides());
     });
+}
+
+// MARK: - Footnotes and marginal notes
+
+// Edit > Insert Footnote… (F7), LaTeX's \footnote{…}, and Insert Marginal Note… (F8),
+// LaTeX's \marginpar{…}: a mark at the insertion point (after the selection, if
+// there is one), with its note.
+void PageCanvas::insertNote(bool margin)
+{
+    if (!m_document)
+        return;
+    const QString title = margin ? tr("Insert Marginal Note") : tr("Insert Footnote");
+    FootnoteDialog dialog(title, nullptr, m_file.settings.fontName,
+                          margin ? FootnoteDialog::Kind::MarginalNote : FootnoteDialog::Kind::Footnote, window());
+    if (dialog.exec() != QDialog::Accepted)
+        return;
+    const std::optional<Footnote> note = dialog.footnote();
+    if (!note)
+        return;                                  // nothing typed: nothing inserted
+    m_caret = m_anchor = std::max(m_caret, m_anchor);
+    edit(title, false, [&](TextEditor &editor) {
+        // The mark takes the settings of the text around it (its size, for the
+        // footnote's number), and carries the note.
+        CharacterOverrides style = editor.typingStyle().value_or(CharacterOverrides());
+        auto shared = std::make_shared<const Footnote>(*note);
+        if (margin)
+            style.marginNote = shared;
+        else
+            style.footnote = shared;
+        editor.setTypingStyle(style);
+        editor.type(QString(QChar(margin ? LineBuilder::marginMark : LineBuilder::footnoteMark)));
+        return true;
+    });
+}
+
+// A click on a footnote or marginal note: change it, or remove it and its mark.
+void PageCanvas::editNote(int c)
+{
+    if (!m_document || c < 0 || c >= m_file.styles.size() || !m_file.styles[c])
+        return;
+    const CharacterOverrides &style = *m_file.styles[c];
+    const bool margin = !style.footnote;
+    const std::shared_ptr<const Footnote> note = margin ? style.marginNote : style.footnote;
+    if (!note)
+        return;
+    const int number = m_typesetter.footnoteNumbers().value(c);
+    const QString title = margin ? tr("Marginal Note") : number > 0 ? tr("Footnote %1").arg(number) : tr("Footnote");
+    FootnoteDialog dialog(title, note.get(), m_file.settings.fontName,
+                          margin ? FootnoteDialog::Kind::MarginalNote : FootnoteDialog::Kind::Footnote, window());
+    const int result = dialog.exec();
+    if (result == QDialog::Rejected)
+        return;
+    const std::optional<Footnote> changed = dialog.footnote();
+    if (result == QDialog::Accepted && changed) {
+        if (*changed == *note)
+            return;
+        TXFile file = m_document->file();
+        CharacterOverrides &own = *file.styles[c];
+        (margin ? own.marginNote : own.footnote) = std::make_shared<const Footnote>(*changed);
+        m_document->change(margin ? tr("Change Marginal Note") : tr("Change Footnote"), file, false);
+        return;
+    }
+    // Remove (or OK with the text emptied): the mark goes, and its note with it.
+    m_anchor = c;
+    m_caret = c + 1;
+    edit(margin ? tr("Remove Marginal Note") : tr("Remove Footnote"), false,
+         [](TextEditor &editor) { return editor.deleteSelection(); });
+}
+
+// The text position of the mark of the footnote or marginal note at a point in the
+// canvas, or -1 if there is none there.
+int PageCanvas::noteAt(const QPointF &point, bool aboveBaseline) const
+{
+    const double k = scale();
+    auto hit = [&](const Typesetter::NoteLine &note) {
+        const QRectF page = pageRect(note.line.page);
+        const double baseline = page.top() + spToBp(note.line.baseline()) * k;
+        const double spacing = spToBp(note.line.lineSpacing) * k;
+        const double bottom = aboveBaseline ? baseline - 1 : baseline + spacing * 0.3;
+        return QRectF(page.left() + spToBp(note.line.left) * k, baseline - spacing * 0.7,
+                      spToBp(note.line.measure) * k, bottom - (baseline - spacing * 0.7)).contains(point);
+    };
+    for (const Typesetter::NoteLine &note : m_typesetter.footnoteLines())
+        if (hit(note))
+            return note.character;
+    for (const Typesetter::NoteLine &note : m_typesetter.marginLines())
+        if (hit(note))
+            return note.character;
+    return -1;
 }

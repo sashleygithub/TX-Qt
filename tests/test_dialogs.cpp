@@ -10,6 +10,8 @@
 #include "ui/PageSettingsDialog.h"
 #include "ui/HeadersFootersDialog.h"
 #include "ui/HeadingStyleDialog.h"
+#include "ui/FootnoteDialog.h"
+#include <QTextEdit>
 #include <QCheckBox>
 #include <QCheckBox>
 
@@ -337,6 +339,39 @@ private slots:
         QVERIFY(!h.spaceBelow);
         QCOMPARE(h.numbered, std::optional<bool>(false));
         QCOMPARE(dialog.headings().size(), HeadingStyle::levels);
+    }
+
+    // The footnote dialog: a note's text and its bold and italic, there and back; Bold
+    // on a selection; TeX's quotes made curly; blank lines at the ends dropped.
+    void footnoteDialog()
+    {
+        Footnote note;
+        note.text = "A bold\nnote.";
+        CharacterOverrides bold;
+        bold.bold = true;
+        note.styles = CharStyles(note.text.size());
+        for (int i = 2; i < 6; ++i)
+            note.styles[i] = bold;
+        FootnoteDialog dialog("Footnote 1", &note, "TeXGyreTermes-Regular", FootnoteDialog::Kind::Footnote);
+        QCOMPARE(dialog.footnote(), std::optional<Footnote>(note));
+
+        // Italic on "note".
+        QTextCursor cursor = dialog.textBox()->textCursor();
+        cursor.setPosition(7);
+        cursor.setPosition(11, QTextCursor::KeepAnchor);
+        dialog.textBox()->setTextCursor(cursor);
+        dialog.toggleItalic();
+        const Footnote changed = *dialog.footnote();
+        QCOMPARE(changed.text, note.text);
+        QVERIFY(changed.styles[7] && changed.styles[7]->italic == true);
+        QVERIFY(!changed.styles[11]);                          // the period
+        QVERIFY(changed.styles[2]->bold == true);
+
+        FootnoteDialog fresh("Insert Footnote", nullptr, "TeXGyreTermes-Regular", FootnoteDialog::Kind::Footnote);
+        QVERIFY(!fresh.footnote());                            // nothing typed
+        fresh.textBox()->setPlainText("\n``Quoted,'' it said. \n\n");
+        QCOMPARE(fresh.footnote()->text, QString("“Quoted,” it said."));
+        QVERIFY(fresh.footnote()->styles.isEmpty());
     }
 };
 

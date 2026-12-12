@@ -4,8 +4,8 @@
 // its rules for widows, orphans and hyphens at the foot of a page. (The part of
 // PageCanvasView.layOutLines in the Swift TX that doesn't depend on the screen.)
 //
-// Not yet: headings' styles and numbers, footnotes, marginal notes, the table of
-// contents and the index (Phase 7).
+// Footnotes go at the foot of the column their marks fall in, and marginal notes in
+// the margin beside their lines. Not yet: the table of contents and the index.
 
 #pragma once
 
@@ -18,6 +18,15 @@
 class Typesetter
 {
 public:
+    // Some lines of one footnote, at the foot of a column: lines `from` to
+    // from + count - 1 of footnote `note` (in the order of the marks), set `width` wide.
+    struct FootPiece {
+        int note = 0;
+        int from = 0;
+        int count = 0;
+        Scaled width = 0;
+    };
+
     // A line as it sits on its page.
     struct PlacedLine {
         BuiltLine line;
@@ -37,6 +46,7 @@ public:
         Scaled boxAbove = 0;            // a \vbox above its paragraph (first line only)
         bool isFirstOfParagraph = false;
         bool startsFullColumn = false;  // it starts a column because the one before was full
+        QList<FootPiece> footnotes;     // footnote lines it puts at the foot of its column
 
         Scaled baseline() const { return top + depthOnPage; }    // below the page's top edge
     };
@@ -46,6 +56,33 @@ public:
 
     const QList<PlacedLine> &lines() const { return m_lines; }
     int pageCount() const { return m_pageCount; }
+
+    // A line of a footnote or marginal note as it sits on its page: the line (its
+    // `paragraph` is -1), the text position of its mark, and on a footnote's first
+    // line the footnote's number, drawn before it (0 for none).
+    struct NoteLine {
+        PlacedLine line;
+        int character = 0;
+        int number = 0;
+    };
+    const QList<NoteLine> &footnoteLines() const { return m_footnoteLines; }
+    const QList<NoteLine> &marginLines() const { return m_marginLines; }
+    // The short rule above a column's footnotes (LaTeX's \footnoterule): from the
+    // page's top-left corner.
+    struct Rule {
+        int page = 0;
+        Scaled left = 0, y = 0, width = 0;
+    };
+    const QList<Rule> &footnoteRules() const { return m_footnoteRules; }
+    // Each footnote mark's number, by its place in the text.
+    const QHash<int, int> &footnoteNumbers() const { return m_footnoteNumbers; }
+    // The type of a footnote mark's number: the paragraph's type at seven
+    // tenths of `size` (LaTeX's \textsuperscript{\normalfont 1}).
+    LineBuilderPtr footnoteMarkBuilder(const LineBuilder &paragraph, Scaled size);
+    // Footnotes are set in the footnote size: four fifths of the document's type and
+    // of its line spacing (LaTeX's \footnotesize, 8pt on 9.5pt in a 10pt document).
+    Scaled footnoteSize() const { return m_settings.fontSize * 4 / 5; }
+    Scaled footnoteSpacing() const { return std::max(Scaled(65536), m_settings.lineSpacing * 4 / 5); }
 
     // A header's or footer's part on a page: its text (page number and marks put in),
     // where it starts and its baseline (from the page's top-left corner), and its font.
@@ -80,6 +117,8 @@ public:
     LineBuilderPtr builder(const QString &fontName, Scaled size, bool frenchSpacing,
                            bool hangingPunctuation, const CharacterOverrides *style = nullptr);
 
+    LineBuilderPtr builder(const FontSpec &spec);
+
     // TeX's badness (tex.web section 108): about 100 times the cube of how far glue
     // must stretch, as a share of what it can. 10000 means "infinitely bad".
     static int badness(Scaled t, Scaled s);
@@ -93,7 +132,21 @@ private:
         Scaled previousDepth = 0;       // how far that line's letters reach below it
         int linesOnPage = 0;            // lines so far in this column
         bool overflowed = false;        // this line began a column because the last was full
+        int footLines = 0;              // lines of footnotes at the foot of this column so far
+        QList<FootPiece> held;          // footnotes (or their ends) waiting for the next column
+        QList<FootPiece> added;         // the footnote lines this line added
     };
+
+    // A footnote's (or marginal note's) lines at the measure `width`, in the footnote
+    // size: its first paragraph indented `firstIndent`, later ones `laterIndent`.
+    QList<BuiltLine> noteLines(const Footnote &note, Scaled width, Scaled firstIndent, Scaled laterIndent,
+                               Alignment alignment);
+    LineBuilderPtr footnoteBuilder();
+    // How much of a column `lines` lines of footnotes take, with the 12pt skip above
+    // them (\skip\footins, the rule is in it).
+    Scaled footnoteHeight(int lines) const { return lines > 0 ? 12 * 65536 + lines * footnoteSpacing() : 0; }
+    Scaled footnoteRoom(int page, int column) const { return m_footnoteRoom.value(page * 1000 + column, 0); }
+    void placeMarginNotes(const QList<PlacedLine> &all, const CharStyles &styles);
 
     QList<LineBuilderPtr> fonts(const DocumentSettings &paragraph, const CharStyles &styles, qsizetype start,
                                 qsizetype length);
@@ -123,5 +176,9 @@ private:
     QList<PlacedLine> m_lines;
     int m_pageCount = 1;
     QStringList m_substitutions;
+    QList<NoteLine> m_footnoteLines, m_marginLines;
+    QList<Rule> m_footnoteRules;
+    QHash<int, int> m_footnoteNumbers;
+    QHash<int, Scaled> m_footnoteRoom;              // page * 1000 + column: its footnotes' height
     QHash<QString, LineBuilderPtr> m_builders;     // as an NSDictionary of builders by a key string
 };

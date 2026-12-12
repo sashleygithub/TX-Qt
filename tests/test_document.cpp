@@ -25,6 +25,7 @@ private slots:
     void headersAndFooters();
     void headings();
     void changeAndChangeBack();
+    void footnotes();
 };
 
 static const Scaled pt = kSpPerPoint;
@@ -367,4 +368,101 @@ void TestDocument::changeAndChangeBack()
     document.change("Paragraph Settings", file, true);
     QCOMPARE(document.undoStack()->count(), 1);
     QVERIFY(!document.isModified());
+}
+
+// A document whose text area is 200pt wide and 100pt tall, with a footnote at each
+// footnote mark, the notes given in order.
+static TXFile footed(const QString &text, const QStringList &notes)
+{
+    TXFile file;
+    file.settings = DocumentSettings::standard();
+    file.settings.marginLeft = file.settings.marginRight = 72 * pt;
+    file.settings.marginTop = file.settings.marginBottom = 72 * pt;
+    file.settings.pageWidth = 344 * pt;
+    file.settings.pageHeight = 244 * pt;
+    file.settings.fontSize = 10 * pt;
+    file.settings.lineSpacing = 12 * pt;
+    file.text = text;
+    file.styles = CharStyles(text.size());
+    int k = 0;
+    for (int c = 0; c < text.size() && k < notes.size(); ++c) {
+        if (text[c] != QChar(LineBuilder::footnoteMark))
+            continue;
+        CharacterOverrides style;
+        Footnote note;
+        note.text = notes[k++];
+        style.footnote = std::make_shared<const Footnote>(note);
+        file.styles[c] = style;
+    }
+    return file;
+}
+
+void TestDocument::footnotes()
+{
+    const QString mark(QChar(LineBuilder::footnoteMark));
+    // Marks numbered in order, each as wide as its number; the footnotes at the foot
+    // of the page, and a long one split, its rest continued on the next pages.
+    TXFile file = footed("One" + mark + " two" + mark + " three.",
+                         {"A short note.", QString("A long note that goes on and on. ").repeated(40)});
+    Typesetter t;
+    t.setFile(file);
+    QCOMPARE(t.textHeight(0), 100 * pt);
+    QCOMPARE(t.footnoteNumbers().value(3), 1);
+    QCOMPARE(t.footnoteNumbers().value(8), 2);
+    QList<int> firstPage;
+    for (const Typesetter::NoteLine &foot : t.footnoteLines())
+        if (foot.line.page == 0 && foot.number > 0)
+            firstPage.append(foot.number);
+    QCOMPARE(firstPage, QList<int>({1, 2}));
+    QVERIFY(t.pageCount() >= 3);
+    bool atFoot = false;
+    for (const Typesetter::NoteLine &foot : t.footnoteLines()) {
+        QVERIFY(foot.line.depthOnPage <= t.textHeight(0));
+        atFoot = atFoot || foot.line.depthOnPage == t.textHeight(0);
+    }
+    QVERIFY(atFoot);
+    QCOMPARE(t.footnoteRules().first().page, 0);
+
+    // A mark takes the room of its number.
+    TXFile plain = footed("One two three.", {});
+    Typesetter unfooted;
+    unfooted.setFile(plain);
+    QVERIFY(t.lines().first().line.width > unfooted.lines().first().line.width);
+
+    // The text above the footnotes ends higher, and the rest goes to the next page.
+    file = footed("Words" + mark + QString(" and words").repeated(60), {QString("A note of some length. ").repeated(6)});
+    t.setFile(file);
+    int feet = 0;
+    for (const Typesetter::NoteLine &foot : t.footnoteLines())
+        feet += foot.line.page == 0 ? 1 : 0;
+    QVERIFY(feet >= 2);
+    const Scaled room = t.textHeight(0) - (12 * pt + feet * t.footnoteSpacing());
+    bool secondPage = false;
+    for (const Typesetter::PlacedLine &l : t.lines()) {
+        if (l.page == 0)
+            QVERIFY(l.depthOnPage <= room);
+        secondPage = secondPage || l.page == 1;
+    }
+    QVERIFY(secondPage);
+
+    // In a document with chapters, the numbers start again at each chapter.
+    file = footed("Alpha\nText" + mark + "\nBeta\nText" + mark, {"First.", "Second."});
+    ParagraphOverrides chapter;
+    chapter.heading = HeadingStyle::firstSection;
+    file.paragraphs = {chapter, std::nullopt, chapter, std::nullopt};
+    t.setFile(file);
+    QList<int> numbers = t.footnoteNumbers().values();
+    QCOMPARE(numbers, QList<int>({1, 1}));
+
+    // A marginal note: in the right margin, level with its mark's line.
+    file = footed("Text" + QString(QChar(LineBuilder::marginMark)) + " here.", {});
+    CharacterOverrides margin;
+    Footnote note;
+    note.text = "In the margin.";
+    margin.marginNote = std::make_shared<const Footnote>(note);
+    file.styles[4] = margin;
+    t.setFile(file);
+    QVERIFY(!t.marginLines().isEmpty());
+    QCOMPARE(t.marginLines().first().line.depthOnPage, t.lines().first().depthOnPage);
+    QVERIFY(t.marginLines().first().line.left > 72 * pt + 200 * pt);
 }

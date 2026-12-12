@@ -47,6 +47,8 @@ public:
     void paste();
     void selectAll();
     void insertParagraphs(const QStringList &paragraphs, const QString &title);
+    // Edit > Insert Footnote… and Insert Marginal Note…: the dialog, then the mark.
+    void insertNote(bool margin);
     // Format > Style.
     void setHeading(int level);
     void toggleUnnumbered();
@@ -128,7 +130,11 @@ private:
     bool startMarginDrag(const QPointF &point, bool everyPage);
     void dragMargins(const QPointF &point, bool fine);
     void endMarginDrag();
-    void updatePointer(const QPointF &point);       // the pointer's shape over a guide
+    void updatePointer(const QPointF &point);
+    // Footnotes and marginal notes: the one at a point (its mark's place in the text;
+    // -1 for none; with `aboveBaseline`, only on its letters), and changing or removing it.
+    int noteAt(const QPointF &point, bool aboveBaseline = false) const;
+    void editNote(int character);       // the pointer's shape over a guide
     void drawDragLabel(QPainter &p);
 
     // Each paragraph's round button, level with its first line in the left margin.

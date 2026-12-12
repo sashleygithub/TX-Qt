@@ -34,6 +34,11 @@ LineBuilderPtr Typesetter::builder(const QString &fontName, Scaled size, bool fr
             m_substitutions.append(note);
     }
 
+    return builder(spec);
+}
+
+LineBuilderPtr Typesetter::builder(const FontSpec &spec)
+{
     // QString::arg fills in %1, %2... as printf fills in %d.
     const QString key = QString("%1 %2 %3 %4 %5 %6 %7 %8 %9")
                             .arg(spec.family).arg(spec.size).arg(spec.bold).arg(spec.italic)
@@ -186,6 +191,7 @@ Typesetter::PagePlace Typesetter::place(const BuiltLine &line, const PagePlace &
 {
     PagePlace next = previous;
     next.overflowed = false;
+    next.added.clear();
     if (previous.linesOnPage == 0) {
         // The first line of a column: one line spacing below the top, or lower if its
         // letters are taller (TeX's \topskip). The space above a paragraph is dropped
@@ -207,7 +213,8 @@ Typesetter::PagePlace Typesetter::place(const BuiltLine &line, const PagePlace &
         // A line whose baseline would fall below the text area starts the next column
         // or page. (Its descenders may hang below, as TeX's \maxdepth allows.)
         const Scaled height = room >= 0 ? room : textHeight(previous.page);
-        const bool full = height > 0 && depth > height;
+        // The column's footnotes, if it has any, take the room at its foot.
+        const bool full = height > 0 && depth > height - footnoteHeight(previous.footLines);
         if (full || startColumn) {
             if (previous.column + 1 < columns(previous.page).count) {
                 next.column += 1;
@@ -216,6 +223,7 @@ Typesetter::PagePlace Typesetter::place(const BuiltLine &line, const PagePlace &
                 next.column = 0;
             }
             next.linesOnPage = 0;
+            next.footLines = 0;
             next.depth = std::max(spacing, line.height);
             next.overflowed = full && !startColumn;
         } else {
@@ -308,7 +316,7 @@ void Typesetter::verticalFills(QList<PlacedLine> &all) const
                     fills.append(i);
             }
         }
-        const Scaled extra = textHeight(line.page) - all[onPage.last()].depthOnPage;
+        const Scaled extra = textHeight(line.page) - footnoteRoom(line.page, line.column) - all[onPage.last()].depthOnPage;
         if (extra <= 0)
             continue;
         Scaled shift = 0;
@@ -335,7 +343,8 @@ void Typesetter::fill(int page, int column, QList<PlacedLine> &all, bool between
             onPage.append(i);
     if (onPage.size() <= 1)
         return;
-    const Scaled extra = textHeight(page) - all[onPage.last()].depthOnPage;
+    // Down to the column's footnotes, if it has any.
+    const Scaled extra = textHeight(page) - footnoteRoom(page, column) - all[onPage.last()].depthOnPage;
     if (extra <= 0)
         return;
     QList<int> gaps;
@@ -381,6 +390,10 @@ void Typesetter::balance(int page, QList<PlacedLine> &all) const
         if (hasVerticalFill(line))
             return;
     }
+    // Nor one with footnotes (they were put under the lines that refer to them).
+    for (int c = 0; c < count; ++c)
+        if (footnoteRoom(page, c) > 0)
+            return;
     // Where the lines would go in columns `room` tall; empty if they need more columns
     // than the page has. C++ idiom: a lambda that captures by reference ([&]) can read
     // and change the variables around it, like a block with __block variables.
@@ -474,6 +487,94 @@ void Typesetter::setFile(const TXFile &file)
     int paragraphStart = 0;
     int index = 0;
 
+    // Footnotes: each mark's footnote, in the order of the marks, with its number (from
+    // 1 again at each chapter in a document with chapters, as in LaTeX's book class;
+    // straight through otherwise, as in its article class).
+    struct Note {
+        int character;
+        int number;
+        std::shared_ptr<const Footnote> footnote;
+    };
+    QList<Note> notes;
+    QHash<int, int> noteAt;                     // a mark's place in the text: its footnote
+    m_footnoteNumbers.clear();
+    {
+        bool chapters = false;
+        for (int p = 0; p < m_paragraphs.size(); ++p)
+            chapters = chapters || (own(p) && own(p)->heading == HeadingStyle::firstSection);
+        int p = 0, number = 0;
+        for (int c = 0; c < file.text.size() && c < file.styles.size(); ++c) {
+            const QChar ch = file.text[c];
+            if (ch == '\n') {
+                p += 1;
+                if (chapters && own(p) && own(p)->heading == HeadingStyle::firstSection)
+                    number = 0;
+                continue;
+            }
+            if (ch == QChar(LineBuilder::footnoteMark) && file.styles[c] && file.styles[c]->footnote) {
+                number += 1;
+                noteAt.insert(c, int(notes.size()));
+                notes.append({c, number, file.styles[c]->footnote});
+                m_footnoteNumbers.insert(c, number);
+            }
+        }
+    }
+    // The characters' settings, with each footnote mark a box as wide as its number.
+    CharStyles styles = file.styles;
+    const LineBuilderPtr footBuilder = footnoteBuilder();
+    // A footnote's lines at the measure `width`, as LaTeX's \@makefntext sets them: the
+    // first line indented 1.8em (the number goes at the end of the indent), later
+    // paragraphs 1em.
+    auto body = [&](int note, Scaled width) {
+        return noteLines(*notes[note].footnote, width, footBuilder->quad() * 18 / 10, footBuilder->quad(),
+                         document.alignment);
+    };
+    // After a line is placed: its footnotes go at the foot of its column, as many
+    // lines of them as fit there (TeX's insertions, with \vsplit for one too long).
+    // The rest of a split footnote, and any after it, wait for the next column or
+    // page, and go at its foot before anything else.
+    auto placeFootnotes = [&](const BuiltLine &line, int start, const PagePlace &here) {
+        PagePlace s = here;
+        QList<int> marks;
+        if (!noteAt.isEmpty()) {
+            for (const LineItem &item : line.items)
+                if (item.kind == LineItem::Kind::HBox && item.length == 1 && noteAt.contains(start + item.start))
+                    marks.append(noteAt.value(start + item.start));
+        }
+        const Scaled height = textHeight(s.page);
+        if (height <= 0 || (marks.isEmpty() && (s.held.isEmpty() || s.linesOnPage != 1)))
+            return s;
+        const Scaled width = columnWidth(s.page);
+        const Scaled limit = Scaled(8 * 72.27 * 65536);       // \dimen\footins: at most 8 inches
+        auto add = [&](const FootPiece &piece) {
+            // Once one footnote waits, those after it wait too, so that they keep
+            // their order (TeX holds over every later insertion once one is split).
+            if (!s.held.isEmpty()) {
+                s.held.append(piece);
+                return;
+            }
+            const Scaled room = std::min(height - s.depth, limit) - 12 * 65536;
+            const int fit = std::max(0, room / footnoteSpacing() - s.footLines);
+            const int n = std::min(fit, piece.count);
+            if (n > 0) {
+                s.added.append({piece.note, piece.from, n, piece.width});
+                s.footLines += n;
+            }
+            if (n < piece.count)
+                s.held.append({piece.note, piece.from + n, piece.count - n, piece.width});
+        };
+        // At the top of a column: first what waits from the column before.
+        if (s.linesOnPage == 1 && !s.held.isEmpty()) {
+            const QList<FootPiece> waiting = s.held;
+            s.held.clear();
+            for (const FootPiece &piece : waiting)
+                add(piece);
+        }
+        for (int n : marks)
+            add({n, 0, int(body(n, width).size()), width});
+        return s;
+    };
+
     while (index < paragraphs.size()) {
         const QString &text = paragraphs[index];
         starts.resize(index);                   // forget what came after, when going back
@@ -482,6 +583,7 @@ void Typesetter::setFile(const TXFile &file)
         // A page break before the paragraph starts the next page (unless the page is
         // still empty, as TeX's \eject does nothing on an empty page).
         if (const std::optional<PageBreak> pageBreak = pageBreakBefore(index); pageBreak && spot.linesOnPage > 0) {
+            const QList<FootPiece> waiting = spot.held;     // footnotes waiting go on to the next page
             if (*pageBreak == PageBreak::FillPage)
                 pagesToFill.append({spot.page, spot.column});
             if (*pageBreak == PageBreak::Column && spot.column + 1 < columns(spot.page).count) {
@@ -497,6 +599,7 @@ void Typesetter::setFile(const TXFile &file)
                 if (opensOnRight(index) && spot.page % 2 == 1)
                     spot.page += 1;
             }
+            spot.held = waiting;
         }
 
         const ParagraphStyle ownStyle = own(index);
@@ -553,7 +656,16 @@ void Typesetter::setFile(const TXFile &file)
         options.indents.firstLine = settings.firstLineIndent;
         options.indents.hanging = settings.hangingIndent;
         options.alignment = settings.alignment;
-        options.fonts = fonts(settings, file.styles, paragraphStart, text.size());
+        // Footnote marks: boxes as wide as their numbers.
+        if (!noteAt.isEmpty()) {
+            for (int c = paragraphStart; c < paragraphStart + text.size(); ++c) {
+                if (!noteAt.contains(c))
+                    continue;
+                const Scaled size = styles[c]->fontSize.value_or(settings.fontSize);
+                styles[c]->boxWidth = footnoteMarkBuilder(*paragraphBuilder, size)->width(QString::number(m_footnoteNumbers.value(c)));
+            }
+        }
+        options.fonts = fonts(settings, styles, paragraphStart, text.size());
         options.hyphenate = !heading;                     // headings are never hyphenated
         // A section's number before its title; a chapter's on a line of its own above
         // it ("Chapter 1"). A numbered section's later lines line up after its number,
@@ -582,6 +694,7 @@ void Typesetter::setFile(const TXFile &file)
             for (int k = 0; k < lines.size(); ++k) {
                 next = place(lines[k], next, k == 0, spacing, spaceAbove, k == 0 ? boxAbove : 0,
                              earlyBreaks.contains({index, k}));
+                next = placeFootnotes(lines[k], paragraphStart, next);
                 places.append(next);
             }
             QList<Scaled> needed;
@@ -618,6 +731,7 @@ void Typesetter::setFile(const TXFile &file)
             l.boxAbove = k == 0 ? boxAbove : 0;
             l.isFirstOfParagraph = k == 0;
             l.startsFullColumn = here.overflowed;
+            l.footnotes = here.added;
             placed.append(l);
         }
 
@@ -661,6 +775,94 @@ void Typesetter::setFile(const TXFile &file)
         index += 1;
     }
 
+    // Footnotes still waiting at the end of the text go on in the columns after it, on
+    // pages of their own if need be (as LaTeX's \end{document} does).
+    struct Piece {
+        int page, column;
+        FootPiece piece;
+    };
+    QList<Piece> pieces;
+    for (const PlacedLine &line : std::as_const(all))
+        for (const FootPiece &piece : line.footnotes)
+            pieces.append({line.page, line.column, piece});
+    if (textHeight(0) > 0) {
+        QList<FootPiece> waiting = spot.held;
+        int page = spot.page, column = spot.column;
+        while (!waiting.isEmpty() && page < spot.page + 10000) {
+            if (column + 1 < columns(page).count) {
+                column += 1;
+            } else {
+                page += 1;
+                column = 0;
+            }
+            const Scaled limit = Scaled(8 * 72.27 * 65536);
+            const int capacity = std::max(1, (std::min(textHeight(page), limit) - 12 * 65536) / footnoteSpacing());
+            int used = 0;
+            QList<FootPiece> still;
+            for (const FootPiece &piece : waiting) {
+                if (!still.isEmpty()) {
+                    still.append(piece);
+                    continue;
+                }
+                const int n = std::min(capacity - used, piece.count);
+                if (n > 0) {
+                    pieces.append({page, column, {piece.note, piece.from, n, piece.width}});
+                    used += n;
+                }
+                if (n < piece.count)
+                    still.append({piece.note, piece.from + n, piece.count - n, piece.width});
+            }
+            waiting = still;
+        }
+    }
+    // Where the footnotes go. In each column, the baseline of the last footnote line is
+    // at the bottom of the text area (as LaTeX's footnotes end there), the lines a
+    // footnote line spacing apart; above them, a rule two fifths of the column wide.
+    QHash<int, int> linesInColumn;                      // page * 1000 + column
+    for (const Piece &p : std::as_const(pieces))
+        linesInColumn[p.page * 1000 + p.column] += p.piece.count;
+    m_footnoteRoom.clear();
+    for (auto it = linesInColumn.cbegin(); it != linesInColumn.cend(); ++it)
+        m_footnoteRoom.insert(it.key(), footnoteHeight(it.value()));
+    m_footnoteLines.clear();
+    m_footnoteRules.clear();
+    QHash<int, int> linesDone;
+    for (const Piece &p : std::as_const(pieces)) {
+        const int key = p.page * 1000 + p.column;
+        const int total = linesInColumn.value(key);
+        const Scaled left = margins(p.page).left + columnOffset(p.column, p.page);
+        const Scaled top = margins(p.page).top;
+        const Scaled bottom = textHeight(p.page);
+        int k = linesDone.value(key);
+        if (k == 0) {
+            // The rule: 3pt above the top of the first footnote line.
+            const Scaled firstBaseline = bottom - (total - 1) * footnoteSpacing();
+            m_footnoteRules.append({p.page, left, top + firstBaseline - footnoteSpacing() * 7 / 10 - 3 * 65536,
+                                    columnWidth(p.page) * 2 / 5});
+        }
+        const QList<BuiltLine> lines = body(p.piece.note, p.piece.width);
+        const Note &note = notes[p.piece.note];
+        for (int i = p.piece.from; i < std::min(p.piece.from + p.piece.count, int(lines.size())); ++i) {
+            NoteLine foot;
+            foot.line.line = lines[i];
+            foot.line.builder = footBuilder;
+            foot.line.paragraph = -1;
+            foot.line.paragraphStart = -1000000;
+            foot.line.page = p.page;
+            foot.line.column = p.column;
+            foot.line.left = left;
+            foot.line.measure = p.piece.width;
+            foot.line.top = top;
+            foot.line.depthOnPage = bottom - (total - 1 - k) * footnoteSpacing();
+            foot.line.lineSpacing = footnoteSpacing();
+            foot.character = note.character;
+            foot.number = i == 0 ? note.number : 0;
+            m_footnoteLines.append(foot);
+            k += 1;
+        }
+        linesDone[key] = k;
+    }
+
     // Vertical fills first: they take all the room left in their columns.
     verticalFills(all);
     for (const auto &[page, column] : pagesToFill)      // C++17: a pair taken apart, as in Swift
@@ -689,7 +891,12 @@ void Typesetter::setFile(const TXFile &file)
     }
 
     m_lines = all;
+    m_marginLines.clear();
+    if (textHeight(0) > 0)
+        placeMarginNotes(all, file.styles);
     m_pageCount = all.isEmpty() ? 1 : all.last().page + 1;
+    for (const NoteLine &foot : std::as_const(m_footnoteLines))
+        m_pageCount = std::max(m_pageCount, foot.line.page + 1);
     findMarks(paragraphs);
 }
 
@@ -839,4 +1046,106 @@ QList<Typesetter::RunningPart> Typesetter::headersAndFooters(int page)
     for (int number = 0; number < 6; ++number)
         add(parts.value(number), number, number < 3 ? headerBaseline : footerBaseline);
     return result;
+}
+
+// MARK: - Footnotes and marginal notes
+
+LineBuilderPtr Typesetter::footnoteBuilder()
+{
+    return builder(m_settings.fontName, footnoteSize(), m_settings.frenchSpacing, m_settings.hangingPunctuation);
+}
+
+LineBuilderPtr Typesetter::footnoteMarkBuilder(const LineBuilder &paragraph, Scaled size)
+{
+    FontSpec spec;
+    spec.family = paragraph.spec().family;
+    spec.bold = paragraph.spec().bold;
+    spec.italic = paragraph.spec().italic;
+    spec.size = std::max(Scaled(65536), size * 7 / 10);
+    return builder(spec);
+}
+
+QList<BuiltLine> Typesetter::noteLines(const Footnote &note, Scaled width, Scaled firstIndent, Scaled laterIndent,
+                                       Alignment alignment)
+{
+    DocumentSettings foot = m_settings;
+    foot.fontSize = footnoteSize();
+    const LineBuilderPtr footBuilder = footnoteBuilder();
+    QList<BuiltLine> lines;
+    int start = 0;
+    const QStringList paragraphs = note.text.split('\n');
+    for (int k = 0; k < paragraphs.size(); ++k) {
+        const QString &paragraph = paragraphs[k];
+        LineBuilder::BreakOptions options;
+        options.indents.firstLine = k == 0 ? firstIndent : laterIndent;
+        options.alignment = alignment;
+        options.fonts = fonts(foot, note.styles, start, paragraph.size());
+        QList<BuiltLine> broken = footBuilder->breakLines(paragraph, width, options);
+        // Characters counted from the start of the note, not of its paragraph (for
+        // showing what Find found).
+        for (BuiltLine &line : broken) {     // C++ idiom: `&` makes `line` the list's own entry, not a copy
+            line.start += start;
+            line.end += start;
+            for (LineItem &item : line.items)
+                item.start += start;
+        }
+        lines += broken;
+        start += int(paragraph.size()) + 1;
+    }
+    return lines;
+}
+
+// Marginal notes, as LaTeX's \marginpar sets them: in the footnote size, the first
+// line's baseline level with the line the mark is on, 5.5pt from the text, as wide as
+// the margin allows with the same 5.5pt to spare at the paper's edge. They go in the
+// right margin; in a two-sided document, in the outer one (the left margin of a left
+// page); with columns, beside the nearer column. A note that would overlap the one
+// above it moves down (\marginparpush, 5pt).
+void Typesetter::placeMarginNotes(const QList<PlacedLine> &all, const CharStyles &styles)
+{
+    const Scaled sep = 11 * 65536 / 2, push = 5 * 65536;
+    const LineBuilderPtr footBuilder = footnoteBuilder();
+    QHash<int, Scaled> lowest;                  // page * 2 + side: where the next note may start
+    for (const PlacedLine &line : all) {
+        for (const LineItem &item : line.line.items) {
+            if (item.kind != LineItem::Kind::HBox || item.length != 1)
+                continue;
+            const int c = line.paragraphStart + item.start;
+            if (c < 0 || c >= styles.size() || !styles[c] || !styles[c]->marginNote)
+                continue;
+            const int page = line.page;
+            const Margins m = margins(page);
+            const int count = columns(page).count;
+            const bool onLeft = count > 1 ? line.column < count / 2      // the left column(s): the left margin
+                                          : (m_settings.mirrorMargins || m_numbering.twoSided) && page % 2 == 1;
+            const Scaled room = onLeft ? m.left : m.right;
+            const Scaled width = std::max(Scaled(30 * 65536), room - 2 * sep);
+            const Scaled x = onLeft ? m.left - sep - width : m.left + textWidth(page) + sep;
+            // In the left margin, flush right, so the note's lines meet the text.
+            const QList<BuiltLine> lines = noteLines(*styles[c]->marginNote, width, 0, 0,
+                                                     onLeft ? Alignment::RaggedLeft : m_settings.alignment);
+            const int key = page * 2 + (onLeft ? 0 : 1);
+            Scaled depth = line.depthOnPage;
+            if (lowest.contains(key) && depth < lowest.value(key))
+                depth = lowest.value(key);
+            for (const BuiltLine &noteLine : lines) {
+                NoteLine note;
+                note.line.line = noteLine;
+                note.line.builder = footBuilder;
+                note.line.paragraph = -1;
+                note.line.paragraphStart = -1000000;
+                note.line.page = page;
+                note.line.column = line.column;
+                note.line.left = x;
+                note.line.measure = width;
+                note.line.top = line.top;
+                note.line.depthOnPage = depth;
+                note.line.lineSpacing = footnoteSpacing();
+                note.character = c;
+                m_marginLines.append(note);
+                depth += footnoteSpacing();
+            }
+            lowest[key] = depth + push;
+        }
+    }
 }

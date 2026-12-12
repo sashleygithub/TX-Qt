@@ -310,7 +310,27 @@ void PageCanvas::drawText(QPainter &p, double k, const QRect &visible)
     // was measured), shrunk by the painter to the size on screen. So the letters sit
     // exactly where TeX's arithmetic put them, at any zoom.
     p.setPen(Qt::black);
-    for (const Typesetter::PlacedLine &placed : m_typesetter.lines()) {
+    // A string in a builder's font, starting at x on the baseline (in widget pixels).
+    auto drawString = [&](const LineBuilder &builder, double x, double baseline, const QString &text) {
+        const FontShaper &shaper = builder.shaper();
+        const double emBp = spToBp(builder.spec().size);
+        p.save();
+        p.translate(x, baseline);
+        p.scale(emBp * k / shaper.unitsPerEm(), emBp * k / shaper.unitsPerEm());
+        p.setFont(shaper.designFont());
+        p.drawText(QPointF(0, 0), text);
+        p.restore();
+    };
+    // The text's lines, then the footnotes' and the marginal notes'.
+    QList<const Typesetter::PlacedLine *> all;
+    for (const Typesetter::PlacedLine &placed : m_typesetter.lines())
+        all.append(&placed);
+    for (const Typesetter::NoteLine &note : m_typesetter.footnoteLines())
+        all.append(&note.line);
+    for (const Typesetter::NoteLine &note : m_typesetter.marginLines())
+        all.append(&note.line);
+    for (const Typesetter::PlacedLine *line : std::as_const(all)) {
+        const Typesetter::PlacedLine &placed = *line;
         const QRectF page = pageRect(placed.page);
         const double baseline = page.top() + spToBp(placed.baseline()) * k;
         const double lineHeight = spToBp(placed.lineSpacing) * k * 2;
@@ -343,18 +363,40 @@ void PageCanvas::drawText(QPainter &p, double k, const QRect &visible)
                 if (decorated->spec().strikethrough)
                     p.fillRect(QRectF(x0, baseline - metrics.strikeOutPos() * perUnit, x1 - x0, thickness), Qt::black);
             }
+            const LineBuilder &builder = item.builder ? *item.builder : *placed.builder;
+            // A footnote mark: its number, raised (LaTeX's \textsuperscript), in the
+            // box the line builder left for it.
+            if (item.kind == LineItem::Kind::HBox && item.length == 1 && placed.paragraph >= 0) {
+                const int number = m_typesetter.footnoteNumbers().value(placed.paragraphStart + item.start);
+                if (number > 0) {
+                    const Scaled size = builder.spec().size;
+                    drawString(*m_typesetter.footnoteMarkBuilder(*placed.builder, size),
+                               page.left() + spToBp(placed.left + item.x) * k, baseline - spToBp(size) * 0.41 * k,
+                               QString::number(number));
+                }
+            }
             if (item.kind != LineItem::Kind::Word && item.kind != LineItem::Kind::Label)
                 continue;
-            const LineBuilder &builder = item.builder ? *item.builder : *placed.builder;
-            const FontShaper &shaper = builder.shaper();
-            const double emBp = spToBp(builder.spec().size);
-            p.save();
-            p.translate(page.left() + spToBp(placed.left + item.x) * k, baseline);
-            p.scale(emBp * k / shaper.unitsPerEm(), emBp * k / shaper.unitsPerEm());
-            p.setFont(shaper.designFont());
-            p.drawText(QPointF(0, 0), item.text);
-            p.restore();
+            drawString(builder, page.left() + spToBp(placed.left + item.x) * k, baseline, item.text);
         }
+    }
+    // Each footnote's number before its first line, raised, at the end of a 1.8em
+    // indent (as LaTeX's \@makefntext puts it); and the rules above the footnotes.
+    for (const Typesetter::NoteLine &foot : m_typesetter.footnoteLines()) {
+        if (foot.number == 0)
+            continue;
+        const LineBuilder &b = *foot.line.builder;
+        const LineBuilderPtr mark = m_typesetter.footnoteMarkBuilder(b, b.spec().size);
+        const QString text = QString::number(foot.number);
+        const QRectF page = pageRect(foot.line.page);
+        const Scaled x = foot.line.left + b.quad() * 18 / 10 - mark->width(text);
+        drawString(*mark, page.left() + spToBp(x) * k,
+                   page.top() + (spToBp(foot.line.baseline()) - spToBp(b.spec().size) * 0.41) * k, text);
+    }
+    for (const Typesetter::Rule &rule : m_typesetter.footnoteRules()) {
+        const QRectF page = pageRect(rule.page);
+        p.fillRect(QRectF(page.left() + spToBp(rule.left) * k, page.top() + spToBp(rule.y) * k,
+                          spToBp(rule.width) * k, std::max(0.4 * k, 0.5)), Qt::black);
     }
     // Headers and footers.
     for (int n = 0; n < m_typesetter.pageCount(); ++n) {
