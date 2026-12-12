@@ -17,6 +17,7 @@
 #include <QString>
 
 #include <memory>
+#include <optional>
 
 class MathFont
 {
@@ -25,7 +26,7 @@ public:
     struct Constants {
         int scriptPercentScaleDown = 70, scriptScriptPercentScaleDown = 50;
         int displayOperatorMinHeight = 0;
-        int axisHeight = 0;
+        int axisHeight = 0, accentBaseHeight = 0;
         int subscriptShiftDown = 0, subscriptTopMax = 0, subscriptBaselineDropMin = 0;
         int superscriptShiftUp = 0, superscriptShiftUpCramped = 0, superscriptBottomMin = 0;
         int superscriptBaselineDropMax = 0, subSuperscriptGapMin = 0, superscriptBottomMaxWithSubscript = 0;
@@ -74,6 +75,9 @@ public:
     };
     Ink ink(quint32 glyph) const;
     int italicCorrection(quint32 glyph) const;
+    // Where an accent goes over a glyph (or, for an accent, its own middle); nothing
+    // if the font doesn't say.
+    std::optional<int> topAccent(quint32 glyph) const;
     QList<Variant> verticalVariants(quint32 glyph) const;
     QList<Part> verticalAssembly(quint32 glyph) const;
     int minConnectorOverlap() const { return m_minConnectorOverlap; }
@@ -88,6 +92,7 @@ private:
     int m_unitsPerEm = 1000;
     Constants m_c;
     QHash<quint32, int> m_italics;
+    QHash<quint32, int> m_topAccents;
     QHash<quint32, QList<Variant>> m_vertical;
     QHash<quint32, QList<Part>> m_assemblies;
     int m_minConnectorOverlap = 0;

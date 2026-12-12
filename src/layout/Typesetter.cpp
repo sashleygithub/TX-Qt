@@ -266,6 +266,10 @@ int Typesetter::penalty(const PlacedLine &before, const PlacedLine &after) const
     const ParagraphStyle o = own(before.paragraph);
     if (before.paragraph == after.paragraph && o && o->printIndex == true)
         return 0;
+    // Never just before a displayed formula (plain TeX's \predisplaypenalty=10000):
+    // it stays on the page with the words that lead into it.
+    if (after.lineInParagraph == 0 && m_displays.contains(after.paragraph))
+        return 10000;
     if (after.lineInParagraph == 0)
         return isHeading(after.paragraph) ? -300 : 0;
     int p = 0;
@@ -536,6 +540,10 @@ void Typesetter::layOut(const TXFile &file)
     const DocumentSettings &document = file.settings;
 
     const QStringList paragraphs = file.text.split('\n');
+    m_displays.clear();
+    for (int p = 0, start = 0; p < paragraphs.size(); start += int(paragraphs[p].size()) + 1, ++p)
+        if (isDisplayMath(paragraphs[p], start, file.styles))
+            m_displays.insert(p);
     const QStringList numbers = headingNumbers(paragraphs);
     QList<PlacedLine> all;
     PagePlace spot;                             // where the next line goes

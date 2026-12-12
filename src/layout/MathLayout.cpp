@@ -136,6 +136,10 @@ private:
                      int index);
     MathBox atom(const MathAtom &atom, int style, std::vector<std::pair<int, MathSlot>> &path, int index);
     MathBox placeholder(int style) const;
+    MathBox stretched(quint32 base, Scaled need, int style) const;
+    MathBox fenced(const MathAtom &atom, int style, std::vector<std::pair<int, MathSlot>> &path, int index);
+    MathBox accent(const MathAtom &atom, int style, std::vector<std::pair<int, MathSlot>> &path, int index);
+    int m_roman = 0;                          // inside \mathrm: letters upright
 
     std::shared_ptr<const MathFont> m_font;
     Scaled m_size;
@@ -159,9 +163,16 @@ MathBox Setter::symbol(const MathAtom &atom, int style, Scaled *italic) const
     // Usually one character; an unknown command ("\foo") is set letter by letter.
     MathBox box;
     *italic = 0;
+    // TeX's spaces: so many mu (eighteenths of an em) of empty room.
+    const Scaled mu = size(style) / 18;
+    if (atom.symbol == spaceNamed(",")) { box.width = 3 * mu; return box; }
+    if (atom.symbol == spaceNamed(":")) { box.width = 4 * mu; return box; }
+    if (atom.symbol == spaceNamed(";")) { box.width = 5 * mu; return box; }
+    if (atom.symbol == spaceNamed("quad")) { box.width = 18 * mu; return box; }
+    if (atom.symbol == spaceNamed("qquad")) { box.width = 36 * mu; return box; }
     const QList<uint> chars = atom.symbol.toUcs4();
     for (uint ch : chars) {
-        const char32_t mapped = (atom.mathClass == MathClass::Ord && chars.size() == 1)
+        const char32_t mapped = (atom.mathClass == MathClass::Ord && chars.size() == 1 && m_roman == 0)
                                     ? MathLayout::mathCharacter(ch) : char32_t(ch);
         quint32 g = m_font->glyph(mapped);
         if (g == 0)
@@ -292,20 +303,15 @@ MathBox Setter::slotList(const MathAtom &atom, MathSlot slot, int style, std::ve
     return box;
 }
 
-// Rule 11: \sqrt, with the font's radical sign (a larger size, or built from pieces),
-// and rule 11's clearance from the MATH table; the degree as LuaTeX places it.
-MathBox Setter::radical(const MathAtom &atom, int style, std::vector<std::pair<int, MathSlot>> &path, int index)
+// A glyph that grows (a root sign, a parenthesis): the first of the font's larger
+// sizes at least `need` tall, or one built from its pieces (tex.web's var_delimiter).
+MathBox Setter::stretched(quint32 base, Scaled need, int style) const
 {
-    const MathBox body = slotList(atom, MathSlot::Body, crampedStyle(style), path, index);
-    const Scaled theta = u(c().radicalRuleThickness, style);
-    Scaled gap = u(style < T ? c().radicalDisplayStyleVerticalGap : c().radicalVerticalGap, style);
-    const Scaled need = body.height + body.depth + gap + theta;
-
-    // The sign: the first size tall enough, or one built from pieces.
     MathBox sign;
-    const quint32 base = m_font->glyph(0x221A);
     bool found = false;
+    quint32 largest = base;
     for (const MathFont::Variant &v : m_font->verticalVariants(base)) {
+        largest = v.glyph;
         if (u(v.advance, style) >= need) {
             sign = glyphBox(v.glyph, style);
             found = true;
@@ -355,7 +361,21 @@ MathBox Setter::radical(const MathAtom &atom, int style, std::vector<std::pair<i
         found = true;
     }
     if (!found)
-        sign = glyphBox(base, style);
+        sign = glyphBox(largest, style);
+    return sign;
+}
+
+// Rule 11: \sqrt, with the font's radical sign (a larger size, or built from pieces),
+// and rule 11's clearance from the MATH table; the degree as LuaTeX places it.
+MathBox Setter::radical(const MathAtom &atom, int style, std::vector<std::pair<int, MathSlot>> &path, int index)
+{
+    const MathBox body = slotList(atom, MathSlot::Body, crampedStyle(style), path, index);
+    const Scaled theta = u(c().radicalRuleThickness, style);
+    Scaled gap = u(style < T ? c().radicalDisplayStyleVerticalGap : c().radicalVerticalGap, style);
+    const Scaled need = body.height + body.depth + gap + theta;
+
+    // The sign: the first size tall enough, or one built from pieces.
+    const MathBox sign = stretched(m_font->glyph(0x221A), need, style);
 
     // Rule 11: any room the sign has to spare goes half above the radicand.
     const Scaled signTotal = sign.height + sign.depth;
@@ -417,6 +437,59 @@ MathBox Setter::fraction(const MathAtom &atom, int style, std::vector<std::pair<
     return box;
 }
 
+// Rule 19: \left and \right, grown to cover what is between them, centered on
+// the axis (\delimiterfactor 901, \delimitershortfall 5pt).
+MathBox Setter::fenced(const MathAtom &atom, int style, std::vector<std::pair<int, MathSlot>> &path, int index)
+{
+    const MathBox body = slotList(atom, MathSlot::Body, style, path, index);
+    const Scaled axis = u(c().axisHeight, style);
+    const Scaled delta = std::max(body.height - axis, body.depth + axis);
+    const Scaled need = std::max(Scaled(qint64(delta) * 2 * 901 / 1000), 2 * delta - size(style) / 2);
+    auto delimiter = [&](const QString &d) {
+        MathBox box;
+        const QList<uint> chars = d.toUcs4();
+        if (d == "." || chars.isEmpty()) {
+            box.width = size(style) * 12 / 100;           // \nulldelimiterspace
+            return box;
+        }
+        const MathBox grown = stretched(m_font->glyph(chars.first()), need, style);
+        box.add(grown, 0, -((grown.height - grown.depth) / 2 - axis));
+        box.width = grown.width;
+        return box;
+    };
+    const MathBox left = delimiter(atom.symbol), right = delimiter(atom.closing);
+    MathBox box;
+    box.add(left, 0, 0);
+    box.add(body, left.width, 0);
+    box.add(right, left.width + body.width, 0);
+    box.width = left.width + body.width + right.width;
+    return box;
+}
+
+// Rule 12: an accent over its nucleus, where the font's top accent attachments say
+// (the middle, if they don't), no lower than AccentBaseHeight allows.
+MathBox Setter::accent(const MathAtom &atom, int style, std::vector<std::pair<int, MathSlot>> &path, int index)
+{
+    const MathBox body = slotList(atom, MathSlot::Body, crampedStyle(style), path, index);
+    const QList<uint> chars = atom.symbol.toUcs4();
+    const quint32 g = chars.isEmpty() ? 0 : m_font->glyph(chars.first());
+    const MathBox mark = glyphBox(g, style);
+    const MathFont::Ink ink = m_font->ink(g);
+    const Scaled markMiddle = u(m_font->topAccent(g).value_or((ink.left + ink.right) / 2), style);
+    Scaled bodyMiddle = body.width / 2;
+    if (body.glyphs.size() == 1) {
+        const quint32 bg = body.glyphs.first().glyph;
+        const MathFont::Ink bodyInk = m_font->ink(bg);
+        bodyMiddle = body.glyphs.first().x + u(m_font->topAccent(bg).value_or((bodyInk.left + bodyInk.right) / 2), style);
+    }
+    const Scaled raise = std::max(0, body.height - u(c().accentBaseHeight, style));
+    MathBox box;
+    box.add(body, 0, 0);
+    box.add(mark, bodyMiddle - markMiddle, raise);
+    box.width = body.width;
+    return box;
+}
+
 MathBox Setter::atom(const MathAtom &a, int style, std::vector<std::pair<int, MathSlot>> &path, int index)
 {
     // The nucleus.
@@ -425,7 +498,13 @@ MathBox Setter::atom(const MathAtom &a, int style, std::vector<std::pair<int, Ma
     bool isCharacter = false;
     switch (a.kind) {
     case MathAtom::Kind::Symbol:
-        if (a.mathClass == MathClass::Op) {
+        if (a.mathClass == MathClass::Op && a.symbol.toUcs4().size() > 1) {
+            // \sin, \lim: the name in upright letters.
+            ++m_roman;
+            nucleus = symbol(a, style, &italic);
+            --m_roman;
+            italic = 0;
+        } else if (a.mathClass == MathClass::Op) {
             nucleus = bigOperator(a, style, &italic);
         } else {
             nucleus = symbol(a, style, &italic);
@@ -448,10 +527,22 @@ MathBox Setter::atom(const MathAtom &a, int style, std::vector<std::pair<int, Ma
     case MathAtom::Kind::Fraction:
         nucleus = fraction(a, style, path, index);
         break;
+    case MathAtom::Kind::Fenced:
+        nucleus = fenced(a, style, path, index);
+        break;
+    case MathAtom::Kind::Accent:
+        nucleus = accent(a, style, path, index);
+        break;
+    case MathAtom::Kind::Roman:
+        ++m_roman;
+        nucleus = slotList(a, MathSlot::Body, style, path, index);
+        --m_roman;
+        break;
     }
     if (!a.hasSub && !a.hasSup) {
-        // Rule 17: the italic correction after a letter.
-        nucleus.width += italic;
+        // Rule 17 would add the italic correction after a letter; with OpenType math
+        // fonts it is used only before a superscript (as LuaTeX and XeTeX do), else
+        // f(x) gets a gap.
         return nucleus;
     }
 

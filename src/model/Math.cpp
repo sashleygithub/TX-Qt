@@ -6,7 +6,7 @@
 
 bool MathAtom::operator==(const MathAtom &o) const
 {
-    return kind == o.kind && mathClass == o.mathClass && symbol == o.symbol && limits == o.limits
+    return kind == o.kind && mathClass == o.mathClass && symbol == o.symbol && closing == o.closing && limits == o.limits
            && body == o.body && degree == o.degree && numerator == o.numerator
            && denominator == o.denominator && hasSub == o.hasSub && hasSup == o.hasSup
            && sub == o.sub && sup == o.sup;
@@ -28,6 +28,11 @@ std::vector<MathSlot> MathAtom::slotOrder() const
     case Kind::Fraction:
         result.push_back(MathSlot::Numerator);
         result.push_back(MathSlot::Denominator);
+        break;
+    case Kind::Fenced:
+    case Kind::Accent:
+    case Kind::Roman:
+        result.push_back(MathSlot::Body);
         break;
     }
     // TeX's order: \sum_{i=1}^{n}, the subscript first.
@@ -130,6 +135,23 @@ const std::vector<MathSymbol> &MathSymbols::all()
         {"sum", "∑", C::Op, true}, {"prod", "∏", C::Op, true}, {"coprod", "∐", C::Op, true},
         {"bigcup", "⋃", C::Op, true}, {"bigcap", "⋂", C::Op, true},
         {"int", "∫", C::Op}, {"iint", "∬", C::Op}, {"oint", "∮", C::Op},
+        // Operator names, set upright with thin spaces as TeX's \sin (limits below \lim in a display).
+        {"sin", "sin", C::Op}, {"cos", "cos", C::Op}, {"tan", "tan", C::Op}, {"cot", "cot", C::Op},
+        {"sec", "sec", C::Op}, {"csc", "csc", C::Op}, {"arcsin", "arcsin", C::Op}, {"arccos", "arccos", C::Op},
+        {"arctan", "arctan", C::Op}, {"sinh", "sinh", C::Op}, {"cosh", "cosh", C::Op}, {"tanh", "tanh", C::Op},
+        {"log", "log", C::Op}, {"ln", "ln", C::Op}, {"exp", "exp", C::Op}, {"det", "det", C::Op, true},
+        {"dim", "dim", C::Op}, {"ker", "ker", C::Op}, {"deg", "deg", C::Op}, {"arg", "arg", C::Op},
+        {"gcd", "gcd", C::Op, true}, {"lim", "lim", C::Op, true}, {"max", "max", C::Op, true},
+        {"min", "min", C::Op, true}, {"sup", "sup", C::Op, true}, {"inf", "inf", C::Op, true},
+        {"Pr", "Pr", C::Op, true},
+        // More relations and symbols the classic formulas use.
+        {"rightleftharpoons", "⇌", C::Rel}, {"longrightarrow", "⟶", C::Rel}, {"iff", "⟺", C::Rel},
+        {"implies", "⟹", C::Rel}, {"leq", "≤", C::Rel}, {"geq", "≥", C::Rel}, {"neq", "≠", C::Rel},
+        {"bmod", "mod", C::Bin}, {"dagger", "†", C::Ord}, {"star", "⋆", C::Bin},
+        {"Box", "□", C::Ord}, {"square", "□", C::Ord}, {"degree", "°", C::Ord}, {"Re", "ℜ", C::Ord},
+        {"Im", "ℑ", C::Ord}, {"wp", "℘", C::Ord}, {"vdots", "⋮", C::Ord}, {"ddots", "⋱", C::Inner},
+        {"mathbb{R}", "ℝ", C::Ord}, {"mathbb{C}", "ℂ", C::Ord}, {"mathbb{Z}", "ℤ", C::Ord},
+        {"mathbb{N}", "ℕ", C::Ord}, {"mathbb{Q}", "ℚ", C::Ord},
         // Ordinary symbols.
         {"infty", "∞", C::Ord}, {"partial", "∂", C::Ord}, {"nabla", "∇", C::Ord}, {"forall", "∀", C::Ord},
         {"exists", "∃", C::Ord}, {"emptyset", "∅", C::Ord}, {"hbar", "ℏ", C::Ord}, {"ell", "ℓ", C::Ord},
@@ -156,6 +178,39 @@ const MathSymbol *MathSymbols::forSymbol(const QString &symbol)
         if (s.symbol == symbol)
             return &s;
     return nullptr;
+}
+
+QString MathSymbols::accentNamed(const QString &name)
+{
+    if (name == "hat") return QString(QChar(0x0302));
+    if (name == "tilde") return QString(QChar(0x0303));
+    if (name == "bar") return QString(QChar(0x0304));
+    if (name == "dot") return QString(QChar(0x0307));
+    if (name == "ddot") return QString(QChar(0x0308));
+    if (name == "check") return QString(QChar(0x030C));
+    if (name == "vec") return QString(QChar(0x20D7));
+    return {};
+}
+
+QString MathSymbols::accentName(const QString &accent)
+{
+    for (const char *name : {"hat", "tilde", "bar", "dot", "ddot", "check", "vec"})
+        if (accentNamed(name) == accent)
+            return name;
+    return {};
+}
+
+QString MathSymbols::closingFor(const QString &opening)
+{
+    if (opening == "(") return ")";
+    if (opening == "[") return "]";
+    if (opening == "{") return "}";
+    if (opening == "|") return "|";
+    if (opening == "‖") return "‖";
+    if (opening == "⟨") return "⟩";
+    if (opening == "⌊") return "⌋";
+    if (opening == "⌈") return "⌉";
+    return ".";
 }
 
 std::optional<MathSymbol> MathSymbols::forKey(QChar key)
@@ -195,19 +250,48 @@ std::optional<MathSymbol> MathSymbols::forKey(QChar key)
 
 // MARK: - LaTeX
 
+QString spaceNamed(const QString &name)
+{
+    if (name == ",") return QString(QChar(0x2009));             // thin, 3mu
+    if (name == ":" || name == ">") return QString(QChar(0x2005)); // medium, 4mu
+    if (name == ";") return QString(QChar(0x2004));             // thick, 5mu
+    if (name == "quad") return QString(QChar(0x2003));          // 18mu
+    if (name == "qquad") return QString(QChar(0x2001));         // 36mu
+    return {};
+}
+
 namespace {
 
-// The keys whose symbol differs from the key itself ("-" types the minus sign).
+// The keys whose symbol differs from the key itself ("-" types the minus sign); and
+// TeX's spaces, kept as Unicode's spaces of the same widths.
 QString keyFor(const QString &symbol)
 {
+    for (const char *name : {",", ":", ";", "quad", "qquad"})
+        if (symbol == spaceNamed(name))
+            return QString("\\") + name;
     if (symbol == QString(QChar(0x2212)))
         return "-";
     if (symbol == "∗")
         return "*";
+    if (symbol == "′")
+        return "'";
     return {};
 }
 
 void writeList(const MathList &list, QString &out);
+
+// A delimiter after \left or \right: "(", "\\{", "\\langle", "." for none.
+QString delimiterTeX(const QString &d)
+{
+    if (d == "{" || d == "}")
+        return "\\" + d;
+    if (d.isEmpty())
+        return ".";
+    if (d.size() == 1 && d[0].unicode() < 0x80)
+        return d;
+    const MathSymbol *named = MathSymbols::forSymbol(d);
+    return named && !named->name.isEmpty() ? "\\" + named->name : d;
+}
 
 // Appends a piece of LaTeX, with a space between a command and a letter after it
 // ("\alpha x", not "\alphax").
@@ -265,6 +349,21 @@ void writeAtom(const MathAtom &atom, QString &out)
         writeGroup(atom.numerator, out);
         writeGroup(atom.denominator, out);
         break;
+    case MathAtom::Kind::Fenced:
+        put(out, "\\left");
+        put(out, delimiterTeX(atom.symbol));
+        writeList(atom.body, out);
+        put(out, "\\right");
+        put(out, delimiterTeX(atom.closing));
+        break;
+    case MathAtom::Kind::Accent:
+        put(out, "\\" + MathSymbols::accentName(atom.symbol));
+        writeGroup(atom.body, out);
+        break;
+    case MathAtom::Kind::Roman:
+        put(out, "\\mathrm");
+        writeGroup(atom.body, out);
+        break;
     }
     if (atom.hasSub) {
         out += '_';
@@ -289,7 +388,8 @@ class Reader
 public:
     explicit Reader(const QString &tex) : m_s(tex) {}
 
-    MathList list(QChar stop)
+    // The atoms up to `stop` (or, inside \left...\right, up to the \right).
+    MathList list(QChar stop, bool fenced = false)
     {
         MathList result;
         while (true) {
@@ -297,11 +397,13 @@ public:
             if (atEnd())
                 return result;
             const QChar c = m_s[m_i];
+            if (fenced && m_s.mid(m_i, 6) == "\\right" && (m_i + 6 >= m_s.size() || !m_s[m_i + 6].isLetter()))
+                return result;
             if (c == stop) {
                 ++m_i;
                 return result;
             }
-            if (c == '}' || c == ']') {      // a stray one: skipped
+            if (c == '}') {                  // a stray one: skipped
                 ++m_i;
                 continue;
             }
@@ -323,17 +425,13 @@ public:
                 }
                 continue;
             }
-            if (c == '\'') {                 // x' is x^{\prime}
+            if (c == '\'') {
+                // x' is x^{\prime} in TeX; a Unicode math font's prime (U+2032) is
+                // drawn high and small already, so it goes in the line, as unicode-math does.
                 ++m_i;
-                if (result.empty()) {
-                    MathAtom empty;
-                    empty.kind = MathAtom::Kind::Group;
-                    result.push_back(empty);
-                }
                 MathAtom prime;
                 prime.symbol = "′";
-                result.back().hasSup = true;
-                result.back().sup.push_back(prime);
+                result.push_back(prime);
                 continue;
             }
             if (std::optional<MathAtom> a = atom())
@@ -347,6 +445,28 @@ private:
     {
         while (!atEnd() && m_s[m_i].isSpace())
             ++m_i;
+    }
+
+    // A delimiter after \left or \right: "(", "\{", "\langle", "." (none).
+    QString delimiter()
+    {
+        skipSpaces();
+        if (atEnd())
+            return ".";
+        if (m_s[m_i] != '\\')
+            return QString(m_s[m_i++]);
+        ++m_i;
+        QString name;
+        while (!atEnd() && m_s[m_i].isLetter())
+            name += m_s[m_i++];
+        if (name.isEmpty() && !atEnd())
+            return QString(m_s[m_i++]);      // \{ \} \|
+        if (name == "vert")
+            return "|";
+        if (name == "Vert")
+            return "‖";
+        const MathSymbol *s = MathSymbols::named(name);
+        return s ? s->symbol : ".";
     }
 
     // A script's or command's argument: {...} or a single atom.
@@ -395,6 +515,44 @@ private:
                 a.body = argument();
                 return a;
             }
+            if (name == "left") {
+                a.kind = MathAtom::Kind::Fenced;
+                a.mathClass = MathClass::Inner;
+                a.symbol = delimiter();
+                a.body = list(QChar(), true);
+                if (m_s.mid(m_i, 6) == "\\right") {
+                    m_i += 6;
+                    a.closing = delimiter();
+                } else {
+                    a.closing = ".";
+                }
+                return a;
+            }
+            if (const QString accent = MathSymbols::accentNamed(name); !accent.isEmpty()) {
+                a.kind = MathAtom::Kind::Accent;
+                a.symbol = accent;
+                a.body = argument();
+                return a;
+            }
+            if (name == "mathrm" || name == "text") {
+                a.kind = MathAtom::Kind::Roman;
+                a.body = argument();
+                return a;
+            }
+            if (name == "mathbb") {
+                const MathList letter = argument();
+                const MathSymbol *s = letter.size() == 1 ? MathSymbols::named("mathbb{" + letter[0].symbol + "}") : nullptr;
+                if (!s)
+                    return letter.empty() ? std::nullopt : std::optional<MathAtom>(letter[0]);
+                a.symbol = s->symbol;
+                return a;
+            }
+            if (const QString space = spaceNamed(name); !space.isEmpty()) {
+                a.symbol = space;            // TeX's \, \: \; \quad \qquad
+                return a;
+            }
+            if (name == "!" || name == " ")
+                return std::nullopt;
             if (name == "frac") {
                 a.kind = MathAtom::Kind::Fraction;
                 a.mathClass = MathClass::Inner;
@@ -561,6 +719,34 @@ void MathEditor::insertFraction()
     a.mathClass = MathClass::Inner;          // TeX makes a fraction an Inner atom (rule 15e)
     insertAtom(a);
     enter(m_place.index - 1, MathSlot::Numerator);
+}
+
+void MathEditor::insertFence(const QString &opening)
+{
+    MathAtom a;
+    a.kind = MathAtom::Kind::Fenced;
+    a.mathClass = MathClass::Inner;
+    a.symbol = opening;
+    a.closing = MathSymbols::closingFor(opening);
+    insertAtom(a);
+    enter(m_place.index - 1, MathSlot::Body);
+}
+
+void MathEditor::insertAccent(const QString &accent)
+{
+    MathAtom a;
+    a.kind = MathAtom::Kind::Accent;
+    a.symbol = accent;
+    insertAtom(a);
+    enter(m_place.index - 1, MathSlot::Body);
+}
+
+void MathEditor::insertRoman()
+{
+    MathAtom a;
+    a.kind = MathAtom::Kind::Roman;
+    insertAtom(a);
+    enter(m_place.index - 1, MathSlot::Body);
 }
 
 void MathEditor::insertBigOperator(const MathSymbol &symbol, bool intoLimit)

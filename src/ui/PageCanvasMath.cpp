@@ -201,7 +201,11 @@ void PageCanvas::finishMathCommand()
         update();
         return;
     }
-    if (name == "sqrt") {
+    if (const QString accent = MathSymbols::accentNamed(name); !accent.isEmpty()) {
+        mathEdit(tr("Typing"), [&](MathEditor &e) { e.insertAccent(accent); return true; });
+    } else if (name == "mathrm" || name == "text") {
+        mathEdit(tr("Typing"), [](MathEditor &e) { e.insertRoman(); return true; });
+    } else if (name == "sqrt") {
         mathCommand(MathAction::Radical);
     } else if (name == "frac") {
         mathCommand(MathAction::Fraction);
@@ -226,6 +230,13 @@ void PageCanvas::mathTyped(const QString &text)
                 update();
                 continue;
             }
+            if (m_math->command == "\\left" && !c.isSpace()) {
+                // \left( and the like: both delimiters, grown to fit, and in between them.
+                m_math->command.clear();
+                const QString opening{c};
+                mathEdit(tr("Typing"), [&](MathEditor &e) { e.insertFence(opening); return true; });
+                continue;
+            }
             if (m_math->command == "\\" && !c.isSpace()) {
                 // \{ and \}: one character after the backslash.
                 m_math->command += c;
@@ -248,13 +259,8 @@ void PageCanvas::mathTyped(const QString &text)
         } else if (c == '^' || c == '_') {
             mathCommand(c == '^' ? MathAction::Superscript : MathAction::Subscript);
         } else if (c == '\'') {
-            // x' is x^{\prime}: a prime as a superscript, and on after it.
-            mathEdit(tr("Typing"), [](MathEditor &e) {
-                e.addScript(true);
-                e.insertSymbol(*MathSymbols::named("prime"));
-                e.moveRight();
-                return true;
-            });
+            // f': the font's prime, which sits high already (U+2032).
+            mathCommand(MathAction::Symbol, *MathSymbols::named("prime"));
         } else if (std::optional<MathSymbol> key = MathSymbols::forKey(c)) {
             mathCommand(MathAction::Symbol, *key);
         } else if (c.isPrint()) {

@@ -211,5 +211,6 @@ private:
     QHash<int, int> m_contentsPages, m_indexPages;
     std::optional<int> m_indexStartPage;              // page * 1000 + column: its footnotes' height
     QHash<QString, LineBuilderPtr> m_builders;     // as an NSDictionary of builders by a key string
-    QHash<QString, MathBoxPtr> m_mathBoxes;        // formulas set, by their LaTeX, font and size
+    QHash<QString, MathBoxPtr> m_mathBoxes;
+    QSet<int> m_displays;                          // the paragraphs that are displayed formulas        // formulas set, by their LaTeX, font and size
 };

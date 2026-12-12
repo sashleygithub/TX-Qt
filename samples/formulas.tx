@@ -1,0 +1,1393 @@
+{
+    "format": "TX",
+    "paragraphs": [
+        {
+            "heading": 1
+        },
+        null,
+        {
+            "contents": true
+        },
+        {
+            "heading": 5
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+            "heading": 5
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+            "heading": 5
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+            "heading": 5
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+            "heading": 5
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+            "heading": 5
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+            "heading": 5
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+            "heading": 5
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+            "heading": 5
+        },
+        null,
+        null,
+        {
+            "heading": 5
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+            "heading": 5
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        {
+            "heading": 5
+        },
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+    ],
+    "settings": {
+        "alignment": "justified",
+        "baselineSkip": 786432,
+        "brokenPenalty": 100,
+        "clubPenalty": 10000,
+        "columns": {
+            "count": 1,
+            "gap": 1179648
+        },
+        "firstLineIndent": 0,
+        "fontName": "TeXGyreTermes-Regular",
+        "fontSize": 655360,
+        "frenchSpacing": false,
+        "hangingIndent": 0,
+        "hangingPunctuation": false,
+        "headers": {
+            "firstNumber": 1,
+            "firstPage": 1,
+            "footerCenter": "",
+            "footerLeft": "",
+            "footerRight": "",
+            "headerCenter": "",
+            "headerLeft": "",
+            "headerRight": "",
+            "leftParts": [
+                "",
+                "",
+                "",
+                "",
+                "",
+                ""
+            ],
+            "leftStyles": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+            ],
+            "mainMatterNumber": 1,
+            "roman": false,
+            "styles": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+            ],
+            "twoSided": false
+        },
+        "headings": [
+            {
+            },
+            {
+            },
+            {
+            },
+            {
+            },
+            {
+            },
+            {
+            },
+            {
+            }
+        ],
+        "hfuzz": 6554,
+        "leftIndent": 0,
+        "marginBottom": 4736286,
+        "marginLeft": 9472572,
+        "marginRight": 9472572,
+        "marginTop": 4736286,
+        "mirrorMargins": false,
+        "openAnyPage": false,
+        "pageColumns": [
+        ],
+        "pageHeight": 52099153,
+        "pageMargins": [
+        ],
+        "pageWidth": 40265318,
+        "paperName": "Letter",
+        "parSkip": 393216,
+        "plainPages": [
+        ],
+        "rightIndent": 0,
+        "widowPenalty": 10000
+    },
+    "styles": [
+        {
+            "length": 327
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "tex": "ax^{2}+bx+c=0"
+                }
+            }
+        },
+        {
+            "length": 2
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "x=\\frac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}"
+                }
+            }
+        },
+        {
+            "length": 23
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "(a+b)^{n}=\\sum_{k=0}^{n}\\frac{n!}{k!\\,(n-k)!}a^{k}b^{n-k}"
+                }
+            }
+        },
+        {
+            "length": 32
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "a^{2}-b^{2}=(a+b)(a-b)"
+                }
+            }
+        },
+        {
+            "length": 57
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "1+2+\\cdots+n=\\frac{n(n+1)}{2}"
+                }
+            }
+        },
+        {
+            "length": 36
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "tex": "r\\ne1"
+                }
+            }
+        },
+        {
+            "length": 2
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\sum_{k=0}^{n-1}ar^{k}=a\\frac{1-r^{n}}{1-r}"
+                }
+            }
+        },
+        {
+            "length": 25
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\log_{b}(xy)=\\log_{b}x+\\log_{b}y,\\qquad\\log_{b}x=\\frac{\\log_{k}x}{\\log_{k}b}"
+                }
+            }
+        },
+        {
+            "length": 54
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "a^{2}+b^{2}=c^{2}"
+                }
+            }
+        },
+        {
+            "length": 45
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "C=2\\pi r,\\qquad A=\\pi r^{2}"
+                }
+            }
+        },
+        {
+            "length": 50
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "V=\\frac{4}{3}\\pi r^{3},\\qquad S=4\\pi r^{2}"
+                }
+            }
+        },
+        {
+            "length": 51
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "tex": "s=\\frac{1}{2}(a+b+c)"
+                }
+            }
+        },
+        {
+            "length": 2
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "A=\\sqrt{s(s-a)(s-b)(s-c)}"
+                }
+            }
+        },
+        {
+            "length": 47
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "d=\\sqrt{(x_{2}-x_{1})^{2}+(y_{2}-y_{1})^{2}}"
+                }
+            }
+        },
+        {
+            "length": 21
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "c^{2}=a^{2}+b^{2}-2ab\\cos\\gamma"
+                }
+            }
+        },
+        {
+            "length": 19
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\frac{a}{\\sin\\alpha}=\\frac{b}{\\sin\\beta}=\\frac{c}{\\sin\\gamma}"
+                }
+            }
+        },
+        {
+            "length": 27
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\sin^{2}\\theta+\\cos^{2}\\theta=1"
+                }
+            }
+        },
+        {
+            "length": 78
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "V-E+F=2"
+                }
+            }
+        },
+        {
+            "length": 38
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "f'(x)=\\lim_{h\\to0}\\frac{f(x+h)-f(x)}{h}"
+                }
+            }
+        },
+        {
+            "length": 38
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "(fg)'=f'g+fg',\\qquad\\frac{dy}{dx}=\\frac{dy}{du}\\,\\frac{du}{dx}"
+                }
+            }
+        },
+        {
+            "length": 38
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\int_{a}^{b}f'(x)\\,dx=f(b)-f(a)"
+                }
+            }
+        },
+        {
+            "length": 23
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\int u\\,dv=uv-\\int v\\,du"
+                }
+            }
+        },
+        {
+            "length": 18
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "f(x)=\\sum_{n=0}^{\\infty}\\frac{f^{(n)}(a)}{n!}(x-a)^{n}"
+                }
+            }
+        },
+        {
+            "length": 15
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "e=\\lim_{n\\to\\infty}\\left(1+\\frac{1}{n}\\right)^{n}=\\sum_{n=0}^{\\infty}\\frac{1}{n!}"
+                }
+            }
+        },
+        {
+            "length": 24
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\int_{-\\infty}^{\\infty}e^{-x^{2}}\\,dx=\\sqrt{\\pi}"
+                }
+            }
+        },
+        {
+            "length": 87
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "e^{i\\theta}=\\cos\\theta+i\\sin\\theta,\\qquad e^{i\\pi}+1=0"
+                }
+            }
+        },
+        {
+            "length": 37
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\sum_{n=1}^{\\infty}\\frac{1}{n^{2}}=\\frac{\\pi^{2}}{6}"
+                }
+            }
+        },
+        {
+            "length": 25
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "1-\\frac{1}{3}+\\frac{1}{5}-\\frac{1}{7}+\\cdots=\\frac{\\pi}{4}"
+                }
+            }
+        },
+        {
+            "length": 27
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "n!\\sim\\sqrt{2\\pi n}\\left(\\frac{n}{e}\\right)^{n}"
+                }
+            }
+        },
+        {
+            "length": 28
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "f(a)=\\frac{1}{2\\pi i}\\oint_{\\gamma}\\frac{f(z)}{z-a}\\,dz"
+                }
+            }
+        },
+        {
+            "length": 24
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\hat{f}(\\xi)=\\int_{-\\infty}^{\\infty}f(x)\\,e^{-2\\pi ix\\xi}\\,dx"
+                }
+            }
+        },
+        {
+            "length": 32
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\left|\\langle u,v\\rangle\\right|\\le\\left‖u\\right‖\\,\\left‖v\\right‖"
+                }
+            }
+        },
+        {
+            "length": 50
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\Gamma(z)=\\int_{0}^{\\infty}t^{z-1}e^{-t}\\,dt,\\qquad\\Gamma(n+1)=n!"
+                }
+            }
+        },
+        {
+            "length": 52
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "tex": "p"
+                }
+            }
+        },
+        {
+            "length": 2
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "a^{p}\\equiv a\\;(\\mathrm{mod}\\;p)"
+                }
+            }
+        },
+        {
+            "length": 22
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "tex": "a"
+                }
+            }
+        },
+        {
+            "length": 13
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "a^{\\varphi(n)}\\equiv1\\;(\\mathrm{mod}\\;n)"
+                }
+            }
+        },
+        {
+            "length": 19
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "(p-1)!\\equiv-1\\;(\\mathrm{mod}\\;p)"
+                }
+            }
+        },
+        {
+            "length": 65
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\zeta(s)=\\sum_{n=1}^{\\infty}\\frac{1}{n^{s}}=\\prod_{p}\\frac{1}{1-p^{-s}}"
+                }
+            }
+        },
+        {
+            "length": 27
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\pi(x)\\sim\\frac{x}{\\ln x}"
+                }
+            }
+        },
+        {
+            "length": 46
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "tex": "n>2"
+                }
+            }
+        },
+        {
+            "length": 2
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "x^{n}+y^{n}\\ne z^{n}"
+                }
+            }
+        },
+        {
+            "length": 51
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "A\\vec{v}=\\lambda\\vec{v}"
+                }
+            }
+        },
+        {
+            "length": 30
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\det(A-\\lambda I)=0"
+                }
+            }
+        },
+        {
+            "length": 31
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\det(AB)=\\det A\\,\\det B"
+                }
+            }
+        },
+        {
+            "length": 31
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "tex": "T:V\\to W"
+                }
+            }
+        },
+        {
+            "length": 2
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\dim V=\\mathrm{rank}\\,T+\\dim\\ker T"
+                }
+            }
+        },
+        {
+            "length": 25
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\left‖\\vec{v}\\right‖=\\sqrt{\\langle\\vec{v},\\vec{v}\\rangle}"
+                }
+            }
+        },
+        {
+            "length": 44
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "P(A|B)=\\frac{P(B|A)\\,P(A)}{P(B)}"
+                }
+            }
+        },
+        {
+            "length": 28
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "P(X=k)=\\frac{n!}{k!\\,(n-k)!}p^{k}(1-p)^{n-k}"
+                }
+            }
+        },
+        {
+            "length": 26
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "f(x)=\\frac{1}{\\sigma\\sqrt{2\\pi}}e^{-\\frac{(x-\\mu)^{2}}{2\\sigma^{2}}}"
+                }
+            }
+        },
+        {
+            "length": 27
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "E[X]=\\sum_{i}x_{i}p_{i},\\qquad\\mathrm{Var}(X)=E[X^{2}]-(E[X])^{2}"
+                }
+            }
+        },
+        {
+            "length": 28
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\frac{\\bar{X}_{n}-\\mu}{\\sigma/\\sqrt{n}}\\longrightarrow N(0,1)"
+                }
+            }
+        },
+        {
+            "length": 35
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "H=-\\sum_{i}p_{i}\\log_{2}p_{i}"
+                }
+            }
+        },
+        {
+            "length": 49
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\neg(p\\wedge q)\\iff\\neg p\\vee\\neg q"
+                }
+            }
+        },
+        {
+            "length": 43
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "|A\\cup B|=|A|+|B|-|A\\cap B|"
+                }
+            }
+        },
+        {
+            "length": 67
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "|\\mathbb{R}|>|\\mathbb{N}|"
+                }
+            }
+        },
+        {
+            "length": 47
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "C(n,k)=\\frac{n!}{k!\\,(n-k)!}"
+                }
+            }
+        },
+        {
+            "length": 48
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\int_{M}K\\,dA+\\int_{\\partial M}k_{g}\\,ds=2\\pi\\chi(M)"
+                }
+            }
+        },
+        {
+            "length": 40
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\vec{F}=m\\vec{a}"
+                }
+            }
+        },
+        {
+            "length": 40
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "F=G\\frac{m_{1}m_{2}}{r^{2}}"
+                }
+            }
+        },
+        {
+            "length": 21
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "T^{2}=\\frac{4\\pi^{2}}{GM}a^{3}"
+                }
+            }
+        },
+        {
+            "length": 17
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "E_{k}=\\frac{1}{2}mv^{2}"
+                }
+            }
+        },
+        {
+            "length": 30
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "F=k_{e}\\frac{q_{1}q_{2}}{r^{2}},\\qquad V=IR"
+                }
+            }
+        },
+        {
+            "length": 22
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\nabla\\cdot\\vec{E}=\\frac{\\rho}{\\varepsilon_{0}},\\qquad\\nabla\\cdot\\vec{B}=0"
+                }
+            }
+        },
+        {
+            "length": 1
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\nabla\\times\\vec{E}=-\\frac{\\partial\\vec{B}}{\\partial t},\\qquad\\nabla\\times\\vec{B}=\\mu_{0}\\vec{J}+\\mu_{0}\\varepsilon_{0}\\frac{\\partial\\vec{E}}{\\partial t}"
+                }
+            }
+        },
+        {
+            "length": 20
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\frac{\\partial^{2}u}{\\partial t^{2}}=c^{2}\\nabla^{2}u"
+                }
+            }
+        },
+        {
+            "length": 20
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "PV=nRT"
+                }
+            }
+        },
+        {
+            "length": 60
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "S=k_{B}\\ln W,\\qquad dS\\ge\\frac{\\delta Q}{T}"
+                }
+            }
+        },
+        {
+            "length": 27
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "j=\\sigma T^{4}"
+                }
+            }
+        },
+        {
+            "length": 39
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "B_{\\nu}(T)=\\frac{2h\\nu^{3}}{c^{2}}\\,\\frac{1}{e^{\\frac{h\\nu}{k_{B}T}}-1}"
+                }
+            }
+        },
+        {
+            "length": 76
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "E=h\\nu,\\qquad\\lambda=\\frac{h}{p}"
+                }
+            }
+        },
+        {
+            "length": 42
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "E=mc^{2},\\qquad\\gamma=\\frac{1}{\\sqrt{1-\\frac{v^{2}}{c^{2}}}}"
+                }
+            }
+        },
+        {
+            "length": 25
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "i\\hbar\\frac{\\partial}{\\partial t}\\Psi=\\hat{H}\\Psi"
+                }
+            }
+        },
+        {
+            "length": 37
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\Delta x\\,\\Delta p\\ge\\frac{\\hbar}{2}"
+                }
+            }
+        },
+        {
+            "length": 51
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "G_{\\mu\\nu}+\\Lambda g_{\\mu\\nu}=\\frac{8\\pi G}{c^{4}}T_{\\mu\\nu}"
+                }
+            }
+        },
+        {
+            "length": 44
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\rho\\left(\\frac{\\partial\\vec{u}}{\\partial t}+\\vec{u}\\cdot\\nabla\\vec{u}\\right)=-\\nabla p+\\mu\\nabla^{2}\\vec{u}+\\vec{f}"
+                }
+            }
+        },
+        {
+            "length": 41
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "v=H_{0}d"
+                }
+            }
+        },
+        {
+            "length": 43
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "2\\mathrm{H}_{2}+\\mathrm{O}_{2}\\longrightarrow2\\mathrm{H}_{2}\\mathrm{O}"
+                }
+            }
+        },
+        {
+            "length": 17
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "6\\mathrm{CO}_{2}+6\\mathrm{H}_{2}\\mathrm{O}\\longrightarrow\\mathrm{C}_{6}\\mathrm{H}_{12}\\mathrm{O}_{6}+6\\mathrm{O}_{2}"
+                }
+            }
+        },
+        {
+            "length": 36
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\mathrm{N}_{2}+3\\mathrm{H}_{2}\\rightleftharpoons2\\mathrm{NH}_{3}"
+                }
+            }
+        },
+        {
+            "length": 23
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\mathrm{pH}=-\\log_{10}[\\mathrm{H}^{+}]"
+                }
+            }
+        },
+        {
+            "length": 37
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\mathrm{pH}=\\mathrm{p}K_{a}+\\log_{10}\\frac{[\\mathrm{A}^{-}]}{[\\mathrm{HA}]}"
+                }
+            }
+        },
+        {
+            "length": 52
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "k=Ae^{-\\frac{E_{a}}{RT}}"
+                }
+            }
+        },
+        {
+            "length": 20
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\Delta G=\\Delta H-T\\Delta S"
+                }
+            }
+        },
+        {
+            "length": 22
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "E=E^{0}-\\frac{RT}{nF}\\ln Q"
+                }
+            }
+        },
+        {
+            "length": 37
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "A=\\varepsilon lc"
+                }
+            }
+        },
+        {
+            "length": 76
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "p^{2}+2pq+q^{2}=1"
+                }
+            }
+        },
+        {
+            "length": 34
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\frac{dN}{dt}=rN\\left(1-\\frac{N}{K}\\right)"
+                }
+            }
+        },
+        {
+            "length": 20
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "A=P\\left(1+\\frac{r}{n}\\right)^{nt}"
+                }
+            }
+        },
+        {
+            "length": 56
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "display": true,
+                    "tex": "\\frac{\\partial V}{\\partial t}+\\frac{1}{2}\\sigma^{2}S^{2}\\frac{\\partial^{2}V}{\\partial S^{2}}+rS\\frac{\\partial V}{\\partial S}-rV=0"
+                }
+            }
+        }
+    ],
+    "text": "Great Formulas of Mathematics and the Sciences\nA collection of the formulas that every student of mathematics and the sciences meets sooner or later, set by TX with TeX’s rules for mathematics. Each one can be edited: click it, or put the insertion point beside it and press $.\n\nAlgebra\nThe quadratic formula, for the roots of :\n\nThe binomial theorem.\n\nThe difference of two squares.\n\nThe sum of an arithmetic series (Gauss as a schoolboy).\n\nThe sum of a geometric series, for :\n\nThe laws of logarithms.\n\nGeometry and Trigonometry\nThe theorem of Pythagoras.\n\nThe circle: its circumference and its area.\n\nThe volume and surface of a sphere (Archimedes).\n\nHeron’s formula for the area of a triangle, where :\n\nThe distance between two points in the plane.\n\nThe law of cosines.\n\nThe law of sines.\n\nThe Pythagorean identity.\n\nEuler’s formula for a convex polyhedron, with its vertices, edges and faces.\n\nCalculus\nThe derivative, as a limit.\n\nThe product rule and the chain rule.\n\nThe fundamental theorem of calculus.\n\nIntegration by parts.\n\nTaylor’s series.\n\nThe number e.\n\nThe Gaussian integral.\n\nAnalysis\nEuler’s formula, and Euler’s identity, which joins the five great constants.\n\nThe Basel problem, solved by Euler.\n\nLeibniz’s series for π.\n\nStirling’s approximation.\n\nCauchy’s integral formula.\n\nThe Fourier transform.\n\nThe Cauchy–Schwarz inequality.\n\nThe gamma function, which extends the factorial.\n\nNumber Theory\nFermat’s little theorem, for a prime :\n\nEuler’s theorem, for  prime to n:\n\nWilson’s theorem.\n\nThe Riemann zeta function, and Euler’s product over the primes.\n\nThe prime number theorem.\n\nFermat’s last theorem (proved by Wiles), for :\n\nLinear Algebra\nAn eigenvector and its eigenvalue.\n\nThe characteristic equation.\n\nThe determinant of a product.\n\nThe rank–nullity theorem, for :\n\nThe length of a vector.\n\nProbability and Statistics\nBayes’ theorem.\n\nThe binomial distribution.\n\nThe normal distribution.\n\nExpectation and variance.\n\nThe central limit theorem.\n\nShannon’s entropy of information.\n\nLogic, Sets and Combinatorics\nDe Morgan’s laws.\n\nThe principle of inclusion and exclusion.\n\nCantor’s theorem: there are more real numbers than whole numbers.\n\nThe number of ways to choose k things from n.\n\nGeometry of Surfaces\nThe Gauss–Bonnet theorem.\n\nPhysics\nNewton’s second law of motion.\n\nNewton’s law of universal gravitation.\n\nKepler’s third law.\n\nKinetic energy.\n\nCoulomb’s law and Ohm’s law.\n\nMaxwell’s equations.\n\n\nThe wave equation.\n\nThe ideal gas law.\n\nBoltzmann’s entropy, and the second law of thermodynamics.\n\nThe Stefan–Boltzmann law.\n\nPlanck’s law of black-body radiation.\n\nThe energy of a photon (Planck and Einstein), and de Broglie’s wavelength.\n\nMass and energy, and the Lorentz factor.\n\nSchrödinger’s equation.\n\nHeisenberg’s uncertainty principle.\n\nEinstein’s field equations of general relativity.\n\nThe Navier–Stokes equations of fluid flow.\n\nHubble’s law of the expanding universe.\n\nChemistry\nWater from hydrogen and oxygen.\n\nPhotosynthesis.\n\nThe Haber process, an equilibrium.\n\nThe pH of a solution.\n\nThe Henderson–Hasselbalch equation.\n\nThe Arrhenius equation for the rate of a reaction.\n\nGibbs free energy.\n\nThe Nernst equation.\n\nThe Beer–Lambert law of absorbance.\n\nBiology and Economics\nThe Hardy–Weinberg principle of population genetics.\n\nLogistic growth of a population.\n\nCompound interest.\n\nThe Black–Scholes equation for the price of an option.\n",
+    "version": 1
+}

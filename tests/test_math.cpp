@@ -26,14 +26,17 @@ static const Scaled pt = kSpPerPoint;
 void TestMath::latinRoundTrip()
 {
     for (const char *tex : {"x+1", "\\sqrt[3]{x}", "\\frac{a}{b}", "x^{2}_{i}", "\\alpha\\le\\beta",
-                            "\\sum_{i}^{n}", "{}^{14}C", "\\sqrt{}", "a-b*c", "\\{x\\}"}) {
+                            "\\sum_{i}^{n}", "{}^{14}C", "\\sqrt{}", "a-b*c", "\\{x\\}",
+                            "\\left(\\frac{a}{b}\\right)", "\\left\\langle x\\right|", "\\vec{F}=m\\vec{a}",
+                            "\\mathrm{H}_{2}\\mathrm{O}", "\\int u\\,dv", "a\\;(\\mathrm{mod}\\;p)", "\\lim_{x\\to0}\\frac{\\sin x}{x}"}) {
         const MathFormula f = MathFormula::fromTeX(tex);
         QCOMPARE(f.toTeX(), QString(tex).replace("x^{2}_{i}", "x_{i}^{2}"));
         QCOMPARE(MathFormula::fromTeX(f.toTeX()), f);
     }
     // Braces may be left out, as in TeX.
     QCOMPARE(MathFormula::fromTeX("x^2").toTeX(), QString("x^{2}"));
-    QCOMPARE(MathFormula::fromTeX("x'").toTeX(), QString("x^{\\prime}"));
+    QCOMPARE(MathFormula::fromTeX("f'(x)").toTeX(), QString("f'(x)"));
+    QCOMPARE(MathFormula::fromTeX("E[X]").list.size(), size_t(4));
     // Classes: + is a Bin, = a Rel, \sum an Op with limits.
     const MathFormula f = MathFormula::fromTeX("a+b=\\sum");
     QCOMPARE(f.list.size(), size_t(5));

@@ -38,10 +38,15 @@ struct MathAtom
         Group,        // {...}: `body` as one Ord atom (also an empty {} that carries scripts)
         Radical,      // \sqrt[degree]{body}
         Fraction,     // \frac{numerator}{denominator}
+        Fenced,       // \left( body \right): `symbol` and `closing`, grown to fit
+        Accent,       // \hat{body}, \vec{body}: `symbol` is the accent (U+0302 ...)
+        Roman,        // \mathrm{body}: its letters upright
     };
     Kind kind = Kind::Symbol;
     MathClass mathClass = MathClass::Ord;
-    QString symbol;           // as typed: "x", "2", "+", "α", "∑" (letters are set in italic)
+    QString symbol;           // as typed: "x", "2", "+", "α", "∑" (letters are set in italic);
+                              // "sin", "lim": an operator's name, set upright (\sin)
+    QString closing;          // a fence's right delimiter (its left is `symbol`; "." for none)
     bool limits = false;      // an Op whose scripts go above and below it in a display (\sum)
     MathList body;            // the radicand, or a group's contents
     MathList degree;          // a root's degree: empty for a square root
@@ -93,6 +98,19 @@ namespace MathSymbols {
 const std::vector<MathSymbol> &all();
 const MathSymbol *named(const QString &name);         // "alpha" -> α
 const MathSymbol *forSymbol(const QString &symbol);   // α -> "alpha"
+}  // namespace MathSymbols
+
+// TeX's spaces in math (\, \: \; \quad \qquad by name: ",", ":", ";", "quad",
+// "qquad"): the Unicode space that stands for each in a formula, or nothing.
+QString spaceNamed(const QString &name);
+
+namespace MathSymbols {
+
+// \hat, \vec and the other accents: the combining character, or nothing.
+QString accentNamed(const QString &name);
+QString accentName(const QString &accent);
+// The right delimiter that goes with a left one: ( -> ), \langle -> \rangle.
+QString closingFor(const QString &opening);
 // A key typed in math mode: its symbol and class ('+' is a Bin, '=' a Rel, a letter
 // an Ord); nothing for keys that aren't symbols. ("-" is the minus sign, U+2212.)
 std::optional<MathSymbol> forKey(QChar key);
@@ -125,6 +143,11 @@ public:
     void insertSymbol(const MathSymbol &symbol);
     void insertRadical();                   // \sqrt: the insertion point under the sign
     void insertFraction();                  // \frac: in the numerator
+    // \left( \right) (the closing that goes with `opening`), an accent, \mathrm:
+    // the insertion point inside.
+    void insertFence(const QString &opening);
+    void insertAccent(const QString &accent);
+    void insertRoman();
     // \sum with places for its limits (which may stay empty): the insertion point after
     // it, ready for _ and ^ as in TeX, or (`intoLimit`) in its lower limit.
     void insertBigOperator(const MathSymbol &symbol, bool intoLimit = false);

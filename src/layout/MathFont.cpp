@@ -104,7 +104,7 @@ void MathFont::readTable(const QByteArray &math)
     };
     next();                                              // mathLeading
     m_c.axisHeight = next();
-    next();                                              // accentBaseHeight
+    m_c.accentBaseHeight = next();
     next();                                              // flattenedAccentBaseHeight
     m_c.subscriptShiftDown = next();
     m_c.subscriptTopMax = next();
@@ -150,6 +150,15 @@ void MathFont::readTable(const QByteArray &math)
             for (auto it = covered.cbegin(); it != covered.cend(); ++it)
                 if (it.value() < count)
                     m_italics.insert(it.key(), t.s16(italics + 4 + 4 * it.value()));
+        }
+        // The top accent attachments: the same shape of table.
+        const int accents = glyphInfo + t.u16(glyphInfo + 2);
+        if (accents > glyphInfo) {
+            const QHash<quint32, int> covered = t.coverage(accents + t.u16(accents));
+            const int count = t.u16(accents + 2);
+            for (auto it = covered.cbegin(); it != covered.cend(); ++it)
+                if (it.value() < count)
+                    m_topAccents.insert(it.key(), t.s16(accents + 4 + 4 * it.value()));
         }
     }
 
@@ -214,6 +223,13 @@ MathFont::Ink MathFont::ink(quint32 glyph) const
 int MathFont::italicCorrection(quint32 glyph) const
 {
     return m_italics.value(glyph, 0);
+}
+
+std::optional<int> MathFont::topAccent(quint32 glyph) const
+{
+    if (auto it = m_topAccents.constFind(glyph); it != m_topAccents.constEnd())
+        return it.value();
+    return std::nullopt;
 }
 
 QList<MathFont::Variant> MathFont::verticalVariants(quint32 glyph) const
