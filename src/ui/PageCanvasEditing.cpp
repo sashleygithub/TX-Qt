@@ -3,6 +3,8 @@
 
 #include "ui/PageCanvas.h"
 
+#include "layout/FontCatalog.h"
+
 #include "model/TextEditor.h"
 #include "ui/Document.h"
 
@@ -593,7 +595,101 @@ void PageCanvas::changeStyles(const QString &title, const std::function<void(Cha
         m_typingStyle = o.isEmpty() ? CharStyle() : CharStyle(o);
         return;
     }
-    edit(title, false, [&change](TextEditor &e) { return e.changeStyles(change); });
+    // In the Character Settings dialog, every change joins one step for Undo.
+    if (m_inCharacterSettings)
+        edit(tr("Character Settings"), true, [&change](TextEditor &e) { return e.changeStyles(change); });
+    else
+        edit(title, false, [&change](TextEditor &e) { return e.changeStyles(change); });
+}
+
+CharacterInfo PageCanvas::characterInfo() const
+{
+    CharacterInfo info;
+    const CharacterOverrides style = firstStyle();
+    // The face the character is set in: for a selection, the first character's; for
+    // the typing, the character before the insertion point's, with the typing's own
+    // settings on top.
+    const int first = std::min(m_caret, m_anchor);
+    const LineBuilder *b = builderAt(hasSelection() ? first : std::max(0, m_caret - 1));
+    QString family = b ? b->spec().family : QString();
+    info.size = b ? b->spec().size : m_file.settings.fontSize;
+    info.bold = b && b->spec().bold;
+    info.italic = b && b->spec().italic;
+    if (!hasSelection()) {
+        if (style.fontName) {
+            const FontFace face = FontCatalog::resolve(*style.fontName);
+            family = face.family;
+            info.bold = face.bold;
+            info.italic = face.italic;
+        }
+        info.bold = style.bold.value_or(info.bold);
+        info.italic = style.italic.value_or(info.italic);
+        info.size = style.fontSize.value_or(info.size);
+    }
+    info.fontName = FontCatalog::postScriptName(family, info.bold, info.italic);
+    if (info.fontName.isEmpty())
+        info.fontName = style.fontName.value_or(m_file.settings.fontName);
+    info.ownName = style.fontName || style.bold || style.italic;
+    info.ownSize = style.fontSize.has_value();
+    info.caps = style.caps.value_or(Caps::Normal);
+    info.underline = style.underline.value_or(false);
+    info.strikethrough = style.strikethrough.value_or(false);
+    return info;
+}
+
+void PageCanvas::beginCharacterSettings()
+{
+    if (m_document)
+        m_document->endTyping();               // a fresh step for Undo starts here
+    m_inCharacterSettings = true;
+    m_savedStyles = m_file.styles;
+    m_savedTypingStyle = m_typingStyle;
+}
+
+void PageCanvas::endCharacterSettings(bool keep)
+{
+    if (!keep && m_document && m_file.styles != m_savedStyles) {
+        // Back as they were: the step for Undo then ends where it began, and goes.
+        TXFile restored = m_document->file();
+        restored.styles = m_savedStyles;
+        m_document->change(tr("Character Settings"), restored, true);
+    }
+    if (!keep)
+        m_typingStyle = m_savedTypingStyle;
+    m_inCharacterSettings = false;
+    if (m_document)
+        m_document->endTyping();
+}
+
+void PageCanvas::setCharacterFont(const std::optional<QString> &name, std::optional<Scaled> size)
+{
+    changeStyles(tr("Character Settings"), [name, size](CharacterOverrides &o, int) {
+        if (name) {
+            // The face chosen (Termes Bold) says itself whether it is bold or italic.
+            o.fontName = *name;
+            o.bold.reset();
+            o.italic.reset();
+        }
+        if (size)
+            o.fontSize = *size;
+    });
+}
+
+void PageCanvas::setCharacterStyle(bool bold, bool italic)
+{
+    changeStyles(tr("Character Settings"), [bold, italic](CharacterOverrides &o, int) {
+        o.bold = bold;
+        o.italic = italic;
+    });
+}
+
+void PageCanvas::setCharacterDecorations(Caps caps, bool underline, bool strikethrough)
+{
+    changeStyles(tr("Character Settings"), [=](CharacterOverrides &o, int) {   // [=]: copies of all it uses
+        o.caps = caps == Caps::Normal ? std::optional<Caps>() : std::optional<Caps>(caps);
+        o.underline = underline ? std::optional<bool>(true) : std::nullopt;
+        o.strikethrough = strikethrough ? std::optional<bool>(true) : std::nullopt;
+    });
 }
 
 void PageCanvas::toggleBold()

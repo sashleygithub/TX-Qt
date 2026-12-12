@@ -5,6 +5,8 @@
 #include "ui/DialogParts.h"
 #include "ui/DocumentSettingsDialog.h"
 #include "ui/ParagraphSettingsDialog.h"
+#include "ui/CharacterSettingsDialog.h"
+#include <QCheckBox>
 
 #include <QApplication>
 #include <QComboBox>
@@ -199,6 +201,50 @@ private slots:
         // Cancel puts it back as it was.
         dialog.reject();
         QCOMPARE(last, ParagraphStyle(start));
+    }
+
+    void characterSettings()
+    {
+        // A stand-in for the page: the dialog asks, this changes, the dialog reads back.
+        CharacterInfo info;
+        info.fontName = "TeXGyreTermes-Regular";
+        CharacterSettingsDialog dialog("Selected Characters", "paragraph", [&info] { return info; });
+        connect(&dialog, &CharacterSettingsDialog::fontChanged, this,
+                [&](const std::optional<QString> &name, std::optional<Scaled> size) {
+                    if (name)
+                        info.fontName = *name;
+                    if (size) {
+                        info.size = *size;
+                        info.ownSize = true;
+                    }
+                });
+        connect(&dialog, &CharacterSettingsDialog::styleChanged, this, [&](bool bold, bool italic) {
+            info.bold = bold;
+            info.italic = italic;
+        });
+        connect(&dialog, &CharacterSettingsDialog::decorationsChanged, this, [&](Caps caps, bool u, bool s) {
+            info.caps = caps;
+            info.underline = u;
+            info.strikethrough = s;
+        });
+        auto combo = [&](const char *name) { return dialog.findChild<QComboBox *>(name); };
+
+        QLineEdit *size = combo("fontSize")->lineEdit();
+        QCOMPARE(size->text(), QString("10"));
+        QVERIFY(!size->font().bold());
+        type(size, "13.5");
+        QCOMPARE(info.size, Length::toSp(13.5, Unit::pt));
+        QVERIFY(size->font().bold());                     // its own size now
+        type(size, "0");                                  // refused
+        QCOMPARE(info.size, Length::toSp(13.5, Unit::pt));
+        QCOMPARE(size->text(), QString("13.5"));
+
+        choose(combo("style"), 3);
+        QVERIFY(info.bold && info.italic);
+        choose(combo("caps"), 1);
+        QCOMPARE(info.caps, Caps::SmallCaps);
+        dialog.findChild<QCheckBox *>("underline")->click();
+        QVERIFY(info.underline && !info.strikethrough);
     }
 };
 

@@ -8,6 +8,7 @@
 #pragma once
 
 #include "layout/Typesetter.h"
+#include "ui/CharacterSettingsDialog.h"
 
 #include <QTimer>
 #include <QWidget>
@@ -58,6 +59,17 @@ public:
     void toggleCaps(Caps caps);
     void changeSize(Scaled by);                      // Bigger and Smaller: a point at a time
     void removeCharacterSettings();
+
+    // Character Settings: what the first selected character (or the typing) is, and
+    // the changes the dialog asks for. Between begin and end, every change is one step
+    // for Undo; end(false) puts the characters back as they were (Cancel).
+    CharacterInfo characterInfo() const;
+    void beginCharacterSettings();
+    void endCharacterSettings(bool keep);
+    void setCharacterFont(const std::optional<QString> &name, std::optional<Scaled> size);
+    void setCharacterStyle(bool bold, bool italic);
+    void setCharacterDecorations(Caps caps, bool underline, bool strikethrough);
+    QRect caretRectInCanvas() const { return caretRect().toAlignedRect(); }
     bool hasSelection() const { return m_caret != m_anchor; }
 
     // Paragraph Settings: the paragraph the insertion point is in, its round button in
@@ -145,6 +157,9 @@ private:
     QTimer m_blink;
     QString m_preedit;                          // what the input method is composing
     std::optional<CharStyle> m_typingStyle;     // Bold etc. chosen with nothing selected
+    bool m_inCharacterSettings = false;         // the Character Settings dialog is open
+    CharStyles m_savedStyles;                   // the characters' settings when it opened
+    std::optional<CharStyle> m_savedTypingStyle;
 
     ViewSize m_viewSize = ViewSize::FitPage;
     bool m_showMarginGuides = true;

@@ -218,7 +218,8 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     format->addSeparator();
     add(format, QObject::tr("Paragraph Settings…"), {},
         [window] { window->showParagraphSettings(window->canvas()->caretParagraph()); });
-    add(format, QObject::tr("Character Settings…"), key(Cmd | Opt, Qt::Key_T));
+    add(format, QObject::tr("Character Settings…"), key(Cmd | Opt, Qt::Key_T),
+        [window] { window->showCharacterSettings(); });
     add(format, QObject::tr("Remove Character Settings"), {}, [window] { window->canvas()->removeCharacterSettings(); });
     format->addSeparator();
     add(format, QObject::tr("Hyphenation…"));

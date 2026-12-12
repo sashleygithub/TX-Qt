@@ -4,6 +4,7 @@
 #include "ui/Document.h"
 #include "ui/DocumentSettingsDialog.h"
 #include "ui/ParagraphSettingsDialog.h"
+#include "ui/CharacterSettingsDialog.h"
 #include "ui/Menus.h"
 #include "ui/PageCanvas.h"
 #include "ui/RecentFiles.h"
@@ -200,22 +201,48 @@ void DocumentWindow::showParagraphSettings(int paragraph)
     });
     connect(dialog, &QDialog::finished, m_document, &Document::endTyping);
 
-    // Beside the paragraph's button (to its left, as the Swift TX's popover), kept on
-    // the screen; or in the middle of the window when the button isn't in view.
-    dialog->adjustSize();
-    const QRect button = m_canvas->paragraphButtonRect(paragraph);
-    if (!button.isEmpty()) {
-        const QPoint middle = m_canvas->mapToGlobal(button.center());
-        QPoint at(middle.x() - dialog->width() - 12, middle.y() - dialog->height() / 2);
-        if (at.x() < 0)
-            at.setX(m_canvas->mapToGlobal(button.topRight()).x() + 12);
-        if (QScreen *screen = this->screen()) {
-            const QRect area = screen->availableGeometry();
-            at.setY(std::clamp(at.y(), area.top(), std::max(area.top(), area.bottom() - dialog->height())));
-        }
-        dialog->move(at);
-    }
+    placeBeside(dialog, m_canvas->paragraphButtonRect(paragraph));
     dialog->open();
+}
+
+// Format > Character Settings…: for the selected characters, or what is typed next,
+// in a dialog beside the insertion point. Changes show at once; one step for Undo.
+void DocumentWindow::showCharacterSettings()
+{
+    PageCanvas *canvas = m_canvas;
+    const QString title = canvas->hasSelection() ? tr("Selected Characters") : tr("Text Typed Next");
+    auto *dialog = new CharacterSettingsDialog(title, tr("paragraph"),
+                                               [canvas] { return canvas->characterInfo(); }, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    canvas->beginCharacterSettings();
+    connect(dialog, &CharacterSettingsDialog::fontChanged, canvas, &PageCanvas::setCharacterFont);
+    connect(dialog, &CharacterSettingsDialog::styleChanged, canvas, &PageCanvas::setCharacterStyle);
+    connect(dialog, &CharacterSettingsDialog::decorationsChanged, canvas, &PageCanvas::setCharacterDecorations);
+    connect(dialog, &CharacterSettingsDialog::removeRequested, canvas, &PageCanvas::removeCharacterSettings);
+    connect(dialog, &QDialog::finished, canvas, [canvas](int result) {
+        canvas->endCharacterSettings(result == QDialog::Accepted);
+    });
+    placeBeside(dialog, canvas->caretRectInCanvas());
+    dialog->open();
+}
+
+// Put a dialog beside a place on the page (a paragraph's button, the insertion point):
+// to its left if there is room, else to its right, and on the screen.
+void DocumentWindow::placeBeside(QDialog *dialog, const QRect &place)
+{
+    dialog->adjustSize();
+    if (place.isEmpty() || !m_canvas->visibleRegion().boundingRect().intersects(place))
+        return;                        // not in view: the system centers it on the window
+    const QPoint middle = m_canvas->mapToGlobal(place.center());
+    QPoint at(m_canvas->mapToGlobal(place.topLeft()).x() - dialog->width() - 12, middle.y() - dialog->height() / 2);
+    if (at.x() < 0)
+        at.setX(m_canvas->mapToGlobal(place.topRight()).x() + 12);
+    if (QScreen *screen = this->screen()) {
+        const QRect area = screen->availableGeometry();
+        at.setX(std::clamp(at.x(), area.left(), std::max(area.left(), area.right() - dialog->width())));
+        at.setY(std::clamp(at.y(), area.top(), std::max(area.top(), area.bottom() - dialog->height())));
+    }
+    dialog->move(at);
 }
 
 void DocumentWindow::insertParagraphs(const QStringList &paragraphs, const QString &title)
