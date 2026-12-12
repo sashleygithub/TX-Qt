@@ -72,6 +72,13 @@ qt_add_resources(txcore "txdata"
         ../resources/fonts/lmroman10-bolditalic.otf
 )
 
+# Dialogs: widgets, but no window of their own, so the tests can drive them too.
+qt_add_library(txdialogs STATIC
+    ui/DocumentSettingsDialog.cpp ui/DocumentSettingsDialog.h
+)
+target_link_libraries(txdialogs PUBLIC txcore Qt6::Widgets)
+tx_warnings(txdialogs)
+
 qt_add_executable(TX
     main.cpp
     ui/Application.cpp       ui/Application.h
@@ -103,7 +110,7 @@ if(WIN32)
     target_sources(TX PRIVATE ../resources/platform/TX.rc)    # the icon in TX.exe
 endif()
 
-target_link_libraries(TX PRIVATE txcore Qt6::Gui Qt6::Widgets)
+target_link_libraries(TX PRIVATE txcore txdialogs Qt6::Gui Qt6::Widgets)
 target_compile_definitions(TX PRIVATE TX_VERSION="${PROJECT_VERSION}")
 tx_warnings(TX)
 

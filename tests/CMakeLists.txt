@@ -15,3 +15,7 @@ tx_test(test_linebuilder)
 tx_test(test_model)
 tx_test(test_document)
 tx_test(test_editing)
+
+# Dialogs need widgets.
+tx_test(test_dialogs)
+target_link_libraries(test_dialogs PRIVATE txdialogs)

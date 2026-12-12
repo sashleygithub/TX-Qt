@@ -2,6 +2,7 @@
 
 #include "ui/Application.h"
 #include "ui/Document.h"
+#include "ui/DocumentSettingsDialog.h"
 #include "ui/Menus.h"
 #include "ui/PageCanvas.h"
 #include "ui/RecentFiles.h"
@@ -144,6 +145,23 @@ void DocumentWindow::revertToSaved()
     QString error;
     if (!m_document->revert(&error))
         showError(tr("The document could not be read."), error);
+}
+
+// Document > Document Settings…: a window-modal dialog (a sheet on the Mac). open()
+// returns at once, as beginSheet: does in Cocoa; `finished` reports the answer.
+void DocumentWindow::showDocumentSettings()
+{
+    auto *dialog = new DocumentSettingsDialog(m_document->file().settings, m_document->file().text, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);     // freed when closed (like autorelease)
+    connect(dialog, &QDialog::accepted, this, [this, dialog] {
+        TXFile changed = m_document->file();
+        changed.settings = dialog->settings();
+        if (changed.settings.toJson() == m_document->file().settings.toJson())
+            return;                                 // OK without a change: nothing to undo
+        m_document->change(tr("Change Document Settings"), changed);
+        changed.settings.save();                    // the starting point for new documents
+    });
+    dialog->open();
 }
 
 void DocumentWindow::insertParagraphs(const QStringList &paragraphs, const QString &title)

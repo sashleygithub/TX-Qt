@@ -33,6 +33,7 @@ public slots:
     bool save();                       // bool: false if it wasn't saved
     bool saveAs();
     void revertToSaved();
+    void showDocumentSettings();
     void insertParagraphs(const QStringList &paragraphs, const QString &title);
     void fitPage();
     void fitWidth();

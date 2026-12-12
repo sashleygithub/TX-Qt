@@ -1,0 +1,125 @@
+// The settings dialogs, driven as a user would, without showing them (the Swift TX's
+// selfTestCustomSize).
+
+#include "model/PaperSize.h"
+#include "ui/DocumentSettingsDialog.h"
+
+#include <QApplication>
+#include <QComboBox>
+#include <QLabel>
+#include <QLineEdit>
+#include <QTest>
+
+class TestDialogs : public QObject
+{
+    Q_OBJECT
+
+private:
+    // Type into a box and leave it (Tab): what editingFinished reports.
+    static void type(QLineEdit *box, const QString &text)
+    {
+        box->setText(text);
+        emit box->editingFinished();
+    }
+    // Choose an item from a menu or list.
+    static void choose(QComboBox *box, int index)
+    {
+        box->setCurrentIndex(index);
+        emit box->activated(index);
+    }
+
+private slots:
+    void documentSettings()
+    {
+        DocumentSettingsDialog dialog(DocumentSettings::standard(), "Words and more words");
+        auto box = [&](const char *name) { return dialog.findChild<QLineEdit *>(name); };
+        auto combo = [&](const char *name) { return dialog.findChild<QComboBox *>(name); };
+        const Unit unit = dialog.settings().displayUnit();
+
+        // Typing a width while a standard paper is chosen switches to Custom.
+        type(box("width"), "100");
+        QCOMPARE(dialog.settings().paperName, PaperSize::customName);
+        QCOMPARE(combo("paper")->currentData().toString(), PaperSize::customName);
+        QCOMPARE(dialog.settings().pageWidth, Length::toSp(100, unit));
+
+        // Choosing A5 sets its size; Landscape swaps width and height.
+        choose(combo("paper"), combo("paper")->findData("A5"));
+        QCOMPARE(dialog.settings().pageWidth, PaperSize::named("A5")->width);
+        choose(combo("orientation"), 1);
+        QCOMPARE(dialog.settings().pageWidth, PaperSize::named("A5")->height);
+        QCOMPARE(dialog.settings().paperName, QString("A5"));
+
+        // A custom size, then the font size, with and without a unit.
+        choose(combo("paper"), combo("paper")->findData(PaperSize::customName));
+        type(box("width"), "120");
+        type(box("height"), "200");
+        QCOMPARE(dialog.settings().pageWidth, Length::toSp(120, unit));
+        QCOMPARE(box("width")->text(), QString("120"));
+        QCOMPARE(combo("orientation")->currentIndex(), 0);     // taller than wide: portrait
+        QVERIFY(DocumentSettingsDialog::problem(dialog.settings()).isEmpty());
+
+        QLineEdit *size = combo("fontSize")->lineEdit();
+        type(size, "12");
+        QCOMPARE(dialog.settings().fontSize, Length::toSp(12, Unit::pt));
+        type(size, "1pc");                                      // units are refused
+        QCOMPARE(dialog.settings().fontSize, Length::toSp(12, Unit::pt));
+        QCOMPARE(size->text(), QString("12"));
+        type(size, "10,5");
+        QCOMPARE(dialog.settings().fontSize, Length::toSp(10.5, Unit::pt));
+        choose(combo("fontSize"), DocumentSettingsDialog::standardFontSizes().indexOf(24));
+        QCOMPARE(dialog.settings().fontSize, Length::toSp(24, Unit::pt));
+
+        // The line spacing follows the size at 1.2 times until it is chosen.
+        QLineEdit *spacing = combo("lineSpacing")->lineEdit();
+        QCOMPARE(spacing->text(), QString("28.8"));
+        type(spacing, "30");
+        type(size, "10");
+        QCOMPARE(dialog.settings().lineSpacing, Length::toSp(30, Unit::pt));
+        // The list offers multiples of the 10pt size: 1.5 times is 15pt (item 7).
+        QCOMPARE(combo("lineSpacing")->itemText(7), QString("15"));
+        choose(combo("lineSpacing"), 7);
+        QCOMPARE(dialog.settings().lineSpacing, Length::toSp(15, Unit::pt));
+
+        // The space between paragraphs: half the line spacing until chosen.
+        QLineEdit *between = combo("paragraphSpacing")->lineEdit();
+        type(between, "7.5");
+        type(spacing, "20");
+        QCOMPARE(dialog.settings().paragraphSpacing, Length::toSp(10, Unit::pt));
+        type(between, "4");
+        type(spacing, "12");
+        QCOMPARE(dialog.settings().paragraphSpacing, Length::toSp(4, Unit::pt));
+        type(between, "-1");
+        QCOMPARE(dialog.settings().paragraphSpacing, Length::toSp(4, Unit::pt));
+
+        // Indents: points, other units, and minus signs.
+        type(box("firstLineIndent"), "20");
+        type(box("hangingIndent"), "-1em");
+        QCOMPARE(dialog.settings().firstLineIndent, Length::toSp(20, Unit::pt));
+        QCOMPARE(dialog.settings().hangingIndent, -dialog.settings().fontSize);
+        QCOMPARE(box("hangingIndent")->text(), "-" + Length::format(dialog.settings().fontSize, Unit::pt));
+
+        // Columns, penalties and checkboxes.
+        QVERIFY(!box("columnGap")->isEnabled());
+        choose(combo("columns"), 1);
+        QCOMPARE(dialog.settings().columns.count, 2);
+        QVERIFY(box("columnGap")->isEnabled());
+        choose(combo("widows"), 1);
+        QCOMPARE(dialog.settings().widowPenalty, DocumentSettings::texWidowPenalty);
+
+        // OK refuses margins that leave no room.
+        type(box("left"), "70");
+        type(box("right"), "70");
+        dialog.accept();
+        QCOMPARE(dialog.result(), int(QDialog::Rejected));
+        QVERIFY(!dialog.findChild<QLabel *>("error")->text().isEmpty());
+
+        DocumentSettings zero = DocumentSettings::standard();
+        zero.fontSize = 0;
+        QVERIFY(!DocumentSettingsDialog::problem(zero).isEmpty());
+        QCOMPARE(DocumentSettingsDialog::parsePoints(" 10,5 "), std::optional<double>(10.5));
+        QVERIFY(!DocumentSettingsDialog::parsePoints("12pt"));
+    }
+};
+
+QTEST_MAIN(TestDialogs)
+#include "test_dialogs.moc"
