@@ -45,7 +45,7 @@ QRectF PageCanvas::textAreaRect(int page) const
 // Which guide edges are under the point: one for a side, two near a corner.
 QList<PageCanvas::Edge> PageCanvas::edgesAt(const QPointF &p, int *page) const
 {
-    if (!m_showMarginGuides)
+    if (!guidesShown())
         return {};
     for (int n = 0; n < m_typesetter.pageCount(); ++n) {
         const QRectF t = textAreaRect(n);

@@ -40,6 +40,10 @@ public:
     double yAt(std::pair<int, double> place) const;
 
     bool showMarginGuides() const { return m_showMarginGuides; }
+    // Whether the guides, the paragraph and page buttons and the overfull marks are on
+    // the page: only with the invisibles (F1). With F1 off the page looks exactly as
+    // it prints; only the selection and the insertion point show.
+    bool guidesShown() const { return m_showMarginGuides && m_showInvisibles; }
     // View > Show Invisibles (F1), in PageCanvasInvisibles.cpp.
     bool showInvisibles() const { return m_showInvisibles; }
     void setShowInvisibles(bool show);

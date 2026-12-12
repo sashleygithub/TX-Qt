@@ -61,7 +61,7 @@ void PageCanvas::setShowOverfullMarks(bool show)
 void PageCanvas::drawOverfullMarks(QPainter &p, double k)
 {
     m_overfullTips.clear();
-    if (!m_showOverfull || !m_showMarginGuides)
+    if (!m_showOverfull || !guidesShown())
         return;
     for (const Typesetter::PlacedLine &placed : m_typesetter.lines()) {
         // The paragraph's own \hfuzz, if it has one, else the document's.
@@ -210,7 +210,7 @@ void PageCanvas::paintEvent(QPaintEvent *event)
         p.drawRect(page.adjusted(0.5, 0.5, -0.5, -0.5));
 
         // Margin guides: a thin blue rectangle around the text area (each column's).
-        if (m_showMarginGuides) {
+        if (guidesShown()) {
             QColor blue(0, 122, 255);
             blue.setAlphaF(0.55);
             p.setPen(QPen(blue, 1));
@@ -244,7 +244,7 @@ void PageCanvas::paintEvent(QPaintEvent *event)
 QList<PageCanvas::ParagraphButton> PageCanvas::paragraphButtons() const
 {
     QList<ParagraphButton> buttons;
-    if (!m_showMarginGuides)
+    if (!guidesShown())
         return buttons;
     const double k = scale();
     const double size = 9;
@@ -283,7 +283,7 @@ void PageCanvas::drawParagraphButtons(QPainter &p)
 // margins or columns of its own.
 QRect PageCanvas::pageButtonRect(int page) const
 {
-    if (!m_showMarginGuides || page < 0 || page >= m_typesetter.pageCount())
+    if (!guidesShown() || page < 0 || page >= m_typesetter.pageCount())
         return {};
     const QFontMetrics metrics(font());
     const QString title = tr("Page %1").arg(page + 1);
@@ -462,8 +462,10 @@ void PageCanvas::drawText(QPainter &p, double k, const QRect &visible, int onlyP
             // A formula: its glyphs and rules (and on the screen, its empty slots).
             if (item.kind == LineItem::Kind::Math && item.math) {
                 const int c = placed.paragraphStart + item.start;
+                // Its empty slots show with the invisibles (F1), or while it is being edited.
+                const bool editing = m_math && m_math->character == c && placed.paragraph >= 0;
                 drawMathBox(p, *item.math, QPointF(page.left() + spToBp(placed.left + item.x) * k, baseline), k,
-                            onlyPage < 0, m_math && m_math->character == c && placed.paragraph >= 0);
+                            onlyPage < 0 && (m_showInvisibles || editing), editing);
                 continue;
             }
             if (item.kind != LineItem::Kind::Word && item.kind != LineItem::Kind::Label)
