@@ -237,8 +237,8 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     style->addSeparator();
     add(style, QObject::tr("Unnumbered"), {}, [window] { window->canvas()->toggleUnnumbered(); });
     style->addSeparator();
-    add(style, QObject::tr("Edit Style…"));
-    add(style, QObject::tr("Use This Look for the Style"));
+    add(style, QObject::tr("Edit Style…"), {}, [window] { window->editStyle(); });
+    add(style, QObject::tr("Use This Look for the Style"), {}, [window] { window->useLookForStyle(); });
 
     // ---- View
     QMenu *view = bar->addMenu(QObject::tr("&View"));

@@ -80,6 +80,7 @@ qt_add_library(txdialogs STATIC
     ui/CharacterSettingsDialog.cpp ui/CharacterSettingsDialog.h
     ui/PageSettingsDialog.cpp ui/PageSettingsDialog.h
     ui/HeadersFootersDialog.cpp ui/HeadersFootersDialog.h
+    ui/HeadingStyleDialog.cpp ui/HeadingStyleDialog.h
 )
 target_link_libraries(txdialogs PUBLIC txcore Qt6::Widgets)
 tx_warnings(txdialogs)

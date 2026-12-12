@@ -5,6 +5,8 @@
 
 #include <QMainWindow>
 
+#include <optional>
+
 class Document;
 class QDialog;
 class PageCanvas;
@@ -36,6 +38,8 @@ public slots:
     void revertToSaved();
     void showDocumentSettings();
     void showHeadersAndFooters();
+    void editStyle();
+    void useLookForStyle();
     void showParagraphSettings(int paragraph);
     void showCharacterSettings();
     void showPageSettings(int page);
@@ -54,6 +58,7 @@ private:
     void setViewSize(int size);        // a PageCanvas::ViewSize, kept for next time
     void showError(const QString &message, const QString &detail);
     void placeBeside(QDialog *dialog, const QRect &place);
+    std::optional<int> currentLevel() const;
 
     // Qt's convention: m_ for member variables (instance variables).
     Document *m_document = nullptr;     // C++11: a member's starting value, written where it is declared

@@ -7,6 +7,7 @@
 #include "ui/CharacterSettingsDialog.h"
 #include "ui/PageSettingsDialog.h"
 #include "ui/HeadersFootersDialog.h"
+#include "ui/HeadingStyleDialog.h"
 #include "ui/Menus.h"
 #include "ui/PageCanvas.h"
 #include "ui/RecentFiles.h"
@@ -186,6 +187,77 @@ void DocumentWindow::showHeadersAndFooters()
             m_document->change(tr("Headers and Footers"), changed);
     });
     dialog->open();
+}
+
+// The heading level of the paragraph at the insertion point; nothing for body text.
+std::optional<int> DocumentWindow::currentLevel() const
+{
+    const TXFile &file = m_document->file();
+    const int p = m_canvas->caretParagraph();
+    if (p < file.paragraphs.size() && file.paragraphs[p] && file.paragraphs[p]->heading)
+        return file.paragraphs[p]->heading;
+    return std::nullopt;
+}
+
+// Format > Style > Edit Style…: the style of the paragraph at the insertion point,
+// for the whole document. Body Text's style is Document Settings.
+void DocumentWindow::editStyle()
+{
+    const std::optional<int> level = currentLevel();
+    if (!level) {
+        showDocumentSettings();
+        return;
+    }
+    const DocumentSettings &settings = m_document->file().settings;
+    auto *dialog = new HeadingStyleDialog(settings.headings, *level, settings.fontName, settings.fontSize, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    const int l = *level;
+    connect(dialog, &QDialog::accepted, this, [this, dialog, l] {
+        TXFile changed = m_document->file();
+        changed.settings.headings = dialog->headings();
+        if (!(changed == m_document->file()))
+            m_document->change(tr("Edit %1 Style").arg(HeadingStyle::names().value(l - 1)), changed);
+    });
+    dialog->open();
+}
+
+// Format > Style > Use This Look for the Style: the paragraph's own font, size,
+// alignment and space above become its style's, for every paragraph of that style,
+// and the paragraph goes back to the style.
+void DocumentWindow::useLookForStyle()
+{
+    const std::optional<int> level = currentLevel();
+    const int p = m_canvas->caretParagraph();
+    TXFile changed = m_document->file();
+    if (!level || p >= changed.paragraphs.size() || !changed.paragraphs[p]) {
+        QApplication::beep();
+        return;
+    }
+    changed.settings.headings = HeadingStyle::complete(changed.settings.headings);
+    ParagraphOverrides &own = *changed.paragraphs[p];
+    HeadingStyle &style = changed.settings.headings[*level - 1];
+    CharacterOverrides font = style.font.value_or(CharacterOverrides());
+    if (own.fontName) {
+        // The paragraph's typeface, made bold as a heading is.
+        font.fontName = *own.fontName;
+        font.bold.reset();
+        font.italic.reset();
+    }
+    if (own.fontSize)
+        font.fontSize = *own.fontSize;
+    style.font = font.isEmpty() ? CharStyle() : CharStyle(font);
+    if (own.alignment)
+        style.alignment = *own.alignment;
+    if (own.paragraphSpacing)
+        style.spaceAbove = *own.paragraphSpacing;
+    own.fontName.reset();
+    own.fontSize.reset();
+    own.alignment.reset();
+    own.paragraphSpacing.reset();
+    if (own.isEmpty())
+        changed.paragraphs[p].reset();
+    if (!(changed == m_document->file()))
+        m_document->change(tr("Use This Look for the Style"), changed);
 }
 
 // A paragraph's own settings, in a dialog beside its button. Changes show at once; the

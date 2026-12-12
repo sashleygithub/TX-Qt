@@ -8,6 +8,8 @@
 #include "ui/CharacterSettingsDialog.h"
 #include "ui/PageSettingsDialog.h"
 #include "ui/HeadersFootersDialog.h"
+#include "ui/HeadingStyleDialog.h"
+#include <QCheckBox>
 #include <QCheckBox>
 
 #include <QApplication>
@@ -312,6 +314,25 @@ private slots:
         bad.findChild<QLineEdit *>("firstPage")->setText("x");
         bad.accept();
         QCOMPARE(bad.result(), int(QDialog::Rejected));
+    }
+
+    void headingStyle()
+    {
+        // A section (level 5): alignment, spaces, unnumbered.
+        HeadingStyleDialog dialog({}, 5, DocumentSettings::defaultFontName, 10 * kSpPerPoint);
+        auto box = [&](const char *name) { return dialog.findChild<QLineEdit *>(name); };
+        QVERIFY(dialog.findChild<QLabel *>("type")->text().contains("Bold"));
+        dialog.findChild<QComboBox *>("alignment")->setCurrentIndex(2);      // centered
+        box("above")->setText("18");
+        dialog.findChild<QCheckBox *>("numbered")->setChecked(false);
+        dialog.accept();
+        QCOMPARE(dialog.result(), int(QDialog::Accepted));
+        const HeadingStyle &h = dialog.headings()[4];
+        QCOMPARE(h.alignment, std::optional<Alignment>(Alignment::Centered));
+        QCOMPARE(h.spaceAbove, std::optional<Scaled>(18 * kSpPerPoint));
+        QVERIFY(!h.spaceBelow);
+        QCOMPARE(h.numbered, std::optional<bool>(false));
+        QCOMPARE(dialog.headings().size(), HeadingStyle::levels);
     }
 };
 
