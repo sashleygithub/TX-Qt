@@ -11,6 +11,9 @@
 #include "ui/HeadersFootersDialog.h"
 #include "ui/HeadingStyleDialog.h"
 #include "ui/FootnoteDialog.h"
+#include "ui/HyphenationDialog.h"
+#include "engine/Hyphenator.h"
+#include <QTemporaryDir>
 #include <QTextEdit>
 #include <QCheckBox>
 #include <QCheckBox>
@@ -372,6 +375,29 @@ private slots:
         fresh.textBox()->setPlainText("\n``Quoted,'' it said. \n\n");
         QCOMPARE(fresh.footnote()->text, QString("“Quoted,” it said."));
         QVERIFY(fresh.footnote()->styles.isEmpty());
+    }
+
+    // The Hyphenation dialog: TeX's hyphens shown; a click's hyphen saved as an
+    // exception, in the user's file; Use TeX's Hyphenation takes it out again.
+    void hyphenationDialog()
+    {
+        QTemporaryDir dir;
+        const QString file = dir.filePath("exceptions.txt");
+        Hyphenator hyphenator(Hyphenator::bundledSource(), file);
+        QCOMPARE(hyphenator.hyphens("hyphenation"), QList<int>({2, 6}));
+        HyphenationDialog dialog("hyphenation", hyphenator);
+        QCOMPARE(dialog.picker()->places(), QList<int>({2, 6}));
+        dialog.picker()->toggle(6);                         // hy-phenation
+        dialog.picker()->toggle(1);                         // too near the start: refused
+        dialog.picker()->toggle(9);                         // too near the end
+        QCOMPARE(dialog.picker()->places(), QList<int>({2}));
+        dialog.save();
+        QCOMPARE(hyphenator.hyphens("hyphenation"), QList<int>({2}));
+        QVERIFY(QFile::exists(file));
+        Hyphenator again(Hyphenator::bundledSource(), file);   // read back from the file
+        QCOMPARE(again.hyphens("Hyphenation"), QList<int>({2}));
+        dialog.useTeX();
+        QCOMPARE(hyphenator.hyphens("hyphenation"), QList<int>({2, 6}));
     }
 };
 

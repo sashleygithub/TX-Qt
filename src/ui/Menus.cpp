@@ -223,7 +223,7 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
         [window] { window->showCharacterSettings(); });
     add(format, QObject::tr("Remove Character Settings"), {}, [window] { window->canvas()->removeCharacterSettings(); });
     format->addSeparator();
-    add(format, QObject::tr("Hyphenation…"));
+    add(format, QObject::tr("Hyphenation…"), {}, [window] { window->canvas()->showHyphenation(); });
     add(format, QObject::tr("Drop Cap"), {}, [window] { window->canvas()->toggleDropCap(); });
     format->addSeparator();
     QMenu *style = format->addMenu(QObject::tr("Style"));

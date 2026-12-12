@@ -84,6 +84,7 @@ qt_add_library(txdialogs STATIC
     ui/HeadingStyleDialog.cpp ui/HeadingStyleDialog.h
     ui/FootnoteDialog.cpp    ui/FootnoteDialog.h
     ui/IndexEntryDialog.cpp  ui/IndexEntryDialog.h
+    ui/HyphenationDialog.cpp ui/HyphenationDialog.h
 )
 target_link_libraries(txdialogs PUBLIC txcore Qt6::Widgets)
 tx_warnings(txdialogs)

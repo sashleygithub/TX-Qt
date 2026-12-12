@@ -67,6 +67,9 @@ public:
     void setHeading(int level);
     void toggleUnnumbered();
     void toggleDropCap();                            // Format > Drop Cap
+    // Format > Hyphenation…: the word at the insertion point (or at `position`) in the
+    // Hyphenation dialog; on Save every document is broken into lines again.
+    void showHyphenation(int position = -1);
     // Format > Font.
     void makeRoman();
     void toggleBold();
@@ -167,6 +170,7 @@ private:
     };
     QList<BraceHit> m_braceHits;
     QList<IndexHit> m_indexHits;
+    QList<IndexHit> m_hyphenHits;                   // with the invisibles: the places a word may break
     bool m_showInvisibles = false;
     // Find: the last match it showed in a note, while its mark stays selected.
     std::optional<Find::Match> m_noteMatch;

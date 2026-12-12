@@ -9,10 +9,13 @@
 
 #include "ui/PageCanvas.h"
 
+#include "ui/HyphenationDialog.h"
 #include "ui/IndexEntryDialog.h"
+#include "engine/Hyphenator.h"
 #include "model/TextEditor.h"
 #include "ui/Document.h"
 
+#include <QApplication>
 #include <QPainter>
 
 #include "engine/Units.h"
@@ -80,6 +83,7 @@ void PageCanvas::drawInvisibles(QPainter &p, double k)
 {
     m_braceHits.clear();
     m_indexHits.clear();
+    m_hyphenHits.clear();
     if (!m_showInvisibles)
         return;
     p.save();
@@ -142,6 +146,27 @@ void PageCanvas::drawInvisibles(QPainter &p, double k)
             font.setPixelSize(std::max(4, int(std::lround(em))));
             p.setFont(font);
             p.drawText(QPointF(x(placed.line.width) + em * 0.05, baseline), QString(QChar(0x00B6)));
+        }
+    }
+
+    // The places where each word could be hyphenated: a small blue triangle just
+    // under the baseline, pointing up at the place (a click opens the Hyphenation
+    // dialog for the word).
+    for (const Typesetter::PlacedLine &placed : lines) {
+        const QRectF page = pageRect(placed.page);
+        const double baseline = page.top() + spToBp(placed.baseline()) * k;
+        for (const LineItem &item : placed.line.items) {
+            if (item.kind != LineItem::Kind::Word || item.hyphens.isEmpty())
+                continue;
+            const LineBuilder &b = item.builder ? *item.builder : *placed.builder;
+            for (const LineItem::Hyphen &h : item.hyphens) {
+                const double x = page.left() + spToBp(placed.left + item.x + b.offset(item.text, h.offset)) * k;
+                const QPolygonF mark({QPointF(x, baseline + 1), QPointF(x + 3, baseline + 6), QPointF(x - 3, baseline + 6)});
+                p.setPen(Qt::NoPen);
+                p.setBrush(QColor(0, 122, 255));
+                p.drawPolygon(mark);
+                m_hyphenHits.append({QRectF(x - 5, baseline - 2, 10, 10), placed.paragraphStart + item.start + h.offset});
+            }
         }
     }
 
@@ -299,6 +324,12 @@ bool PageCanvas::invisiblesClick(const QPointF &point)
             return true;
         }
     }
+    for (const IndexHit &hit : std::as_const(m_hyphenHits)) {
+        if (hit.rect.contains(point)) {
+            showHyphenation(hit.character);
+            return true;
+        }
+    }
     for (const BraceHit &hit : std::as_const(m_braceHits)) {
         if (hit.rect.adjusted(-2, 0, 2, 0).contains(point)) {
             m_anchor = hit.from;
@@ -331,4 +362,32 @@ void PageCanvas::editIndexEntry(int c)
     m_anchor = c;
     m_caret = c + 1;
     edit(tr("Remove Index Entry"), false, [](TextEditor &editor) { return editor.deleteSelection(); });
+}
+
+void PageCanvas::showHyphenation(int position)
+{
+    // The word around the place: the letters on either side of it.
+    const QString &text = m_file.text;
+    int at = position >= 0 ? position : std::min(m_caret, m_anchor);
+    int from = std::clamp(at, 0, int(text.size())), to = from;
+    while (from > 0 && text[from - 1].isLetter())
+        --from;
+    while (to < text.size() && text[to].isLetter())
+        ++to;
+    const QString word = text.mid(from, to - from);
+    if (word.size() < 2) {
+        QApplication::beep();
+        return;
+    }
+    HyphenationDialog dialog(word, Hyphenator::shared(), window());
+    if (dialog.exec() != QDialog::Accepted)
+        return;
+    // Every document's lines, broken again with the new exceptions.
+    for (QWidget *widget : QApplication::allWidgets()) {
+        // qobject_cast: a checked downcast, as -isKindOfClass: and a cast in Objective-C.
+        if (PageCanvas *canvas = qobject_cast<PageCanvas *>(widget)) {
+            canvas->layOut(canvas->m_file);
+            canvas->update();
+        }
+    }
 }
