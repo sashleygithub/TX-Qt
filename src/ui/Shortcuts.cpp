@@ -106,6 +106,13 @@ QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl)
         {tr("Start Main Matter Here"),
          tr("A new page, numbered 1 in arabic (front matter before it as Headers and Footers says, e.g. roman)")},
     }});
+    sections.append({tr("Books"), {
+        {tr("A folder"), tr("One folder per book, with a file named book.tx listing its files, one per line")},
+        {"\\tableofcontents", tr("A line in book.tx: the table of contents goes there")},
+        {"\\printindex", tr("A line in book.tx: the index goes there")},
+        {tr("Include Chapter File\u2026"), tr("In book.tx: add files\u2019 names to the list")},
+        {tr("Export Book as PDF\u2026"), tr("In book.tx: the whole book, Chicago style")},
+    }});
     sections.append({tr("Headers and Footers"), {
         {tr("Document menu"), tr("Headers and Footers…: left, center and right parts of each")},
         {"\\thepage", tr("The page number, typed in any part (or Insert)")},

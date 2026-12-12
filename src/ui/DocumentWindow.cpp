@@ -8,7 +8,9 @@
 #include "ui/PageSettingsDialog.h"
 #include "ui/HeadersFootersDialog.h"
 #include "ui/HeadingStyleDialog.h"
+#include "model/Book.h"
 #include "model/PlainText.h"
+#include "model/TextEditor.h"
 #include "ui/Menus.h"
 #include "ui/PageCanvas.h"
 #include "ui/RecentFiles.h"
@@ -49,7 +51,10 @@ DocumentWindow::DocumentWindow(QWidget *parent)
     // Qt idiom: connect(sender, signal, receiver, slot-or-lambda). When the document
     // is saved or edited, the title shows it.
     connect(m_document, &Document::modifiedChanged, this, &QWidget::setWindowModified);
-    connect(m_document, &Document::pathChanged, this, [this] { updateTitle(); });
+    connect(m_document, &Document::pathChanged, this, [this] {
+        updateTitle();
+        numberAsInBook();
+    });
 
     Menus::build(menuBar(), this);
     // F3 switches between Fit Page and Fit Width: no menu item, as in the Swift TX, so a
@@ -505,4 +510,96 @@ void DocumentWindow::exportAsText()
 void DocumentWindow::print()
 {
     m_canvas->print(documentName());
+}
+
+bool DocumentWindow::isBook() const
+{
+    return Book::isBookFile(m_document->path());
+}
+
+// A chapter file of a book: its chapters numbered from where it stands in the book
+// (B, listed after A, is chapter 2). Looked at when the file is opened or saved.
+void DocumentWindow::numberAsInBook()
+{
+    const QString path = m_document->path();
+    m_canvas->setBookNumbering(path.isEmpty() || isBook() ? 0 : Book::chaptersBefore(path).value_or(0), QString());
+}
+
+// Edit > Include Chapter File… (in a book's file, book.tx): choose TX documents in the
+// book's folder; their names go in as lines of the list at the insertion point.
+void DocumentWindow::includeChapterFile()
+{
+    const QString bookPath = m_document->path();
+    if (!isBook()) {
+        QMessageBox::information(this, tr("Include Chapter File"),
+                                 tr("Chapter files are included in a book\u2019s file: a TX document named "
+                                    "\u201Cbook\u201D in the book\u2019s folder, listing its files one per line."));
+        return;
+    }
+    const QStringList files = QFileDialog::getOpenFileNames(
+        this, tr("Choose the files to include in the book, from the book\u2019s folder"),
+        QFileInfo(bookPath).absolutePath(), tr("TX documents (*.tx)"));
+    QStringList names;
+    for (const QString &f : files) {
+        if (QFileInfo(f).canonicalFilePath() != QFileInfo(bookPath).canonicalFilePath())
+            names.append(Book::pathFor(f, bookPath));
+    }
+    if (names.isEmpty())
+        return;
+    m_canvas->insertLines(names, tr("Include Chapter File"));
+}
+
+// File > Export Book as PDF… (in book.tx): the whole book, set as one text with the
+// book file's settings, as the Chicago Manual of Style lays a book out: left and right
+// pages with mirrored margins; front matter numbered in roman numerals and the main
+// matter in arabic from 1; the contents, each chapter and the index opening on a right
+// page (unless Document Settings says otherwise), with a blank left page before them
+// if need be.
+void DocumentWindow::exportBookAsPdf()
+{
+    const QString bookPath = m_document->path();
+    if (!isBook()) {
+        QMessageBox::information(this, tr("Export Book as PDF"),
+                                 tr("Export Book as PDF works in a book\u2019s file: a TX document named "
+                                    "\u201Cbook\u201D in the book\u2019s folder, listing its files one per line."));
+        return;
+    }
+    const QString folder = QFileInfo(bookPath).absolutePath();
+    const QString bookCanonical = QFileInfo(bookPath).canonicalFilePath();
+    const Book::Assembled book = Book::assemble(
+        m_document->file().text, m_document->file().settings,
+        [&](const QString &line) -> std::optional<Book::Chapter> {
+            const std::optional<QString> name = Book::fileName(line, folder);
+            const QString path = name ? QDir(folder).filePath(*name) : QString();
+            if (!name || QFileInfo(path).canonicalFilePath() == bookCanonical)
+                return std::nullopt;
+            return Book::load(path);
+        });
+    if (!book.missing.isEmpty()) {
+        QMessageBox box(QMessageBox::Warning, tr("Export Book as PDF"),
+                        tr("Some lines of the book name no file in its folder"), QMessageBox::Ok, this);
+        box.setInformativeText(book.missing.join('\n') + "\n\n" + tr("Correct them (or remove them), then export again."));
+        box.exec();
+        return;
+    }
+    TXFile file = book.file;
+    bool hasMainMatter = false;
+    for (const ParagraphStyle &o : file.paragraphs)
+        hasMainMatter = hasMainMatter || (o && o->mainMatter == true);
+    file.settings = Book::bookSettings(file.settings, hasMainMatter);
+    QString path = QFileDialog::getSaveFileName(this, tr("Export Book as PDF"),
+                                                QDir(folder).filePath(QDir(folder).dirName() + ".pdf"),
+                                                tr("PDF documents (*.pdf)"));
+    if (path.isEmpty())
+        return;
+    if (!path.endsWith(".pdf", Qt::CaseInsensitive))
+        path += ".pdf";
+    PageCanvas pages;                          // never shown: only laid out and drawn
+    pages.setBookNumbering(0, tr("Contents"));
+    pages.layOut(file);
+    if (!pages.writePdf(path, QDir(folder).dirName()) || !QFileInfo::exists(path)) {
+        showError(tr("The PDF could not be written."), path);
+        return;
+    }
+    QDesktopServices::openUrl(QUrl::fromLocalFile(path));
 }

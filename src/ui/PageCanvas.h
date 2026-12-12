@@ -64,6 +64,12 @@ public:
     QString selectedPlainText() const;
     // Edit > Insert Footnote… and Insert Marginal Note…: the dialog, then the mark.
     void insertNote(bool margin);
+    // Lay out a text and settings (the document's, or a whole book's for Export Book
+    // as PDF, on a canvas never shown).
+    void layOut(const TXFile &file);
+    // A book's chapter numbers and contents title (see Typesetter::setChaptersBefore):
+    // set, and the pages laid out again.
+    void setBookNumbering(int chaptersBefore, const QString &contentsTitle);
     // File > Export as PDF (false if there was nothing to write) and Print
     // (PageCanvasPrint.cpp). `title` is the document's name.
     bool writePdf(const QString &path, const QString &title);
@@ -78,6 +84,7 @@ public:
     void shiftCharacters(int raise, int kern);       // Format > Position, a twentieth of an em
     void resetPosition();
     void insertLogo(const QString &logo);            // "TeX", "LaTeX" or "TX"
+    void insertLines(const QStringList &lines, const QString &title);
     // Edit > Insert Table of Contents, Insert Index, and Insert Index Entry….
     void insertContents(bool index);
     void insertIndexEntry();
@@ -212,8 +219,7 @@ private:
     QList<ParagraphButton> paragraphButtons() const;
     void drawPageButton(QPainter &p, int page);
 
-    // Laying out (the document's text and settings) and finding things on the pages.
-    void layOut(const TXFile &file);
+    // Finding things on the pages.
     int lineOf(int position) const;                  // the line the insertion point at `position` is on
     Scaled xOf(int position, const Typesetter::PlacedLine &line) const;   // from the line's column
     int positionAtX(Scaled x, const Typesetter::PlacedLine &line) const;

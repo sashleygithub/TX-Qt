@@ -4,6 +4,10 @@
 #include "model/Find.h"
 #include "model/PaperSize.h"
 #include "model/PlainText.h"
+#include "model/Book.h"
+#include <QDir>
+#include <QFile>
+#include <QTemporaryDir>
 #include "model/TXFile.h"
 
 #include <QJsonArray>
@@ -26,6 +30,7 @@ private slots:
     void swiftFile();
     void find();
     void plainText();
+    void book();
 };
 
 static const Scaled pt = kSpPerPoint;
@@ -284,6 +289,63 @@ void TestModel::plainText()
     QCOMPARE(file.settings.fontName, QString("CourierNewPSMT"));
     QCOMPARE(file.settings.alignment, Alignment::RaggedRight);
     QCOMPARE(file.text, QString("x"));
+}
+
+// A book: book.tx lists its files; Export Book as PDF sets them as one text.
+void TestModel::book()
+{
+    QVERIFY(Book::isBookFile("/x/Book.tx"));
+    QVERIFY(!Book::isBookFile("/x/chapter.tx"));
+    QCOMPARE(Book::pathFor("/a/b/c.tx", "/a/b/book.tx"), QString("c.tx"));
+    QCOMPARE(Book::pathFor("/a/d/c.tx", "/a/b/book.tx"), QString("/a/d/c.tx"));
+
+    // Two chapter files: A has one chapter, B two (one of them unnumbered).
+    QTemporaryDir dir;
+    auto write = [&](const QString &name, const TXFile &file) {
+        QFile out(QDir(dir.path()).filePath(name));
+        QVERIFY(out.open(QIODevice::WriteOnly));
+        out.write(file.toBytes());
+    };
+    ParagraphOverrides chapter;
+    chapter.heading = HeadingStyle::firstSection;
+    ParagraphOverrides unnumbered = chapter;
+    unnumbered.unnumbered = true;
+    TXFile a;
+    a.text = "Alpha\nText of A";
+    a.paragraphs = {chapter};
+    CharacterOverrides bold;
+    bold.bold = true;
+    a.styles = CharStyles(a.text.size());
+    a.styles[6] = bold;                                   // the T of "Text"
+    write("a.tx", a);
+    TXFile b;
+    b.text = "Beta\nPreface\nText of B";
+    b.paragraphs = {chapter, unnumbered};
+    write("b.tx", b);
+    TXFile list;
+    list.text = "\\tableofcontents\na\nb.tx\nmissing\n\\printindex";
+    write("book.tx", list);
+
+    const Book::Assembled book = Book::assemble(list.text, list.settings, [&](const QString &line) {
+        const std::optional<QString> name = Book::fileName(line, dir.path());
+        return name ? Book::load(QDir(dir.path()).filePath(*name)) : std::nullopt;
+    });
+    QCOMPARE(book.missing, QStringList{"missing"});
+    QCOMPARE(book.file.text, QString("\nAlpha\nText of A\nBeta\nPreface\nText of B\n"));
+    QCOMPARE(book.file.styles.size(), book.file.text.size());
+    QCOMPARE(book.file.styles[1 + 6], CharStyle(bold));    // A's styles moved along with it
+    QVERIFY(book.file.paragraphs[0]->contents == true);
+    QVERIFY(book.file.paragraphs[1]->include == QString("a"));
+    QVERIFY(book.file.paragraphs[1]->mainMatter == true);  // the first chapter starts the main matter
+    QVERIFY(book.file.paragraphs[3]->include == QString("b.tx"));
+    QVERIFY(book.file.paragraphs[6]->printIndex == true);
+    const DocumentSettings settings = Book::bookSettings(book.file.settings, true);
+    QVERIFY(settings.mirrorMargins);
+    QVERIFY(settings.headers.twoSided && settings.headers.roman);
+
+    // B opened on its own goes on from A's one chapter.
+    QCOMPARE(Book::chaptersBefore(QDir(dir.path()).filePath("b.tx")), std::optional<int>(1));
+    QCOMPARE(Book::chaptersBefore(QDir(dir.path()).filePath("a.tx")), std::optional<int>(0));
 }
 
 QTEST_GUILESS_MAIN(TestModel)

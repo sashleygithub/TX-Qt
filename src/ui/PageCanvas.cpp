@@ -49,6 +49,13 @@ void PageCanvas::layOut(const TXFile &file)
     update();
 }
 
+void PageCanvas::setBookNumbering(int chaptersBefore, const QString &contentsTitle)
+{
+    m_typesetter.setChaptersBefore(chaptersBefore);
+    m_typesetter.setContentsTitle(contentsTitle);
+    layOut(m_file);
+}
+
 QStringList PageCanvas::loremIpsum()
 {
     return {

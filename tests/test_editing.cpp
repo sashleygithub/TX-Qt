@@ -20,6 +20,7 @@ private slots:
     void characterSettings();
     void contents();
     void breaksAndMainMatter();
+    void includeLines();
 };
 
 namespace {
@@ -251,4 +252,14 @@ void TestEditing::breaksAndMainMatter()
     QVERIFY(h.setMainMatter(true));
     QVERIFY(!file.paragraphs[0]);
     QVERIFY(file.paragraphs[1]->mainMatter == true);
+}
+
+// Edit > Include Chapter File: names as lines of the list, typed as they are.
+void TestEditing::includeLines()
+{
+    TXFile file;
+    file.text = "\\tableofcontents\nintro";
+    TextEditor e(file, 19, 19);                 // in the middle of "intro", after "in"
+    e.insertLines({"don't--stop.tx", "two.tx"});
+    QCOMPARE(file.text, QString("\\tableofcontents\nin\ndon't--stop.tx\ntwo.tx\ntro"));
 }

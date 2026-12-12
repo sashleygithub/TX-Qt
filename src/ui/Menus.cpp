@@ -133,7 +133,8 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     add(file, QObject::tr("Import Text…"), {}, [] { Application::instance()->importText(); });
     add(file, QObject::tr("Export as Text…"), {}, [window] { window->exportAsText(); });
     add(file, QObject::tr("Export as PDF…"), {}, [window] { window->exportAsPdf(); });
-    add(file, QObject::tr("Export Book as PDF…"));
+    QAction *exportBook = add(file, QObject::tr("Export Book as PDF…"), {}, [window] { window->exportBookAsPdf(); });
+    QObject::connect(file, &QMenu::aboutToShow, exportBook, [exportBook, window] { exportBook->setEnabled(window->isBook()); });
     file->addSeparator();
     add(file, QObject::tr("Print…"), QKeySequence::Print, [window] { window->print(); });
 
@@ -188,7 +189,8 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     add(edit, QObject::tr("Insert Footnote…"), key(Qt::Key_F7), [window] { window->canvas()->insertNote(false); });
     add(edit, QObject::tr("Insert Marginal Note…"), key(Qt::Key_F8), [window] { window->canvas()->insertNote(true); });
     edit->addSeparator();
-    add(edit, QObject::tr("Include Chapter File…"));
+    QAction *include = add(edit, QObject::tr("Include Chapter File…"), {}, [window] { window->includeChapterFile(); });
+    QObject::connect(edit, &QMenu::aboutToShow, include, [include, window] { include->setEnabled(window->isBook()); });
     add(edit, QObject::tr("Start Main Matter Here"), {}, [window] { window->canvas()->toggleMainMatter(); });
     edit->addSeparator();
     add(edit, QObject::tr("Insert Line Break"), key(Shift, Qt::Key_Return),

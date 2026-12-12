@@ -79,6 +79,9 @@ public:
     // Edit > Start Main Matter Here: on the insertion point's paragraph (and no other),
     // or on none. False if nothing changed.
     bool setMainMatter(bool on);
+    // Edit > Include Chapter File: each line a paragraph of its own at the insertion
+    // point, as typed (no curly quotes or dashes made).
+    void insertLines(const QStringList &lines);
     // Whether paragraph p is a table of contents or an index (nothing can be typed in it).
     bool isContents(int p) const;
 

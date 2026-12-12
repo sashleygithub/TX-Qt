@@ -483,3 +483,19 @@ bool TextEditor::setMainMatter(bool on)
     }
     return changed;
 }
+
+void TextEditor::insertLines(const QStringList &lines)
+{
+    if (lines.isEmpty())
+        return;
+    deleteSelection();
+    if (m_caret > 0 && at(m_caret - 1) != '\n')
+        insertCharacter('\n', std::nullopt);
+    for (int i = 0; i < lines.size(); ++i) {
+        for (QChar c : lines[i])
+            insertCharacter(c, std::nullopt);
+        if (i < lines.size() - 1 || (m_caret < m_file.text.size() && at(m_caret) != '\n'))
+            insertCharacter('\n', std::nullopt);
+    }
+    matchParagraphs();
+}

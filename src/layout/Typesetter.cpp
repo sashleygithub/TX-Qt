@@ -757,8 +757,11 @@ void Typesetter::layOut(const TXFile &file)
         QList<PagePlace> places;
         for (int attempt = 0; attempt < 4; ++attempt) {
             options.lineHsizes = widths.size() > 1 ? widths : QList<Scaled>();
-            if (ownStyle && ownStyle->contents == true)
+            if (ownStyle && ownStyle->contents == true) {
                 lines = contentsLines(paragraphs, numbers, widths[0], paragraphBuilder);
+                if (!m_contentsTitle.isEmpty())
+                    lines = titleLines(m_contentsTitle, widths[0], paragraphBuilder) + lines;
+            }
             else if (ownStyle && ownStyle->printIndex == true)
                 lines = indexLines(widths[0], paragraphBuilder, spacing, spot.page, file.styles);
             else
@@ -988,6 +991,7 @@ QStringList Typesetter::headingNumbers(const QStringList &paragraphs) const
     for (int p = 0; p < paragraphs.size(); ++p)
         hasChapters = hasChapters || level(p) == first;
     QList<int> counters(HeadingStyle::levels - first + 1, 0);
+    counters[0] = m_chaptersBefore;          // a chapter file of a book goes on from the chapters before it
     QStringList numbers;
     for (int p = 0; p < paragraphs.size(); ++p) {
         const int l = level(p);

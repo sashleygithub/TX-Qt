@@ -55,6 +55,13 @@ public:
     // Lays out the document: the lines, on as many pages as they need.
     void setFile(const TXFile &file);
 
+    // Set before setFile. A chapter file of a book opened on its own: how many chapters
+    // come before it in the book, so its chapters are numbered as in the book (see
+    // Book::chaptersBefore). A title set above the table of contents ("Contents" in
+    // a book), or none.
+    void setChaptersBefore(int count) { m_chaptersBefore = count; }
+    void setContentsTitle(const QString &title) { m_contentsTitle = title; }
+
     const QList<PlacedLine> &lines() const { return m_lines; }
     int pageCount() const { return m_pageCount; }
 
@@ -186,6 +193,8 @@ private:
     QList<ParagraphStyle> m_paragraphs;
     QList<PlacedLine> m_lines;
     int m_pageCount = 1;
+    int m_chaptersBefore = 0;
+    QString m_contentsTitle;
     QStringList m_substitutions;
     QList<NoteLine> m_footnoteLines, m_marginLines;
     QList<Rule> m_footnoteRules;

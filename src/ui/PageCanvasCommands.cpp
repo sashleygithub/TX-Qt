@@ -233,3 +233,12 @@ void PageCanvas::insertLogo(const QString &logo)
         return true;
     });
 }
+
+// Edit > Include Chapter File: the files' names as lines of a book's list.
+void PageCanvas::insertLines(const QStringList &lines, const QString &title)
+{
+    edit(title, false, [&lines](TextEditor &e) {
+        e.insertLines(lines);
+        return true;
+    });
+}

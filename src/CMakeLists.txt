@@ -35,6 +35,7 @@ qt_add_library(txcore STATIC
     model/TextEditor.cpp     model/TextEditor.h
     model/Find.cpp           model/Find.h
     model/PlainText.cpp      model/PlainText.h
+    model/Book.cpp           model/Book.h
     layout/Typesetter.cpp    layout/Typesetter.h
 
     # A document and its undo history use no widgets, so they are here too, where the
