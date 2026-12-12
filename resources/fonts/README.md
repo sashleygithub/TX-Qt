@@ -10,6 +10,11 @@ the same lines, on the Mac, Linux and Windows.
 | texgyreheros-*.otf | TeX Gyre Heros | Helvetica | GUST Font License |
 | texgyrecursor-*.otf | TeX Gyre Cursor | Courier | GUST Font License |
 | lmroman10-*.otf | Latin Modern Roman | Computer Modern (TeX's own) | GUST Font License |
+| latinmodern-math.otf | Latin Modern Math | TeX's math fonts (cmmi, cmsy, cmex) | GUST Font License |
+| texgyretermes-math.otf, texgyrepagella-math.otf | TeX Gyre Termes Math, Pagella Math | math to go with Times and Palatino | GUST Font License |
+
+The math fonts carry an OpenType MATH table, which TX's formulas are set from
+(layout/MathFont.h). They aren't offered for text.
 
 TeX Gyre: Copyright (C) 2006-2018 Bogusław Jackowski and Janusz M. Nowacki.
 Latin Modern: Copyright (C) 2003-2009 Bogusław Jackowski and Janusz M. Nowacki.

@@ -19,6 +19,7 @@
 #include <optional>
 
 struct Footnote;
+struct MathFormula;
 
 // Settings that a run of characters may have differently from its paragraph.
 // Bold and italic are kept as LaTeX keeps them (\textit asks for the italic of
@@ -41,6 +42,8 @@ struct CharacterOverrides
     // shared_ptr<const ...>: shared, never changed, freed with its last owner.
     std::shared_ptr<const Footnote> footnote;
     std::shared_ptr<const Footnote> marginNote;
+    // A formula (TeX's $...$ or $$...$$), on the character that stands for it.
+    std::shared_ptr<const MathFormula> math;
 
     bool isEmpty() const;
     bool operator==(const CharacterOverrides &other) const;

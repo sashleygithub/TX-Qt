@@ -87,6 +87,11 @@ public:
     // The type of a footnote mark's number: the paragraph's type at seven
     // tenths of `size` (LaTeX's \textsuperscript{\normalfont 1}).
     LineBuilderPtr footnoteMarkBuilder(const LineBuilder &paragraph, Scaled size);
+    // A formula set in the math font that goes with `family`, at `size` (remembered).
+    MathBoxPtr mathBox(const MathFormula &formula, const QString &family, Scaled size);
+    // Whether a paragraph is a displayed formula ($$...$$): its one character a formula
+    // in display style.
+    static bool isDisplayMath(const QString &paragraph, int start, const CharStyles &styles);
     // Footnotes are set in the footnote size: four fifths of the document's type and
     // of its line spacing (LaTeX's \footnotesize, 8pt on 9.5pt in a 10pt document).
     Scaled footnoteSize() const { return m_settings.fontSize * 4 / 5; }
@@ -206,4 +211,5 @@ private:
     QHash<int, int> m_contentsPages, m_indexPages;
     std::optional<int> m_indexStartPage;              // page * 1000 + column: its footnotes' height
     QHash<QString, LineBuilderPtr> m_builders;     // as an NSDictionary of builders by a key string
+    QHash<QString, MathBoxPtr> m_mathBoxes;        // formulas set, by their LaTeX, font and size
 };

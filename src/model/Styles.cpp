@@ -1,6 +1,7 @@
 #include "model/Styles.h"
 
 #include "model/Json.h"
+#include "model/Math.h"
 
 #include <QJsonArray>
 #include <QTextBoundaryFinder>
@@ -129,7 +130,7 @@ bool CharacterOverrides::isEmpty() const
     return !fontName && !fontSize && !bold && !italic && (!caps || *caps == Caps::Normal)
            && underline != true && strikethrough != true && !boxWidth
            && raise.value_or(0) == 0 && kern.value_or(0) == 0
-           && !indexEntry && !footnote && !marginNote;
+           && !indexEntry && !footnote && !marginNote && !math;
 }
 
 bool CharacterOverrides::operator==(const CharacterOverrides &o) const
@@ -137,18 +138,20 @@ bool CharacterOverrides::operator==(const CharacterOverrides &o) const
     return fontName == o.fontName && fontSize == o.fontSize && bold == o.bold && italic == o.italic
            && caps == o.caps && underline == o.underline && strikethrough == o.strikethrough
            && boxWidth == o.boxWidth && raise == o.raise && kern == o.kern && indexEntry == o.indexEntry
-           && sameNote(footnote, o.footnote) && sameNote(marginNote, o.marginNote);
+           && sameNote(footnote, o.footnote) && sameNote(marginNote, o.marginNote)
+           && (math == o.math || (math && o.math && *math == *o.math));
 }
 
 std::optional<CharacterOverrides> CharacterOverrides::contentOnly() const
 {
-    if (!boxWidth && !indexEntry && !footnote && !marginNote)
+    if (!boxWidth && !indexEntry && !footnote && !marginNote && !math)
         return std::nullopt;
     CharacterOverrides o;
     o.boxWidth = boxWidth;
     o.indexEntry = indexEntry;
     o.footnote = footnote;
     o.marginNote = marginNote;
+    o.math = math;
     return o;
 }
 
@@ -159,6 +162,7 @@ std::optional<CharacterOverrides> CharacterOverrides::withoutContent() const
     o.indexEntry.reset();
     o.footnote.reset();
     o.marginNote.reset();
+    o.math.reset();
     if (o.isEmpty())
         return std::nullopt;
     return o;
@@ -183,6 +187,15 @@ QJsonObject CharacterOverrides::toJson() const
         o.insert("footnote", noteToJson(footnote));
     if (marginNote)
         o.insert("marginNote", noteToJson(marginNote));
+    // A formula as LaTeX: {"tex": "\\sqrt[3]{x}", "display": true}. (The Swift TX
+    // doesn't know it, and shows nothing for the formula's character.)
+    if (math) {
+        QJsonObject m;
+        m.insert("tex", math->toTeX());
+        if (math->display)
+            m.insert("display", true);
+        o.insert("math", m);
+    }
     return o;
 }
 
@@ -203,6 +216,11 @@ CharacterOverrides CharacterOverrides::fromJson(const QJsonObject &o)
     c.indexEntry = Json::strings(o, "indexEntry");
     c.footnote = noteFromJson(o.value("footnote"));
     c.marginNote = noteFromJson(o.value("marginNote"));
+    if (o.value("math").isObject()) {
+        const QJsonObject m = o.value("math").toObject();
+        c.math = std::make_shared<const MathFormula>(
+            MathFormula::fromTeX(m.value("tex").toString(), m.value("display").toBool()));
+    }
     return c;
 }
 

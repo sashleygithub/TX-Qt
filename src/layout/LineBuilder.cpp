@@ -162,7 +162,8 @@ int LineBuilder::characters(const QString &word, Scaled nearestTo) const
 // MARK: - The horizontal list
 
 QList<LineItem> LineBuilder::items(const QString &text, bool justified,
-                                   const QList<LineBuilderPtr> &fonts, bool hyphenate) const
+                                   const QList<LineBuilderPtr> &fonts, bool hyphenate,
+                                   const QHash<int, MathBoxPtr> &maths) const
 {
     QList<LineItem> items;
     int spaceFactor = 1000;               // new_graf
@@ -235,6 +236,15 @@ QList<LineItem> LineBuilder::items(const QString &text, bool justified,
         } else if (ch == indexMark || ch == marginMark) {
             finishWord();
             addSpace(LineItem::Kind::HBox, 0);        // a \write: the space factor stays
+        } else if (ch == mathMark) {
+            // A formula: one box, as TeX's math in a paragraph becomes (with no
+            // \mathsurround). TeX could break a line after a + or = in it; TX keeps
+            // it whole for now.
+            finishWord();
+            const MathBoxPtr box = maths.value(position);
+            addSpace(LineItem::Kind::Math, box ? box->width : 0);
+            items.last().math = box;
+            spaceFactor = 1000;
         } else if (ch == footnoteMark) {
             finishWord();
             addSpace(LineItem::Kind::HBox, f.m_spec.boxWidth);   // LaTeX keeps the space factor too
@@ -399,6 +409,7 @@ LineBuilder::Widest LineBuilder::widestUnbreakable(const QString &text) const
             case LineItem::Kind::DropCap:
             case LineItem::Kind::Label:
             case LineItem::Kind::HBox:
+            case LineItem::Kind::Math:
                 run += item.width;
                 break;
             case LineItem::Kind::Indent:
@@ -464,7 +475,7 @@ QList<BuiltLine> LineBuilder::breakLines(const QString &text, Scaled hsize, cons
     }
 
     const bool justified = options.alignment == Alignment::Justified;
-    QList<LineItem> items = this->items(text, justified, options.fonts, options.hyphenate);
+    QList<LineItem> items = this->items(text, justified, options.fonts, options.hyphenate, options.maths);
     if (options.dropCap) {
         if (std::optional<Scaled> made = makeDropCap(*options.dropCap, items)) {
             indents.firstLine = 0;        // the initial takes the indent's place, as with lettrine
@@ -528,6 +539,7 @@ QList<BuiltLine> LineBuilder::breakLines(const QString &text, Scaled hsize, cons
         case LineItem::Kind::Label:
         case LineItem::Kind::HBox:
         case LineItem::Kind::Leaders:
+        case LineItem::Kind::Math:
             node.type = TX_NODE_BOX;
             node.width = item.width;
             break;
@@ -753,6 +765,11 @@ BuiltLine LineBuilder::pack(const QList<LineItem> &items, int i, bool isLast, Sc
         hangs(items, left, right);
     BuiltLine line = setLine(items, i, isLast, hsize, indents, alignment, left, right);
     for (const LineItem &item : items) {
+        if (item.kind == LineItem::Kind::Math && item.math) {
+            line.height = std::max(line.height, item.math->height);
+            line.depth = std::max(line.depth, item.math->depth);
+            continue;
+        }
         if (item.kind != LineItem::Kind::Word && item.kind != LineItem::Kind::Label)
             continue;
         const FontShaper::HeightDepth hd = (item.builder ? *item.builder : *this).heightDepth(item.text);
@@ -1045,7 +1062,7 @@ QList<BuiltLine> LineBuilder::evenLastTwo(const QList<BuiltLine> &lines, const Q
         return lines;
     const int from = lines[n - 2].start;
     QList<LineItem> tail;
-    for (const LineItem &item : items(text, false, options.fonts, false))
+    for (const LineItem &item : items(text, false, options.fonts, false, options.maths))
         if (item.start >= from)
             tail.append(item);
     if (n == 2 && options.label)

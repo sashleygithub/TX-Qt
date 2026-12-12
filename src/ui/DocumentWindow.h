@@ -11,6 +11,7 @@ class Document;
 class QDialog;
 class PageCanvas;
 class QScrollArea;
+class QToolButton;
 
 class DocumentWindow : public QMainWindow
 {
@@ -57,9 +58,12 @@ public slots:
 
 protected:
     void closeEvent(QCloseEvent *event) override;    // windowShouldClose: in Cocoa
+    void changeEvent(QEvent *event) override;        // here: the window coming to the front
 
 private:
     void updateTitle();
+    // The red light on the toolbar while math mode is on, and the symbol palette.
+    void showMathMode(bool on, bool display);
     QString documentName() const;      // the file's name without .tx, or "Untitled"
     void numberAsInBook();             // a chapter file: its chapters numbered as in its book
     // Ask where to export (`suffix` "pdf"), beside the document; empty on Cancel.
@@ -73,4 +77,5 @@ private:
     Document *m_document = nullptr;     // C++11: a member's starting value, written where it is declared
     QScrollArea *m_scroll = nullptr;
     PageCanvas *m_canvas = nullptr;
+    QToolButton *m_mathLight = nullptr;
 };

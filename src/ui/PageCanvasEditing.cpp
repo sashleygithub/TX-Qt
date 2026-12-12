@@ -51,6 +51,7 @@ void PageCanvas::setDocument(Document *document)
         const int size = int(m_file.text.size());
         m_caret = std::min(m_caret, size);
         m_anchor = std::min(m_anchor, size);
+        checkMathMode();
         update();
     });
     layOut(document->file());
@@ -176,6 +177,11 @@ QRectF PageCanvas::lineRect(const Typesetter::PlacedLine &l, Scaled x0, Scaled x
 
 QRectF PageCanvas::caretRect() const
 {
+    if (m_math) {
+        const QRectF r = mathCaretRect();
+        if (!r.isEmpty())
+            return r;
+    }
     const QList<Typesetter::PlacedLine> &lines = m_typesetter.lines();
     if (lines.isEmpty())
         return QRectF();
@@ -214,7 +220,10 @@ void PageCanvas::drawSelection(QPainter &p, double k)
 
 void PageCanvas::drawCaret(QPainter &p, double k)
 {
-    Q_UNUSED(k);
+    if (m_math) {
+        drawMathEditing(p, k);
+        return;
+    }
     if (!hasFocus() || hasSelection())
         return;
     const QRectF r = caretRect();
@@ -324,6 +333,16 @@ int PageCanvas::wordBoundary(int position, bool forward) const
 
 void PageCanvas::keyPressEvent(QKeyEvent *event)
 {
+    // Math mode has keys of its own (PageCanvasMath.cpp); $ starts it, as in TeX.
+    if (m_math) {
+        if (!mathKeyPress(event))
+            QWidget::keyPressEvent(event);
+        return;
+    }
+    if (event->text() == "$" && !(event->modifiers() & (Qt::ControlModifier | Qt::MetaModifier))) {
+        toggleMathMode();
+        return;
+    }
     const QList<Typesetter::PlacedLine> &lines = m_typesetter.lines();
     const int from = std::min(m_caret, m_anchor), to = std::max(m_caret, m_anchor);
     const QString &text = m_file.text;
@@ -448,6 +467,24 @@ void PageCanvas::mousePressEvent(QMouseEvent *event)
         return;
     setFocus();
     m_goalX = -1;
+    // A click in a formula: math mode, with the insertion point there. Anywhere else
+    // ends math mode.
+    MathPlace place;
+    if (const int formula = mathAt(event->position(), &place); formula >= 0) {
+        if (m_math && m_math->character == formula) {
+            m_math->place = place;
+            m_math->command.clear();
+            showCaret();
+        } else {
+            m_math.reset();
+            enterMath(formula, place);
+        }
+        return;
+    }
+    if (m_math) {
+        m_math.reset();
+        emit mathModeChanged(false, false);
+    }
     // A third click: the paragraph.
     if (m_doubleClickTime.isValid() && m_doubleClickTime.elapsed() < QApplication::doubleClickInterval()
         && (event->position() - m_doubleClickAt).manhattanLength() < 6) {
@@ -563,6 +600,12 @@ void PageCanvas::inputMethodEvent(QInputMethodEvent *event)
 {
     m_preedit = event->preeditString();
     const QString commit = event->commitString();
+    if (m_math) {
+        m_preedit.clear();
+        if (!commit.isEmpty())
+            mathTyped(commit);
+        return;
+    }
     // The Mac's accent menu (holding a letter down) replaces the letter just typed.
     if (event->replacementLength() > 0) {
         m_anchor = std::max(0, m_caret + event->replacementStart());

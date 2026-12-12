@@ -17,6 +17,7 @@
 
 #include "engine/Units.h"
 #include "layout/FontShaper.h"
+#include "layout/MathLayout.h"
 #include "model/Types.h"
 
 #include <QList>
@@ -50,6 +51,7 @@ struct LineItem
         Label,          // a heading's number and the \quad after it (`text`)
         HBox,           // TeX's \hbox to 1in{}: an empty box of a set width
         Leaders,        // dots to the page number in a table of contents
+        Math,           // a formula, set as one box (`math`)
     };
 
     // A possible hyphen in a word: after `offset` units of it, whose first `offset`
@@ -73,6 +75,7 @@ struct LineItem
     // characters with their own font or size. nullptr means the paragraph's.
     LineBuilderPtr builder;
     QList<Hyphen> hyphens;
+    MathBoxPtr math;           // a formula's box
 
     bool isSpace() const
     {
@@ -172,6 +175,7 @@ public:
     static constexpr char16_t indexMark = u'';    // \index{...}
     static constexpr char16_t footnoteMark = u''; // \footnote{...}
     static constexpr char16_t marginMark = u'';   // \marginpar{...}
+    static constexpr char16_t mathMark = u'';     // a formula, $...$ or $$...$$
 
     static constexpr Scaled plainHfuzz = 6554;          // plain TeX's \hfuzz, 0.1pt
 
@@ -206,8 +210,10 @@ public:
     // The words and spaces of one paragraph (no "\n" in it), each at its natural width.
     // `fonts`: the builder for each character with its own font (nullptr where it uses
     // this one); empty when none has.
+    // `maths`: each formula's box, by its character's place in the paragraph.
     QList<LineItem> items(const QString &text, bool justified = false,
-                          const QList<LineBuilderPtr> &fonts = {}, bool hyphenate = true) const;
+                          const QList<LineBuilderPtr> &fonts = {}, bool hyphenate = true,
+                          const QHash<int, MathBoxPtr> &maths = {}) const;
 
     // A whole paragraph on one line, however long.
     BuiltLine build(const QString &text) const;
@@ -226,6 +232,7 @@ public:
         Indents indents;
         Alignment alignment = Alignment::RaggedRight;
         QList<LineBuilderPtr> fonts;
+        QHash<int, MathBoxPtr> maths;       // the formulas' boxes (see items)
         QList<Scaled> lineHsizes;           // each line's measure, when they differ (\parshape)
         std::optional<DropCap> dropCap;
         bool hyphenate = true;

@@ -23,9 +23,12 @@ qt_add_library(txcore STATIC
     layout/FontShaper.cpp    layout/FontShaper.h
     layout/LineBuilder.cpp   layout/LineBuilder.h
     layout/FontCatalog.cpp   layout/FontCatalog.h
+    layout/MathFont.cpp      layout/MathFont.h
+    layout/MathLayout.cpp    layout/MathLayout.h
 
     model/Types.h
     model/Json.h
+    model/Math.cpp           model/Math.h
     model/Styles.cpp         model/Styles.h
     model/HeadersFooters.cpp model/HeadersFooters.h
     model/PaperSize.cpp      model/PaperSize.h
@@ -73,6 +76,9 @@ qt_add_resources(txcore "txdata"
         ../resources/fonts/lmroman10-bold.otf
         ../resources/fonts/lmroman10-italic.otf
         ../resources/fonts/lmroman10-bolditalic.otf
+        ../resources/fonts/latinmodern-math.otf
+        ../resources/fonts/texgyretermes-math.otf
+        ../resources/fonts/texgyrepagella-math.otf
 )
 
 # Dialogs: widgets, but no window of their own, so the tests can drive them too.
@@ -107,6 +113,8 @@ qt_add_executable(TX
     ui/PageCanvasFind.cpp
     ui/PageCanvasCommands.cpp
     ui/PageCanvasPrint.cpp
+    ui/PageCanvasMath.cpp
+    ui/MathPalette.cpp       ui/MathPalette.h
     ui/FindPanel.cpp         ui/FindPanel.h
     platform/Platform.h
 )

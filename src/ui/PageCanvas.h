@@ -109,6 +109,18 @@ public:
     void changeSize(Scaled by);                      // Bigger and Smaller: a point at a time
     void removeCharacterSettings();
 
+    // Math mode (PageCanvasMath.cpp): TeX's $. In a paragraph with text, $ starts a
+    // formula in the line (TeX's $...$); in an empty paragraph, a displayed formula
+    // (TeX's $$...$$). $ again (or Escape, or Return) leaves it. Beside the formula
+    // just before or after the insertion point, $ goes back into that formula.
+    enum class MathAction { Symbol, BigOperator, BigOperatorLimits, Radical, RootWithDegree, Fraction, Superscript,
+                            Subscript };
+    bool inMathMode() const { return m_math.has_value(); }
+    bool mathIsDisplay() const;
+    void toggleMathMode();
+    // The symbol palette's buttons: a symbol or a structure at the insertion point.
+    void mathCommand(MathAction action, const MathSymbol &symbol = {});
+
     // Character Settings: what the first selected character (or the typing) is, and
     // the changes the dialog asks for. Between begin and end, every change is one step
     // for Undo; end(false) puts the characters back as they were (Cancel).
@@ -136,6 +148,8 @@ signals:
     void pageButtonClicked(int page);
     // A brace (with the invisibles shown) selected its characters: open their settings.
     void characterSettingsRequested();
+    // Math mode began or ended (the window's red light and the symbol palette follow it).
+    void mathModeChanged(bool on, bool display);
 
 public:
 
@@ -215,6 +229,32 @@ private:
     bool askLength(const QString &title, const QString &message, const QString &label, bool offerUnderline,
                    Scaled &length, bool &underline);       // the pointer's shape over a guide
     void drawDragLabel(QPainter &p);
+
+    // Math mode (PageCanvasMath.cpp).
+    struct MathEditing {
+        int character = 0;                      // the formula's character in the text
+        MathPlace place;                        // the insertion point in the formula
+        QString command;                        // a TeX name being typed: "\alph"
+    };
+    std::optional<MathEditing> m_math;
+    bool mathKeyPress(QKeyEvent *event);         // false: not for math mode (a menu's key)
+    void mathTyped(const QString &text);
+    void finishMathCommand();
+    void mathEdit(const QString &title, const std::function<bool(MathEditor &)> &change);
+    void enterMath(int character, const MathPlace &place);
+    void leaveMathMode(bool forward);
+    void checkMathMode();                        // after Undo: is the formula still there?
+    // Where a formula is drawn: its box, and its origin (left end of its baseline) in
+    // widget pixels.
+    struct MathSpot {
+        MathBoxPtr box;
+        QPointF origin;
+    };
+    std::optional<MathSpot> mathSpot(int character) const;
+    int mathAt(const QPointF &point, MathPlace *place) const;
+    QRectF mathCaretRect() const;
+    void drawMathBox(QPainter &p, const MathBox &box, const QPointF &origin, double k, bool screen, bool editing) const;
+    void drawMathEditing(QPainter &p, double k);
 
     // Each paragraph's round button, level with its first line in the left margin.
     struct ParagraphButton {

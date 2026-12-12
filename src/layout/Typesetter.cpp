@@ -73,6 +73,22 @@ QList<LineBuilderPtr> Typesetter::fonts(const DocumentSettings &paragraph, const
     return result;
 }
 
+MathBoxPtr Typesetter::mathBox(const MathFormula &formula, const QString &family, Scaled size)
+{
+    const std::shared_ptr<const MathFont> font = MathFont::forTextFamily(family);
+    const QString key = QString("%1 %2 %3 ").arg(font->familyName()).arg(size).arg(formula.display) + formula.toTeX();
+    MathBoxPtr &found = m_mathBoxes[key];
+    if (!found)
+        found = std::make_shared<const MathBox>(MathLayout::layOut(formula, font, size));
+    return found;
+}
+
+bool Typesetter::isDisplayMath(const QString &paragraph, int start, const CharStyles &styles)
+{
+    return paragraph.size() == 1 && paragraph[0] == QChar(LineBuilder::mathMark) && start < styles.size()
+           && styles[start] && styles[start]->math && styles[start]->math->display;
+}
+
 // MARK: - Pages
 
 Margins Typesetter::margins(int page) const
@@ -688,8 +704,21 @@ void Typesetter::layOut(const TXFile &file)
         }
         LineBuilderPtr paragraphBuilder = builder(settings.fontName, settings.fontSize, settings.frenchSpacing,
                                                   settings.hangingPunctuation, heading ? &look : nullptr);
+        // A displayed formula ($$...$$): centered, with TeX's \abovedisplayskip above
+        // it and \belowdisplayskip below (12pt in a 10pt document).
+        const bool display = isDisplayMath(text, paragraphStart, file.styles);
+        const bool afterDisplay = index > 0 && isDisplayMath(paragraphs[index - 1],
+                                                              paragraphStart - int(paragraphs[index - 1].size()) - 1,
+                                                              file.styles);
+        if (display) {
+            settings.alignment = Alignment::Centered;
+            settings.firstLineIndent = 0;
+            settings.hangingIndent = 0;
+        }
         const Scaled spacing = settings.lineSpacing;
         Scaled spaceAbove = settings.paragraphSpacing;
+        if (display || afterDisplay)
+            spaceAbove += settings.fontSize * 12 / 10;
         // After a heading, the space its level's style puts below it, if any.
         if (index > 0 && isHeading(index - 1)) {
             const int level = *own(index - 1)->heading;
@@ -735,6 +764,15 @@ void Typesetter::layOut(const TXFile &file)
             }
         }
         options.fonts = fonts(settings, *layoutStyles, paragraphStart, text.size());
+        // The formulas, each set in the math font that goes with the paragraph's.
+        for (int k = 0; k < text.size(); ++k) {
+            const int c = paragraphStart + k;
+            if (text[k] != QChar(LineBuilder::mathMark) || c >= file.styles.size() || !file.styles[c]
+                || !file.styles[c]->math)
+                continue;
+            const Scaled size = file.styles[c]->fontSize.value_or(settings.fontSize);
+            options.maths.insert(k, mathBox(*file.styles[c]->math, paragraphBuilder->spec().family, size));
+        }
         options.hyphenate = !heading;                     // headings are never hyphenated
         // A section's number before its title; a chapter's on a line of its own above
         // it ("Chapter 1"). A numbered section's later lines line up after its number,

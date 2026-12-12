@@ -459,6 +459,13 @@ void PageCanvas::drawText(QPainter &p, double k, const QRect &visible, int onlyP
                            baseline + spToBp(item.drop) * k, item.text);
                 continue;
             }
+            // A formula: its glyphs and rules (and on the screen, its empty slots).
+            if (item.kind == LineItem::Kind::Math && item.math) {
+                const int c = placed.paragraphStart + item.start;
+                drawMathBox(p, *item.math, QPointF(page.left() + spToBp(placed.left + item.x) * k, baseline), k,
+                            onlyPage < 0, m_math && m_math->character == c && placed.paragraph >= 0);
+                continue;
+            }
             if (item.kind != LineItem::Kind::Word && item.kind != LineItem::Kind::Label)
                 continue;
             drawString(builder, page.left() + spToBp(placed.left + item.x) * k, baseline, item.text);

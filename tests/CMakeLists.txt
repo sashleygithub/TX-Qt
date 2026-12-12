@@ -15,6 +15,7 @@ tx_test(test_linebuilder)
 tx_test(test_model)
 tx_test(test_document)
 tx_test(test_editing)
+tx_test(test_math)
 
 # Dialogs need widgets.
 tx_test(test_dialogs)

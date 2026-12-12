@@ -7,7 +7,8 @@ namespace {
 // TX's special characters (see LineBuilder.h; repeated here, since the model can't
 // include the layout).
 constexpr char16_t tie = 0x00A0, controlSpace = 0x2004, fill = 0xE000, newline = 0xE001, lineBreak = 0xE002,
-                   hbox = 0xE003, indexMark = 0xE004, footnoteMark = 0xE005, marginMark = 0xE006;
+                   hbox = 0xE003, indexMark = 0xE004, footnoteMark = 0xE005, marginMark = 0xE006,
+                   mathMark = 0xE007;
 constexpr char16_t enDash = 0x2013, emDash = 0x2014;
 
 bool isSpace(QChar c)
@@ -307,6 +308,7 @@ QString TextEditor::plainText(const QString &text)
     plain.remove(QChar(indexMark));
     plain.remove(QChar(footnoteMark));
     plain.remove(QChar(marginMark));
+    plain.remove(QChar(mathMark));         // (copying a formula as text: later)
     return plain;
 }
 

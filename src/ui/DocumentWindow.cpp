@@ -10,6 +10,7 @@
 #include "ui/HeadingStyleDialog.h"
 #include "model/Book.h"
 #include "model/TextEditor.h"
+#include "ui/MathPalette.h"
 #include "ui/Menus.h"
 #include "ui/PageCanvas.h"
 #include "ui/RecentFiles.h"
@@ -22,6 +23,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QMessageBox>
+#include <QPainter>
 #include <QPushButton>
 #include <QScreen>
 #include <QScrollArea>
@@ -29,6 +31,8 @@
 #include <QSettings>
 #include <QShortcut>
 #include <QTimer>
+#include <QToolBar>
+#include <QToolButton>
 #include <QStandardPaths>
 
 #include <algorithm>
@@ -73,6 +77,59 @@ DocumentWindow::DocumentWindow(QWidget *parent)
     connect(m_canvas, &PageCanvas::pageButtonClicked, this, &DocumentWindow::showPageSettings);
     m_canvas->setFocus();
     updateTitle();
+
+    // The toolbar: the math light, red while math mode is on. A click on it starts or
+    // ends math mode, as $ does.
+    QToolBar *bar = addToolBar(tr("Math"));
+    bar->setMovable(false);
+    bar->setFloatable(false);
+    bar->toggleViewAction()->setVisible(false);
+    setUnifiedTitleAndToolBarOnMac(true);        // on the Mac, in the title bar's own strip
+    m_mathLight = new QToolButton;
+    m_mathLight->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_mathLight->setFocusPolicy(Qt::NoFocus);
+    m_mathLight->setToolTip(tr("Math mode ($): a formula in the line, or a displayed formula in an empty paragraph"));
+    connect(m_mathLight, &QToolButton::clicked, m_canvas, &PageCanvas::toggleMathMode);
+    bar->addWidget(m_mathLight);
+    connect(m_canvas, &PageCanvas::mathModeChanged, this, &DocumentWindow::showMathMode);
+    showMathMode(false, false);
+}
+
+void DocumentWindow::showMathMode(bool on, bool display)
+{
+    // The light: a red disc when on; when off, a white one edged in black (never gray).
+    QPixmap light(36, 36);
+    light.setDevicePixelRatio(2);
+    light.fill(Qt::transparent);
+    {
+        QPainter p(&light);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.setPen(QPen(on ? QColor(120, 0, 0) : Qt::black, 1.5));
+        p.setBrush(on ? QColor(230, 0, 0) : Qt::white);
+        p.drawEllipse(QRectF(2, 2, 14, 14));
+    }
+    m_mathLight->setIcon(QIcon(light));
+    QFont font = m_mathLight->font();
+    font.setPixelSize(15);
+    font.setBold(on);
+    m_mathLight->setFont(font);
+    m_mathLight->setText(!on ? tr("Math") : display ? tr("Math: displayed formula") : tr("Math: formula in the line"));
+    if (on)
+        MathPalette::shared()->showBeside(this, display);
+    else
+        MathPalette::shared()->hide();
+}
+
+void DocumentWindow::changeEvent(QEvent *event)
+{
+    // The palette follows the window in front: shown if its document is in math mode.
+    if (event->type() == QEvent::ActivationChange && isActiveWindow()) {
+        if (m_canvas->inMathMode())
+            MathPalette::shared()->showBeside(this, m_canvas->mathIsDisplay());
+        else
+            MathPalette::shared()->hide();
+    }
+    QMainWindow::changeEvent(event);
 }
 
 QString DocumentWindow::filePath() const

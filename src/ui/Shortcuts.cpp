@@ -92,6 +92,16 @@ QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl, Qt::KeyboardModifie
         {tr("Click a marginal note"), tr("In the margin: change or remove the note")},
         {tr("Click an index note"), tr("Its red note in the margin (F1 shows them): change or remove the entry")},
     }});
+    sections.append({tr("Math"), {
+        {"$", tr("Math mode on or off: a formula in the line, or a displayed formula in an empty paragraph")},
+        {"$ " + tr("beside a formula"), tr("Back into that formula (or click it)")},
+        {"^ / _", tr("Superscript or subscript")},
+        {"\\" + tr("name"), tr("A symbol by its TeX name: \\alpha, \\le, \\sum, \\sqrt, \\frac")},
+        {keyText({}, Qt::Key_Tab), tr("In a formula: the next empty box")},
+        {keyText({}, Qt::Key_Up) + orSep + keyText({}, Qt::Key_Down),
+         tr("In a formula: numerator and denominator, superscript and subscript, a root's degree")},
+        {keyText({}, Qt::Key_Escape) + orSep + keyText({}, Qt::Key_Return), tr("End the formula")},
+    }});
     sections.append({tr("Dialogs"), {
         {keyText(Cmd, Qt::Key_Return), tr("Footnote or marginal note: Insert (%1 alone starts a new paragraph)")
                                            .arg(keyText({}, Qt::Key_Return))},
