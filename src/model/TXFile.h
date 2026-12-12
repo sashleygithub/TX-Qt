@@ -18,6 +18,8 @@ struct TXFile
     QList<ParagraphStyle> paragraphs;      // each paragraph's own settings (may be shorter)
     CharStyles styles;                     // one per UTF-16 unit of `text` (may be empty)
 
+    bool operator==(const TXFile &) const = default;
+
     // The file's bytes: pretty-printed JSON with sorted keys, as the Swift TX writes.
     QByteArray toBytes() const;
 

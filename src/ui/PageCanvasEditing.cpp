@@ -417,6 +417,12 @@ void PageCanvas::mousePressEvent(QMouseEvent *event)
         return;
     setFocus();
     m_goalX = -1;
+    for (const ParagraphButton &button : paragraphButtons()) {
+        if (button.rect.adjusted(-3, -3, 3, 3).contains(event->position())) {
+            emit paragraphButtonClicked(button.paragraph);
+            return;
+        }
+    }
     // Shift-click extends the selection to the click.
     moveCaret(positionAt(event->position()), event->modifiers() & Qt::ShiftModifier);
 }

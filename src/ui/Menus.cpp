@@ -216,6 +216,8 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     position->addSeparator();
     add(position, QObject::tr("Reset Position and Spacing"));
     format->addSeparator();
+    add(format, QObject::tr("Paragraph Settings…"), {},
+        [window] { window->showParagraphSettings(window->canvas()->caretParagraph()); });
     add(format, QObject::tr("Character Settings…"), key(Cmd | Opt, Qt::Key_T));
     add(format, QObject::tr("Remove Character Settings"), {}, [window] { window->canvas()->removeCharacterSettings(); });
     format->addSeparator();

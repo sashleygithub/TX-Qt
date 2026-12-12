@@ -24,6 +24,7 @@ private slots:
     void pageBreaksAndColumns();
     void headersAndFooters();
     void headings();
+    void changeAndChangeBack();
 };
 
 static const Scaled pt = kSpPerPoint;
@@ -346,3 +347,24 @@ void TestDocument::headings()
 
 QTEST_MAIN(TestDocument)
 #include "test_document.moc"
+
+// A run of changes that ends where it began (Cancel in Paragraph Settings) leaves
+// nothing to undo, and the document unmodified.
+void TestDocument::changeAndChangeBack()
+{
+    Document document;
+    TXFile file = document.file();
+    file.text = "One";
+    document.change("Typing", file);
+    QVERIFY(document.undoStack()->count() == 1);
+    document.undoStack()->setClean();
+    document.endTyping();
+    TXFile changed = document.file();
+    changed.paragraphs = {ParagraphOverrides{}};
+    changed.paragraphs[0]->fontSize = 20 * pt;
+    document.change("Paragraph Settings", changed, true);
+    QVERIFY(document.isModified());
+    document.change("Paragraph Settings", file, true);
+    QCOMPARE(document.undoStack()->count(), 1);
+    QVERIFY(!document.isModified());
+}

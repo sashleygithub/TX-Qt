@@ -34,12 +34,6 @@ public:
     // or an empty string if they are fine.
     static QString problem(const DocumentSettings &settings);
 
-    // A plain number such as "12" or "10.5" (or "10,5"); nullopt for anything else.
-    static std::optional<double> parsePoints(const QString &text);
-
-    // The font sizes offered in the size list, in points.
-    static const QList<double> &standardFontSizes();
-
 public slots:
     void accept() override;            // OK: check the settings first
 

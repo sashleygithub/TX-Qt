@@ -2,12 +2,15 @@
 // selfTestCustomSize).
 
 #include "model/PaperSize.h"
+#include "ui/DialogParts.h"
 #include "ui/DocumentSettingsDialog.h"
+#include "ui/ParagraphSettingsDialog.h"
 
 #include <QApplication>
 #include <QComboBox>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPushButton>
 #include <QTest>
 
 class TestDialogs : public QObject
@@ -66,7 +69,7 @@ private slots:
         QCOMPARE(size->text(), QString("12"));
         type(size, "10,5");
         QCOMPARE(dialog.settings().fontSize, Length::toSp(10.5, Unit::pt));
-        choose(combo("fontSize"), DocumentSettingsDialog::standardFontSizes().indexOf(24));
+        choose(combo("fontSize"), DialogParts::fontSizes().indexOf(24));
         QCOMPARE(dialog.settings().fontSize, Length::toSp(24, Unit::pt));
 
         // The line spacing follows the size at 1.2 times until it is chosen.
@@ -116,8 +119,72 @@ private slots:
         DocumentSettings zero = DocumentSettings::standard();
         zero.fontSize = 0;
         QVERIFY(!DocumentSettingsDialog::problem(zero).isEmpty());
-        QCOMPARE(DocumentSettingsDialog::parsePoints(" 10,5 "), std::optional<double>(10.5));
-        QVERIFY(!DocumentSettingsDialog::parsePoints("12pt"));
+        QCOMPARE(DialogParts::parsePoints(" 10,5 "), std::optional<double>(10.5));
+        QVERIFY(!DialogParts::parsePoints("12pt"));
+    }
+
+    void paragraphSettings()
+    {
+        DocumentSettings document = DocumentSettings::standard();
+        document.fontSize = 10 * kSpPerPoint;
+        document.lineSpacing = 12 * kSpPerPoint;
+        ParagraphOverrides start;
+        start.pageBreakBefore = PageBreak::FillPage;
+        ParagraphSettingsDialog dialog(document, start, "Some words", 300 * kSpPerPoint);
+        auto box = [&](const char *name) { return dialog.findChild<QLineEdit *>(name); };
+        auto combo = [&](const char *name) { return dialog.findChild<QComboBox *>(name); };
+        int changes = 0;
+        ParagraphStyle last;
+        connect(&dialog, &ParagraphSettingsDialog::changed, this, [&](const ParagraphStyle &s) {
+            ++changes;
+            last = s;
+        });
+
+        // Boxes start with the document's values, not bold.
+        QLineEdit *size = combo("fontSize")->lineEdit();
+        QCOMPARE(size->text(), QString("10"));
+        QVERIFY(!size->font().bold());
+
+        // A size of its own: bold, and a default line spacing follows it.
+        type(size, "20");
+        QVERIFY(changes >= 1);       // (the list may report the size too: 20 is in it)
+        QCOMPARE(last->fontSize, std::optional<Scaled>(20 * kSpPerPoint));
+        QCOMPARE(last->lineSpacing, std::optional<Scaled>(24 * kSpPerPoint));
+        QVERIFY(size->font().bold());
+        QCOMPARE(last->pageBreakBefore, std::optional<PageBreak>(PageBreak::FillPage));
+
+        // Typing the document's value, or emptying the box, goes back to the document's.
+        type(size, "10");
+        QVERIFY(!last->fontSize);
+        QVERIFY(!last->lineSpacing);
+        type(box("leftIndent"), "2em");
+        QCOMPARE(last->leftIndent, std::optional<Scaled>(20 * kSpPerPoint));
+        type(box("leftIndent"), "");
+        QVERIFY(!last->leftIndent);
+        type(box("hfuzz"), "-3");                                // refused
+        QVERIFY(!last->hfuzz);
+
+        // Menus: alignment, sentences, drop cap, level.
+        choose(combo("alignment"), 2);                           // the second choice
+        QCOMPARE(last->alignment, std::optional<Alignment>(allAlignments()[1]));
+        choose(combo("dropCap"), 2);
+        QCOMPARE(last->dropCapLines, std::optional<int>(3));
+        choose(combo("level"), 5);                               // a section
+        QCOMPARE(last->heading, std::optional<int>(5));
+
+        // Use Document Settings keeps what the paragraph is (its break, drop cap, level).
+        type(box("rightIndent"), "12");
+        for (QPushButton *b : dialog.findChildren<QPushButton *>()) {
+            if (b->text() == "Use Document Settings")
+                b->click();
+        }
+        QVERIFY(!last->rightIndent && !last->alignment);
+        QCOMPARE(last->dropCapLines, std::optional<int>(3));
+        QCOMPARE(last->heading, std::optional<int>(5));
+
+        // Cancel puts it back as it was.
+        dialog.reject();
+        QCOMPARE(last, ParagraphStyle(start));
     }
 };
 

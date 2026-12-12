@@ -70,6 +70,8 @@ struct DocumentSettings
     bool openAnyPage = false;
     QList<HeadingStyle> headings = HeadingStyle::complete({});
 
+    bool operator==(const DocumentSettings &) const = default;   // every field the same
+
     static constexpr int preventPenalty = 10000;
     static constexpr int texWidowPenalty = 150;
     static constexpr int texClubPenalty = 150;

@@ -3,11 +3,13 @@
 #include "ui/Application.h"
 #include "ui/Document.h"
 #include "ui/DocumentSettingsDialog.h"
+#include "ui/ParagraphSettingsDialog.h"
 #include "ui/Menus.h"
 #include "ui/PageCanvas.h"
 #include "ui/RecentFiles.h"
 #include "ui/StartWindow.h"
 
+#include <QApplication>
 #include <QCloseEvent>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -20,6 +22,8 @@
 #include <QShortcut>
 #include <QTimer>
 #include <QStandardPaths>
+
+#include <algorithm>
 
 DocumentWindow::DocumentWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -53,6 +57,7 @@ DocumentWindow::DocumentWindow(QWidget *parent)
     resize(h * 85 / 100, h);
 
     m_canvas->setDocument(m_document);
+    connect(m_canvas, &PageCanvas::paragraphButtonClicked, this, &DocumentWindow::showParagraphSettings);
     m_canvas->setFocus();
     updateTitle();
 }
@@ -156,11 +161,60 @@ void DocumentWindow::showDocumentSettings()
     connect(dialog, &QDialog::accepted, this, [this, dialog] {
         TXFile changed = m_document->file();
         changed.settings = dialog->settings();
-        if (changed.settings.toJson() == m_document->file().settings.toJson())
+        if (changed.settings == m_document->file().settings)
             return;                                 // OK without a change: nothing to undo
         m_document->change(tr("Change Document Settings"), changed);
         changed.settings.save();                    // the starting point for new documents
     });
+    dialog->open();
+}
+
+// A paragraph's own settings, in a dialog beside its button. Changes show at once; the
+// whole visit to the dialog is one step for Undo (as a run of typing is).
+void DocumentWindow::showParagraphSettings(int paragraph)
+{
+    const TXFile &file = m_document->file();
+    const QStringList paragraphs = file.text.split('\n');
+    if (paragraph < 0 || paragraph >= paragraphs.size())
+        return;
+    const ParagraphStyle current = paragraph < file.paragraphs.size() ? file.paragraphs[paragraph] : std::nullopt;
+    if (current && current->included) {
+        QApplication::beep();          // a book's chapter: change it in its own file
+        return;
+    }
+    auto *dialog = new ParagraphSettingsDialog(file.settings, current, paragraphs[paragraph],
+                                               m_canvas->measureOf(paragraph), this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    m_document->endTyping();           // a fresh Undo step starts here
+    connect(dialog, &ParagraphSettingsDialog::changed, this, [this, paragraph](const ParagraphStyle &style) {
+        TXFile changed = m_document->file();
+        while (changed.paragraphs.size() <= paragraph)
+            changed.paragraphs.append(std::nullopt);
+        if (changed.paragraphs[paragraph] == style)
+            return;
+        changed.paragraphs[paragraph] = style;
+        // Trailing paragraphs with no settings aren't kept (as the file has them).
+        while (!changed.paragraphs.isEmpty() && !changed.paragraphs.last())
+            changed.paragraphs.removeLast();
+        m_document->change(tr("Paragraph Settings"), changed, true);
+    });
+    connect(dialog, &QDialog::finished, m_document, &Document::endTyping);
+
+    // Beside the paragraph's button (to its left, as the Swift TX's popover), kept on
+    // the screen; or in the middle of the window when the button isn't in view.
+    dialog->adjustSize();
+    const QRect button = m_canvas->paragraphButtonRect(paragraph);
+    if (!button.isEmpty()) {
+        const QPoint middle = m_canvas->mapToGlobal(button.center());
+        QPoint at(middle.x() - dialog->width() - 12, middle.y() - dialog->height() / 2);
+        if (at.x() < 0)
+            at.setX(m_canvas->mapToGlobal(button.topRight()).x() + 12);
+        if (QScreen *screen = this->screen()) {
+            const QRect area = screen->availableGeometry();
+            at.setY(std::clamp(at.y(), area.top(), std::max(area.top(), area.bottom() - dialog->height())));
+        }
+        dialog->move(at);
+    }
     dialog->open();
 }
 

@@ -74,7 +74,9 @@ qt_add_resources(txcore "txdata"
 
 # Dialogs: widgets, but no window of their own, so the tests can drive them too.
 qt_add_library(txdialogs STATIC
+    ui/DialogParts.cpp       ui/DialogParts.h
     ui/DocumentSettingsDialog.cpp ui/DocumentSettingsDialog.h
+    ui/ParagraphSettingsDialog.cpp ui/ParagraphSettingsDialog.h
 )
 target_link_libraries(txdialogs PUBLIC txcore Qt6::Widgets)
 tx_warnings(txdialogs)

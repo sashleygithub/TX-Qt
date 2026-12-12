@@ -31,6 +31,10 @@ public:
         if (next->m_run != m_run)
             return false;
         m_after = next->m_after;
+        // Back where it started (Cancel in Paragraph Settings): no change left to undo,
+        // so the stack drops this command.
+        if (m_after == m_before)
+            setObsolete(true);
         return true;
     }
 

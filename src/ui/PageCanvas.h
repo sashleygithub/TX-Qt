@@ -60,6 +60,19 @@ public:
     void removeCharacterSettings();
     bool hasSelection() const { return m_caret != m_anchor; }
 
+    // Paragraph Settings: the paragraph the insertion point is in, its round button in
+    // the left margin (in canvas pixels; empty if it isn't laid out), and the width of
+    // its column.
+    int caretParagraph() const;
+    QRect paragraphButtonRect(int paragraph) const;
+    Scaled measureOf(int paragraph) const;
+
+signals:
+    // A paragraph's button was clicked: the window opens its settings.
+    void paragraphButtonClicked(int paragraph);
+
+public:
+
     // Edit > Insert Lorem Ipsum (F12) and Insert Gettysburg Address (F11): real text
     // to try the spacing and hyphenation on.
     static QStringList loremIpsum();
@@ -88,6 +101,14 @@ private:
     void drawText(QPainter &p, double k, const QRect &visible);
     void drawSelection(QPainter &p, double k);
     void drawCaret(QPainter &p, double k);
+    void drawParagraphButtons(QPainter &p);
+
+    // Each paragraph's round button, level with its first line in the left margin.
+    struct ParagraphButton {
+        int paragraph;
+        QRectF rect;
+    };
+    QList<ParagraphButton> paragraphButtons() const;
 
     // Laying out (the document's text and settings) and finding things on the pages.
     void layOut(const TXFile &file);

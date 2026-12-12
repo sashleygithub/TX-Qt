@@ -189,7 +189,73 @@ void PageCanvas::paintEvent(QPaintEvent *event)
     }
     drawSelection(p, k);
     drawText(p, k, event->rect());
+    drawParagraphButtons(p);
     drawCaret(p, k);
+}
+
+// Each paragraph has a small round button in the left margin, level with the middle
+// of its first line's lowercase letters, that opens the paragraph's own settings: an
+// open gray circle, or a filled blue one when the paragraph has settings of its own.
+// They are shown with the margin guides (F2 hides both, to see the page as it prints).
+QList<PageCanvas::ParagraphButton> PageCanvas::paragraphButtons() const
+{
+    QList<ParagraphButton> buttons;
+    if (!m_showMarginGuides)
+        return buttons;
+    const double k = scale();
+    const double size = 9;
+    for (const Typesetter::PlacedLine &line : m_typesetter.lines()) {
+        if (!line.isFirstOfParagraph)
+            continue;
+        const QRectF page = pageRect(line.page);
+        const double xHeight = spToBp(line.builder->shaper().xHeight()) * k;
+        const QPointF center(page.left() + spToBp(line.left) * k - 14,
+                             page.top() + spToBp(line.baseline()) * k - xHeight / 2);
+        buttons.append({line.paragraph, QRectF(center.x() - size / 2, center.y() - size / 2, size, size)});
+    }
+    return buttons;
+}
+
+void PageCanvas::drawParagraphButtons(QPainter &p)
+{
+    for (const ParagraphButton &button : paragraphButtons()) {
+        const bool hasOwn = button.paragraph < m_file.paragraphs.size()
+                            && m_file.paragraphs[button.paragraph].has_value();
+        const QRectF circle = button.rect.adjusted(0.5, 0.5, -0.5, -0.5);
+        if (hasOwn) {
+            p.setPen(Qt::NoPen);
+            p.setBrush(QColor(0, 122, 255, 204));
+        } else {
+            p.setPen(QPen(QColor(120, 120, 120), 1));
+            p.setBrush(Qt::NoBrush);
+        }
+        p.drawEllipse(circle);
+    }
+    p.setBrush(Qt::NoBrush);
+}
+
+QRect PageCanvas::paragraphButtonRect(int paragraph) const
+{
+    for (const ParagraphButton &button : paragraphButtons()) {
+        if (button.paragraph == paragraph)
+            return button.rect.toAlignedRect();
+    }
+    return {};
+}
+
+int PageCanvas::caretParagraph() const
+{
+    // The paragraphs before the insertion point end with "\n": count them.
+    return int(QStringView(m_file.text).left(m_caret).count(u'\n'));
+}
+
+Scaled PageCanvas::measureOf(int paragraph) const
+{
+    for (const Typesetter::PlacedLine &line : m_typesetter.lines()) {
+        if (line.paragraph == paragraph)
+            return m_typesetter.columnWidth(line.page);
+    }
+    return m_typesetter.columnWidth(0);
 }
 
 void PageCanvas::drawText(QPainter &p, double k, const QRect &visible)

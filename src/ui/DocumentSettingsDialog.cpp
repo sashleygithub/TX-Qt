@@ -2,12 +2,12 @@
 
 #include "layout/FontCatalog.h"
 #include "model/PaperSize.h"
+#include "ui/DialogParts.h"
 
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDialogButtonBox>
-#include <QFontDialog>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -23,22 +23,6 @@ namespace {
 
 const QList<double> kLineSpacingFactors = {1, 1.1, 1.15, 1.2, 1.25, 1.3, 1.4, 1.5, 1.75, 2};
 const QList<double> kParagraphSpacingFactors = {0, 0.25, 0.5, 0.75, 1};
-const Scaled kLargest = 2048 * kSpPerPoint;       // TeX refuses fonts of 2048pt or more
-
-const QString kIndentWarning = QObject::tr(
-    "Some words won't fit between these indents: those lines will stick out past the right margin.");
-
-QString pt(Scaled value)
-{
-    return Length::format(value, Unit::pt);
-}
-
-// A multiple of a length in points, rounded to 0.01pt (for the lists of choices).
-Scaled timesRounded(Scaled length, double factor)
-{
-    const double points = std::round(Length::fromSp(length, Unit::pt) * factor * 100) / 100;
-    return Length::toSp(points, Unit::pt);
-}
 
 // Which item of a widows/orphans/hyphens menu a penalty is: 0 Allow, 1 Discourage,
 // 2 Prevent.
@@ -59,80 +43,10 @@ int penaltyFor(int choice, int tex)
     }
 }
 
-// How a font's PostScript name is shown: "TeX Gyre Termes Bold". A font this
-// computer doesn't have says which look-alike stands in for it.
-QString fontDisplayName(const QString &postScriptName)
-{
-    const FontFace face = FontCatalog::resolve(postScriptName);
-    QString name = face.family;
-    if (face.bold)
-        name += QObject::tr(" Bold");
-    if (face.italic)
-        name += QObject::tr(" Italic");
-    if (face.substituted)
-        return QObject::tr("%1 (not installed: %2 is used)").arg(postScriptName, name);
-    return name;
-}
-
-// A number box: right-aligned, as wide as the Swift TX's (90 points).
-QLineEdit *numberBox(const QString &name)
-{
-    auto *box = new QLineEdit;     // `auto` lets the compiler write the type (QLineEdit *)
-    box->setObjectName(name);      // tests and accessibility find a control by its name
-    box->setAlignment(Qt::AlignRight);
-    box->setFixedWidth(100);
-    return box;
-}
-
-// A box with a drop-down list of suggestions that also takes any number typed
-// (NSComboBox in the Swift TX).
-QComboBox *comboBox(const QString &name)
-{
-    auto *box = new QComboBox;
-    box->setObjectName(name);
-    box->setEditable(true);
-    box->setInsertPolicy(QComboBox::NoInsert);     // typing doesn't add to the list
-    box->lineEdit()->setAlignment(Qt::AlignRight);
-    box->setFixedWidth(100);
-    return box;
-}
-
-QComboBox *popup(const QString &name, const QStringList &items)
-{
-    auto *box = new QComboBox;
-    box->setObjectName(name);
-    box->addItems(items);
-    return box;
-}
-
-// A row's label, right-aligned against its control as in Mac dialogs.
-QLabel *label(const QString &text)
-{
-    auto *l = new QLabel(text);
-    l->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
-    return l;
-}
-
 }  // namespace
 
-const QList<double> &DocumentSettingsDialog::standardFontSizes()
-{
-    // C++ idiom: a `static` local is made once, the first time through (like a C
-    // static, but it may be built by code).
-    static const QList<double> sizes = {6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 32, 36, 48, 60, 72};
-    return sizes;
-}
-
-std::optional<double> DocumentSettingsDialog::parsePoints(const QString &text)
-{
-    QString s = text.trimmed();
-    s.replace(',', '.');
-    bool ok = false;
-    const double value = s.toDouble(&ok);    // ok is false for "12pt" or "": no units here
-    if (!ok || !std::isfinite(value))
-        return std::nullopt;
-    return value;
-}
+// C++ idiom: `using namespace` lets this file write pt(...) for DialogParts::pt(...).
+using namespace DialogParts;
 
 DocumentSettingsDialog::DocumentSettingsDialog(const DocumentSettings &settings, const QString &text,
                                                QWidget *parent)
@@ -207,13 +121,13 @@ void DocumentSettingsDialog::build()
     connect(choose, &QPushButton::clicked, this, [this] { chooseFont(); });
 
     m_fontSize = comboBox("fontSize");
-    for (double size : standardFontSizes())
+    for (double size : fontSizes())
         m_fontSize->addItem(Length::formatNumber(size));
     m_fontSize->setMaxVisibleItems(12);
     connect(m_fontSize, &QComboBox::activated, this, [this](int index) {
         if (index < 0)
             return;
-        setFontSize(Length::toSp(standardFontSizes()[index], Unit::pt));
+        setFontSize(Length::toSp(fontSizes()[index], Unit::pt));
         refreshFields();
     });
     m_lineSpacing = comboBox("lineSpacing");
@@ -373,11 +287,8 @@ void DocumentSettingsDialog::build()
     m_error = new QLabel;
     m_error->setObjectName("error");
     m_error->setWordWrap(true);
-    for (QLabel *l : {m_indentWarning, m_error}) {
-        QPalette p = l->palette();
-        p.setColor(QPalette::WindowText, QColor(0xd0, 0x20, 0x20));
-        l->setPalette(p);
-    }
+    setRed(m_indentWarning, true);
+    setRed(m_error, true);
 
     // Restore TX Defaults on the left; Cancel and OK on the right (QDialogButtonBox
     // puts them in each system's order).
@@ -424,7 +335,7 @@ void DocumentSettingsDialog::refreshFields()
                                        m_settings.marginBottom, m_settings.marginLeft, m_settings.marginRight};
     for (int f = 0; f < FieldCount; ++f)
         m_fields[f]->setText(Length::format(values[f], unit));
-    m_fontName->setText(fontDisplayName(m_settings.fontName));
+    m_fontName->setText(displayName(m_settings.fontName));
     m_fontSize->setEditText(pt(m_settings.fontSize));
 
     // The line spacing list: multiples of the font size. The space between paragraphs:
@@ -500,16 +411,13 @@ void DocumentSettingsDialog::checkIndents(const Indents *typed)
     }
     const Scaled hsize = m_settings.pageWidth - m_settings.marginLeft - m_settings.marginRight;
     const Indents::TooNarrow trouble = indents.tooNarrow(hsize, m_widestAny, m_widestFirst);
-    auto color = [](QLineEdit *box, bool red) {
-        // A style sheet is the simplest way to color a box's text on every system.
-        box->setStyleSheet(red ? "color: #d02020;" : "");
-    };
+    auto color = [](QLineEdit *box, bool red) { setRed(box, red); };
     color(m_leftIndent, trouble.sides);
     color(m_rightIndent, trouble.sides);
     color(m_firstLineIndent, trouble.firstLine);
     color(m_hangingIndent, trouble.hanging);
     const bool any = trouble.sides || trouble.firstLine || trouble.hanging;
-    m_indentWarning->setText(any ? kIndentWarning : QString());
+    m_indentWarning->setText(any ? indentWarning() : QString());
     m_indentWarning->setVisible(any);
 }
 
@@ -646,29 +554,17 @@ void DocumentSettingsDialog::setLineSpacing(Scaled spacing)
     m_settings.lineSpacing = spacing;
 }
 
-// The system's font dialog chooses the family, typeface and size: the Mac's Fonts
-// panel there, Qt's own dialog on Linux and Windows. Its size is read as TeX points:
-// 12 there means 12pt, as \documentclass[12pt] does in LaTeX.
+// The system's font dialog chooses the family, typeface and size.
 void DocumentSettingsDialog::chooseFont()
 {
     commitAllFields();                 // first keep a size the user may have typed
     refreshFields();
-    const FontFace face = FontCatalog::resolve(m_settings.fontName);
-    QFont current(face.family);
-    current.setPointSizeF(Length::fromSp(m_settings.fontSize, Unit::pt));
-    current.setBold(face.bold);
-    current.setItalic(face.italic);
-    bool ok = false;
-    const QFont chosen = QFontDialog::getFont(&ok, current, this, tr("Font"));
-    if (!ok)
+    QString name = m_settings.fontName;
+    Scaled size = m_settings.fontSize;
+    if (!DialogParts::chooseFont(this, name, size))
         return;
-    const QString name = FontCatalog::postScriptName(chosen.family(), chosen.bold(), chosen.italic());
-    if (name.isEmpty()) {
-        QApplication::beep();          // a font TX can't read (a bitmap font, say)
-        return;
-    }
     m_settings.fontName = name;
-    setFontSize(Length::toSp(chosen.pointSizeF(), Unit::pt));
+    setFontSize(size);
     refreshFields();
 }
 

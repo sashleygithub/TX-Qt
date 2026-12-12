@@ -1,0 +1,138 @@
+#include "ui/DialogParts.h"
+
+#include "layout/FontCatalog.h"
+
+#include <QApplication>
+#include <QComboBox>
+#include <QFontDialog>
+#include <QLabel>
+#include <QLineEdit>
+
+#include <cmath>
+
+namespace DialogParts {
+
+const QList<double> &fontSizes()
+{
+    // C++ idiom: a `static` local is made once, the first time through (like a C
+    // static, but it may be built by code).
+    static const QList<double> sizes = {6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 18, 20, 24, 28, 32, 36, 48, 60, 72};
+    return sizes;
+}
+
+QString indentWarning()
+{
+    return QObject::tr("Some words won't fit between these indents: those lines will stick out past the right margin.");
+}
+
+QString pt(Scaled value)
+{
+    return Length::format(value, Unit::pt);
+}
+
+Scaled timesRounded(Scaled length, double factor)
+{
+    const double points = std::round(Length::fromSp(length, Unit::pt) * factor * 100) / 100;
+    return Length::toSp(points, Unit::pt);
+}
+
+std::optional<double> parsePoints(const QString &text)
+{
+    QString s = text.trimmed();
+    s.replace(',', '.');
+    bool ok = false;
+    const double value = s.toDouble(&ok);    // ok is false for "12pt" or "": no units here
+    if (!ok || !std::isfinite(value))
+        return std::nullopt;
+    return value;
+}
+
+QLineEdit *numberBox(const QString &name)
+{
+    auto *box = new QLineEdit;     // `auto` lets the compiler write the type (QLineEdit *)
+    box->setObjectName(name);
+    box->setAlignment(Qt::AlignRight);
+    box->setFixedWidth(100);
+    return box;
+}
+
+QComboBox *comboBox(const QString &name)
+{
+    auto *box = new QComboBox;
+    box->setObjectName(name);
+    box->setEditable(true);
+    box->setInsertPolicy(QComboBox::NoInsert);     // typing doesn't add to the list
+    box->lineEdit()->setAlignment(Qt::AlignRight);
+    box->setMaxVisibleItems(12);
+    box->setFixedWidth(100);
+    return box;
+}
+
+QComboBox *popup(const QString &name, const QStringList &items)
+{
+    auto *box = new QComboBox;
+    box->setObjectName(name);
+    box->addItems(items);
+    return box;
+}
+
+QLabel *label(const QString &text)
+{
+    auto *l = new QLabel(text);
+    l->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    return l;
+}
+
+void setRed(QWidget *widget, bool red)
+{
+    // Changing the palette's text colors works on every system, for labels and boxes.
+    QPalette p = widget->palette();
+    const QColor color = red ? QColor(0xd0, 0x20, 0x20) : QApplication::palette().color(QPalette::Text);
+    const QColor label = red ? color : QApplication::palette().color(QPalette::WindowText);
+    p.setColor(QPalette::Text, color);
+    p.setColor(QPalette::WindowText, label);
+    widget->setPalette(p);
+}
+
+void setBold(QWidget *widget, bool bold)
+{
+    QFont font = widget->font();
+    font.setBold(bold);
+    widget->setFont(font);
+}
+
+QString displayName(const QString &postScriptName)
+{
+    const FontFace face = FontCatalog::resolve(postScriptName);
+    QString name = face.family;
+    if (face.bold)
+        name += QObject::tr(" Bold");
+    if (face.italic)
+        name += QObject::tr(" Italic");
+    if (face.substituted)
+        return QObject::tr("%1 (not installed: %2 is used)").arg(postScriptName, name);
+    return name;
+}
+
+bool chooseFont(QWidget *parent, QString &postScriptName, Scaled &size)
+{
+    const FontFace face = FontCatalog::resolve(postScriptName);
+    QFont current(face.family);
+    current.setPointSizeF(Length::fromSp(size, Unit::pt));
+    current.setBold(face.bold);
+    current.setItalic(face.italic);
+    bool ok = false;
+    const QFont chosen = QFontDialog::getFont(&ok, current, parent, QObject::tr("Font"));
+    if (!ok)
+        return false;
+    const QString name = FontCatalog::postScriptName(chosen.family(), chosen.bold(), chosen.italic());
+    if (name.isEmpty()) {
+        QApplication::beep();          // a font TX can't read (a bitmap font, say)
+        return false;
+    }
+    postScriptName = name;
+    size = Length::toSp(chosen.pointSizeF(), Unit::pt);
+    return true;
+}
+
+}  // namespace DialogParts

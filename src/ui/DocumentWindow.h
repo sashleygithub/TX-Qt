@@ -34,6 +34,7 @@ public slots:
     bool saveAs();
     void revertToSaved();
     void showDocumentSettings();
+    void showParagraphSettings(int paragraph);
     void insertParagraphs(const QStringList &paragraphs, const QString &title);
     void fitPage();
     void fitWidth();
