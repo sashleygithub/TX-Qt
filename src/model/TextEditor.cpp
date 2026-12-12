@@ -44,6 +44,8 @@ void TextEditor::matchParagraphs()
 
 CharStyle TextEditor::typingStyle() const
 {
+    if (m_hasTyping)
+        return m_typing;
     const CharStyles &styles = m_file.styles;
     const int c = selectionStart();
     if (c > 0 && at(c - 1) != '\n' && c - 1 < styles.size())
@@ -339,5 +341,27 @@ bool TextEditor::toggleUnnumbered()
                 o->unnumbered.reset();
         }
     }
+    return true;
+}
+
+bool TextEditor::changeStyles(const std::function<void(CharacterOverrides &, int)> &change)
+{
+    if (!hasSelection())
+        return false;
+    if (m_file.styles.isEmpty())
+        m_file.styles.resize(m_file.text.size());
+    for (int i = selectionStart(); i < selectionEnd(); ++i) {
+        if (m_file.text[i] == '\n')
+            continue;
+        CharacterOverrides o = m_file.styles[i].value_or(CharacterOverrides());
+        change(o, i);
+        m_file.styles[i] = o.isEmpty() ? std::nullopt : std::optional<CharacterOverrides>(o);
+    }
+    // No settings left anywhere: the list goes, as a file without styles has none.
+    bool any = false;
+    for (const CharStyle &style : std::as_const(m_file.styles))
+        any = any || style.has_value();
+    if (!any)
+        m_file.styles.clear();
     return true;
 }

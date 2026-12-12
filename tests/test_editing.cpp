@@ -17,6 +17,7 @@ private slots:
     void styles();
     void paste();
     void headings();
+    void characterSettings();
 };
 
 namespace {
@@ -168,6 +169,33 @@ void TestEditing::headings()
     QCOMPARE(file.paragraphs[2]->heading, 5);
     TextEditor body(file, 0, 0);
     QVERIFY(!body.toggleUnnumbered());                   // not a section
+}
+
+void TestEditing::characterSettings()
+{
+    TXFile file;
+    file.text = "one two\nthree";
+    TextEditor none(file, 2, 2);
+    QVERIFY(!none.changeStyles([](CharacterOverrides &, int) {}));
+    TextEditor e(file, 4, 11);                   // "two\nthr"
+    QVERIFY(e.changeStyles([](CharacterOverrides &o, int) { o.bold = true; }));
+    QCOMPARE(file.styles.size(), file.text.size());
+    QVERIFY(!file.styles[3]);
+    QVERIFY(file.styles[4]->bold == true);
+    QVERIFY(!file.styles[7]);                    // the end of the paragraph has none
+    QVERIFY(file.styles[10]->bold == true);
+    // Taken off again: no styles left at all.
+    e.changeStyles([](CharacterOverrides &o, int) { o.bold.reset(); });
+    QVERIFY(file.styles.isEmpty());
+    // A typing style set with nothing selected goes on what is typed.
+    CharacterOverrides italic;
+    italic.italic = true;
+    TextEditor t(file, 3, 3);
+    t.setTypingStyle(italic);
+    t.type("x");
+    QCOMPARE(file.text, QString("onex two\nthree"));
+    QVERIFY(file.styles[3]->italic == true);
+    QVERIFY(!file.styles[2]);
 }
 
 QTEST_MAIN(TestEditing)

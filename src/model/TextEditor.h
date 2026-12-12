@@ -15,6 +15,8 @@
 
 #include "model/TXFile.h"
 
+#include <functional>
+
 class TextEditor
 {
 public:
@@ -32,6 +34,18 @@ public:
     // The settings new characters get: those of the character before the insertion
     // point (or after it, at the start of a paragraph), without a box or note of its own.
     CharStyle typingStyle() const;
+    // ... unless set here: Bold or Italic chosen with nothing selected applies to what
+    // is typed next.
+    void setTypingStyle(const CharStyle &style)
+    {
+        m_typing = style;
+        m_hasTyping = true;
+    }
+
+    // Change the settings of every selected character (not the ends of paragraphs):
+    // `change` gets each one's settings (empty for none) and its position. False if
+    // nothing is selected.
+    bool changeStyles(const std::function<void(CharacterOverrides &, int)> &change);
 
     // Typed text (in place of the selection), with TeX's rules for spaces, dashes and quotes.
     void type(const QString &typed);
@@ -82,6 +96,8 @@ private:
     void makeQuote();
 
     TXFile &m_file;
+    CharStyle m_typing;
+    bool m_hasTyping = false;
     int m_caret;
     int m_anchor;
 };

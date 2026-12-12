@@ -190,7 +190,33 @@ void PageCanvas::drawText(QPainter &p, double k, const QRect &visible)
         const double lineHeight = spToBp(placed.lineSpacing) * k * 2;
         if (baseline + lineHeight < visible.top() || baseline - lineHeight > visible.bottom())
             continue;
-        for (const LineItem &item : placed.line.items) {
+        const QList<LineItem> &items = placed.line.items;
+        for (int i = 0; i < items.size(); ++i) {
+            const LineItem &item = items[i];
+            // Underlining and strikethrough: under each word, and the space between two
+            // words that both have it.
+            auto decorations = [&](const LineItem &it) -> const LineBuilder * {
+                const LineBuilder *b = it.builder ? it.builder.get() : placed.builder.get();
+                return it.kind == LineItem::Kind::Word && (b->spec().underline || b->spec().strikethrough) ? b : nullptr;
+            };
+            const LineBuilder *decorated = decorations(item);
+            if (!decorated && item.isSpace() && i > 0 && i + 1 < items.size()) {
+                const LineBuilder *before = decorations(items[i - 1]), *after = decorations(items[i + 1]);
+                if (before && after)
+                    decorated = before;
+            }
+            if (decorated) {
+                const QFontMetricsF metrics(decorated->shaper().designFont());     // in design units
+                const double perUnit = spToBp(decorated->spec().size) * k / decorated->shaper().unitsPerEm();
+                const double thickness = std::max(1.0, metrics.lineWidth() * perUnit);
+                // A justified space is set wider or narrower: as far as the next item.
+                const Scaled width = item.isSpace() ? items[i + 1].x - item.x : item.width;
+                const double x0 = page.left() + spToBp(placed.left + item.x) * k, x1 = x0 + spToBp(width) * k;
+                if (decorated->spec().underline)
+                    p.fillRect(QRectF(x0, baseline + metrics.underlinePos() * perUnit, x1 - x0, thickness), Qt::black);
+                if (decorated->spec().strikethrough)
+                    p.fillRect(QRectF(x0, baseline - metrics.strikeOutPos() * perUnit, x1 - x0, thickness), Qt::black);
+            }
             if (item.kind != LineItem::Kind::Word && item.kind != LineItem::Kind::Label)
                 continue;
             const LineBuilder &builder = item.builder ? *item.builder : *placed.builder;

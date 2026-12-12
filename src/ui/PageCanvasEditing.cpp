@@ -230,6 +230,8 @@ void PageCanvas::edit(const QString &title, bool typing, const std::function<boo
         return;
     TXFile changed = m_document->file();       // a copy, changed and then handed back
     TextEditor editor(changed, m_caret, m_anchor);
+    if (m_typingStyle)
+        editor.setTypingStyle(*m_typingStyle);
     if (!change(editor)) {
         QApplication::beep();                  // nothing to do (Delete at the very start)
         return;
@@ -244,6 +246,7 @@ void PageCanvas::edit(const QString &title, bool typing, const std::function<boo
 void PageCanvas::moveCaret(int position, bool extend)
 {
     m_caret = std::clamp(position, 0, int(m_file.text.size()));
+    m_typingStyle.reset();                     // the typing takes the settings of where it goes
     if (!extend)
         m_anchor = m_caret;
     if (m_document)
@@ -540,4 +543,123 @@ void PageCanvas::setHeading(int level)
 void PageCanvas::toggleUnnumbered()
 {
     edit(tr("Unnumbered"), false, [](TextEditor &e) { return e.toggleUnnumbered(); });
+}
+
+// MARK: - Format > Font
+
+const LineBuilder *PageCanvas::builderAt(int position) const
+{
+    const QList<Typesetter::PlacedLine> &lines = m_typesetter.lines();
+    if (lines.isEmpty())
+        return nullptr;
+    const Typesetter::PlacedLine &l = lines[lineOf(position)];
+    const int p = position - l.paragraphStart;
+    for (const LineItem &item : l.line.items)
+        if (item.kind == LineItem::Kind::Word && p >= item.start && p < item.start + item.length)
+            return item.builder ? item.builder.get() : l.builder.get();
+    return l.builder.get();
+}
+
+CharacterOverrides PageCanvas::firstStyle() const
+{
+    if (!hasSelection()) {
+        if (m_typingStyle)
+            return m_typingStyle->value_or(CharacterOverrides());
+        TXFile copy = m_file;
+        return TextEditor(copy, m_caret, m_anchor).typingStyle().value_or(CharacterOverrides());
+    }
+    const int first = std::min(m_caret, m_anchor);
+    return first < m_file.styles.size() ? m_file.styles[first].value_or(CharacterOverrides()) : CharacterOverrides();
+}
+
+void PageCanvas::changeStyles(const QString &title, const std::function<void(CharacterOverrides &, int)> &change)
+{
+    if (!hasSelection()) {
+        // Nothing selected: for what is typed next.
+        CharacterOverrides o = firstStyle();
+        change(o, m_caret);
+        m_typingStyle = o.isEmpty() ? CharStyle() : CharStyle(o);
+        return;
+    }
+    edit(title, false, [&change](TextEditor &e) { return e.changeStyles(change); });
+}
+
+void PageCanvas::toggleBold()
+{
+    // On for all, or off for all if the first character is bold (in a bold heading, too).
+    const int first = std::min(m_caret, m_anchor);
+    const CharacterOverrides style = firstStyle();
+    const LineBuilder *b = builderAt(first);
+    const bool bold = style.bold ? *style.bold : (b && b->spec().bold);
+    changeStyles(tr("Bold"), [bold](CharacterOverrides &o, int) { o.bold = !bold; });
+}
+
+void PageCanvas::toggleItalic()
+{
+    const int first = std::min(m_caret, m_anchor);
+    const CharacterOverrides style = firstStyle();
+    const LineBuilder *b = builderAt(first);
+    const bool italic = style.italic ? *style.italic : (b && b->spec().italic);
+    changeStyles(tr("Italic"), [italic](CharacterOverrides &o, int) { o.italic = !italic; });
+}
+
+void PageCanvas::makeRoman()
+{
+    changeStyles(tr("Roman"), [](CharacterOverrides &o, int) {
+        o.bold = false;
+        o.italic = false;
+    });
+}
+
+void PageCanvas::toggleUnderline()
+{
+    const bool on = firstStyle().underline != true;
+    changeStyles(tr("Underline"), [on](CharacterOverrides &o, int) {
+        if (on)
+            o.underline = true;
+        else
+            o.underline.reset();
+    });
+}
+
+void PageCanvas::toggleStrikethrough()
+{
+    const bool on = firstStyle().strikethrough != true;
+    changeStyles(tr("Strikethrough"), [on](CharacterOverrides &o, int) {
+        if (on)
+            o.strikethrough = true;
+        else
+            o.strikethrough.reset();
+    });
+}
+
+void PageCanvas::toggleCaps(Caps caps)
+{
+    // Choosing the one the first character has turns it off.
+    const bool off = firstStyle().caps == caps;
+    changeStyles(caps == Caps::SmallCaps ? tr("Small Caps") : tr("All Small Caps"), [off, caps](CharacterOverrides &o, int) {
+        if (off)
+            o.caps.reset();
+        else
+            o.caps = caps;
+    });
+}
+
+void PageCanvas::changeSize(Scaled by)
+{
+    // Each character a point bigger or smaller than it is now (never below 1pt).
+    // C++ idiom: `this` in the capture list lets the lambda call our methods.
+    changeStyles(by > 0 ? tr("Bigger") : tr("Smaller"), [this, by](CharacterOverrides &o, int position) {
+        const LineBuilder *b = builderAt(position);
+        const Scaled now = o.fontSize.value_or(b ? b->spec().size : 10 * kSpPerPoint);
+        o.fontSize = std::max(Scaled(kSpPerPoint), now + by);
+    });
+}
+
+void PageCanvas::removeCharacterSettings()
+{
+    // Back to the paragraph's font and size. A box keeps its width, a note its text.
+    changeStyles(tr("Remove Character Settings"), [](CharacterOverrides &o, int) {
+        o = o.contentOnly().value_or(CharacterOverrides());
+    });
 }

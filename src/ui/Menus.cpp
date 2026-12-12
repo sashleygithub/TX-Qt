@@ -194,17 +194,18 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     QMenu *format = bar->addMenu(QObject::tr("F&ormat"));
     QMenu *font = format->addMenu(QObject::tr("Font"));
     add(font, QObject::tr("Show Fonts"), key(Cmd, Qt::Key_T));
-    add(font, QObject::tr("Roman"), key(Cmd | Opt, Qt::Key_R));
-    add(font, QObject::tr("Bold"), QKeySequence::Bold);
-    add(font, QObject::tr("Italic"), QKeySequence::Italic);
-    add(font, QObject::tr("Underline"), QKeySequence::Underline);
-    add(font, QObject::tr("Strikethrough"), key(Cmd | Shift, Qt::Key_X));
+    add(font, QObject::tr("Roman"), key(Cmd | Opt, Qt::Key_R), [window] { window->canvas()->makeRoman(); });
+    add(font, QObject::tr("Bold"), QKeySequence::Bold, [window] { window->canvas()->toggleBold(); });
+    add(font, QObject::tr("Italic"), QKeySequence::Italic, [window] { window->canvas()->toggleItalic(); });
+    add(font, QObject::tr("Underline"), QKeySequence::Underline, [window] { window->canvas()->toggleUnderline(); });
+    add(font, QObject::tr("Strikethrough"), key(Cmd | Shift, Qt::Key_X), [window] { window->canvas()->toggleStrikethrough(); });
     font->addSeparator();
-    add(font, QObject::tr("Small Caps"), key(Cmd | Shift, Qt::Key_K));
-    add(font, QObject::tr("All Small Caps"), key(Cmd | Shift | Opt, Qt::Key_K));
+    add(font, QObject::tr("Small Caps"), key(Cmd | Shift, Qt::Key_K), [window] { window->canvas()->toggleCaps(Caps::SmallCaps); });
+    add(font, QObject::tr("All Small Caps"), key(Cmd | Shift | Opt, Qt::Key_K), [window] { window->canvas()->toggleCaps(Caps::AllSmallCaps); });
     font->addSeparator();
-    add(font, QObject::tr("Bigger"), key(Cmd, Qt::Key_Plus));
-    add(font, QObject::tr("Smaller"), key(Cmd, Qt::Key_Minus));
+    QAction *bigger = add(font, QObject::tr("Bigger"), key(Cmd, Qt::Key_Plus), [window] { window->canvas()->changeSize(kSpPerPoint); });
+    bigger->setShortcuts({key(Cmd, Qt::Key_Plus), key(Cmd, Qt::Key_Equal)});   // ⌘= too, without Shift
+    add(font, QObject::tr("Smaller"), key(Cmd, Qt::Key_Minus), [window] { window->canvas()->changeSize(-kSpPerPoint); });
 
     const Qt::KeyboardModifiers cmdCtrl = Platform::commandControl();
     QMenu *position = format->addMenu(QObject::tr("Position"));
@@ -216,7 +217,7 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     add(position, QObject::tr("Reset Position and Spacing"));
     format->addSeparator();
     add(format, QObject::tr("Character Settings…"), key(Cmd | Opt, Qt::Key_T));
-    add(format, QObject::tr("Remove Character Settings"));
+    add(format, QObject::tr("Remove Character Settings"), {}, [window] { window->canvas()->removeCharacterSettings(); });
     format->addSeparator();
     add(format, QObject::tr("Hyphenation…"));
     add(format, QObject::tr("Drop Cap"));

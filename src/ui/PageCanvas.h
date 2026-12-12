@@ -44,6 +44,15 @@ public:
     // Format > Style.
     void setHeading(int level);
     void toggleUnnumbered();
+    // Format > Font.
+    void makeRoman();
+    void toggleBold();
+    void toggleItalic();
+    void toggleUnderline();
+    void toggleStrikethrough();
+    void toggleCaps(Caps caps);
+    void changeSize(Scaled by);                      // Bigger and Smaller: a point at a time
+    void removeCharacterSettings();
     bool hasSelection() const { return m_caret != m_anchor; }
 
     // Edit > Insert Lorem Ipsum (F12) and Insert Gettysburg Address (F11): real text
@@ -92,6 +101,9 @@ private:
     void showCaret();                                // scrolled into view, and not blinking for a moment
     int lineMove(int position, int lines);           // up or down a line, keeping the column
     int wordBoundary(int position, bool forward) const;
+    const LineBuilder *builderAt(int position) const;    // the font a character is set in
+    CharacterOverrides firstStyle() const;          // the first selected character's (or the typing)
+    void changeStyles(const QString &title, const std::function<void(CharacterOverrides &, int)> &change);
 
     // The page's size in big points (1/72 inch, the screen's points), from the
     // document's settings in TeX's scaled points.
@@ -106,6 +118,7 @@ private:
     bool m_caretOn = true;                      // blinking
     QTimer m_blink;
     QString m_preedit;                          // what the input method is composing
+    std::optional<CharStyle> m_typingStyle;     // Bold etc. chosen with nothing selected
 
     ViewSize m_viewSize = ViewSize::FitPage;
     bool m_showMarginGuides = true;
