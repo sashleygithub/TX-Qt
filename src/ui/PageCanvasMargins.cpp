@@ -3,8 +3,11 @@
 
 #include "ui/PageCanvas.h"
 
+#include "engine/Units.h"
+
 #include "ui/Document.h"
 
+#include <QToolTip>
 #include <QPainter>
 
 #include <algorithm>
@@ -75,6 +78,16 @@ void PageCanvas::updatePointer(const QPointF &point)
         setCursor(edges[0] == Edge::Left || edges[0] == Edge::Right ? Qt::SizeHorCursor : Qt::SizeVerCursor);
     else
         setCursor(Qt::IBeamCursor);
+    // Over an overfull mark: how much the line is too wide, in TeX's words, at once
+    // (an ordinary tooltip waits a second or so, too slow here).
+    for (const auto &tip : std::as_const(m_overfullTips)) {
+        if (tip.first.contains(point)) {
+            QToolTip::showText(mapToGlobal(point.toPoint()) + QPoint(12, -28),
+                               tr("Overfull line: %1pt too wide").arg(Length::format(tip.second, Unit::pt)), this);
+            return;
+        }
+    }
+    QToolTip::hideText();
 }
 
 bool PageCanvas::startMarginDrag(const QPointF &point, bool everyPage)

@@ -10,6 +10,11 @@ bool keepsRunningWithNoWindows()
     return true;
 }
 
+Qt::KeyboardModifiers optionKey()
+{
+    return Qt::AltModifier;
+}
+
 Qt::KeyboardModifiers commandControl()
 {
     // On the Mac, Qt calls the Command key "Control" and the Control key "Meta", so

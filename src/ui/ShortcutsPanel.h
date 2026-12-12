@@ -23,8 +23,9 @@ public:
     static ShortcutsPanel *shared();
 
     // F5: show the panel (listing `bar`'s menu commands), or hide it if it shows.
-    void toggle(const QMenuBar *bar, Qt::KeyboardModifiers commandControl);
-    void showPanel(const QMenuBar *bar, Qt::KeyboardModifiers commandControl);
+    // `commandControl` and `option`: Platform::commandControl() and optionKey().
+    void toggle(const QMenuBar *bar, Qt::KeyboardModifiers commandControl, Qt::KeyboardModifiers option);
+    void showPanel(const QMenuBar *bar, Qt::KeyboardModifiers commandControl, Qt::KeyboardModifiers option);
 
     // For the tests: the sections and the text shown.
     const QList<ShortcutSection> &sections() const { return m_sections; }

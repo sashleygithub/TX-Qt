@@ -56,25 +56,26 @@ ShortcutsPanel::ShortcutsPanel()
     connect(m_search, &QLineEdit::textChanged, this, [this] { render(); });
 }
 
-void ShortcutsPanel::toggle(const QMenuBar *bar, Qt::KeyboardModifiers commandControl)
+void ShortcutsPanel::toggle(const QMenuBar *bar, Qt::KeyboardModifiers commandControl, Qt::KeyboardModifiers option)
 {
     if (isVisible()) {
         hide();
         if (m_previous)
             m_previous->activateWindow();
     } else {
-        showPanel(bar, commandControl);
+        showPanel(bar, commandControl, option);
     }
 }
 
-void ShortcutsPanel::showPanel(const QMenuBar *bar, Qt::KeyboardModifiers commandControl)
+void ShortcutsPanel::showPanel(const QMenuBar *bar, Qt::KeyboardModifiers commandControl, Qt::KeyboardModifiers option)
 {
     if (QApplication::activeWindow() != this)
         m_previous = QApplication::activeWindow();
     // Read again each time, since menu titles change (Show/Hide) and new commands may
     // have keys.
     const QString chosen = m_tabs->currentIndex() >= 0 ? m_tabs->tabText(m_tabs->currentIndex()) : QString();
-    m_sections = Shortcuts::extras(commandControl) + Shortcuts::fromMenus(bar);
+    const QList<ShortcutSection> menus = Shortcuts::fromMenus(bar);
+    m_sections = QList<ShortcutSection>{Shortcuts::essentials(menus)} + Shortcuts::extras(commandControl, option) + menus;
     {
         QSignalBlocker quiet(m_tabs);           // one render below, not one per tab
         while (m_tabs->count() > 0)

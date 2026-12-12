@@ -281,7 +281,7 @@ void TextEditor::paste(const QString &text)
     t.replace("\r\n", "\n");
     t.replace('\r', '\n');
     t.replace(QChar(0x2028), QChar(newline));     // a line separator: a line break
-    t.replace('\t', QChar(fill));                  // as Export as Text writes a fill
+    t.replace('\t', QChar(fill));                  // a tab pasted in: a fill, the nearest thing
     // TeX's quotes as they would be typed, pairs first.
     t.replace("``", QString(QChar(0x201C)));
     t.replace("''", QString(QChar(0x201D)));
@@ -498,4 +498,22 @@ void TextEditor::insertLines(const QStringList &lines)
             insertCharacter('\n', std::nullopt);
     }
     matchParagraphs();
+}
+
+bool TextEditor::setAlignment(Alignment alignment)
+{
+    matchParagraphs();
+    const int first = paragraphAt(selectionStart()), last = paragraphAt(selectionEnd());
+    bool changed = false;
+    for (int p = first; p <= last; ++p) {
+        ParagraphOverrides o = m_file.paragraphs[p].value_or(ParagraphOverrides());
+        const std::optional<Alignment> wanted =
+            alignment == m_file.settings.alignment ? std::nullopt : std::optional<Alignment>(alignment);
+        if (o.alignment == wanted)
+            continue;
+        o.alignment = wanted;
+        m_file.paragraphs[p] = o.isEmpty() ? std::nullopt : std::optional<ParagraphOverrides>(o);
+        changed = true;
+    }
+    return changed;
 }

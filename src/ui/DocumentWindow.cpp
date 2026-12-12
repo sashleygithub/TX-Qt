@@ -9,7 +9,6 @@
 #include "ui/HeadersFootersDialog.h"
 #include "ui/HeadingStyleDialog.h"
 #include "model/Book.h"
-#include "model/PlainText.h"
 #include "model/TextEditor.h"
 #include "ui/Menus.h"
 #include "ui/PageCanvas.h"
@@ -19,7 +18,6 @@
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDesktopServices>
-#include <QSaveFile>
 #include <QUrl>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -490,21 +488,6 @@ void DocumentWindow::exportAsPdf()
         return;
     }
     QDesktopServices::openUrl(QUrl::fromLocalFile(path));
-}
-
-// File > Export as Text…: the text alone, as UTF-8, one line per paragraph. The
-// document itself is unchanged.
-void DocumentWindow::exportAsText()
-{
-    const QString path = exportPath(tr("Export as Text"), "txt", tr("Text files (*.txt)"));
-    if (path.isEmpty())
-        return;
-    // QSaveFile writes to a temporary file and puts it in place only when it is
-    // complete, as -writeToURL:atomically: does.
-    QSaveFile out(path);
-    if (!out.open(QIODevice::WriteOnly) || out.write(PlainText::fromText(m_document->file().text).toUtf8()) < 0
-        || !out.commit())
-        showError(tr("The text could not be written."), out.errorString());
 }
 
 void DocumentWindow::print()

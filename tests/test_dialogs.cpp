@@ -409,21 +409,27 @@ private slots:
     {
         QMenuBar bar;
         QMenu *edit = bar.addMenu("&Edit");
-        edit->addAction("Find\u2026")->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_F));
+        QMenu *find = edit->addMenu("Find");
+        find->addAction("Find\u2026")->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_F));
         edit->addAction("No key");
-        QMenu *sub = edit->addMenu("Insert Logo");
-        sub->addAction("Insert Footnote")->setShortcut(QKeySequence(Qt::Key_F7));
+        edit->addAction("Insert Footnote")->setShortcuts({QKeySequence(Qt::Key_F7), QKeySequence(Qt::Key_F9)});
         const QList<ShortcutSection> menus = Shortcuts::fromMenus(&bar);
         QCOMPARE(menus.size(), 1);
         QCOMPARE(menus[0].title, QString("Edit"));
         QCOMPARE(menus[0].shortcuts.size(), 2);                 // "No key" is left out
-        QCOMPARE(menus[0].shortcuts[0].action, QString("Find"));
-        QCOMPARE(menus[0].shortcuts[1].keys, QString("F7"));
+        QCOMPARE(menus[0].shortcuts[0].action, QString("Find > Find"));   // with its submenu's name
+        QCOMPARE(menus[0].shortcuts[1].keys, QString("F7 or F9"));         // every key it has
+        const ShortcutSection essentials = Shortcuts::essentials(menus);
+        QCOMPARE(essentials.shortcuts.size(), 3);               // Find, Insert Footnote, F3
+        QCOMPARE(essentials.shortcuts[1].action, QString("Insert Footnote"));
 
         ShortcutsPanel *panel = ShortcutsPanel::shared();
-        panel->showPanel(&bar, Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier);
-        QCOMPARE(panel->tabs()->tabText(0), QString("Typing"));
+        panel->showPanel(&bar, Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier, Qt::ControlModifier);
+        QCOMPARE(panel->tabs()->tabText(0), QString("Essentials"));
+        QCOMPARE(panel->tabs()->tabText(1), QString("Typing"));
         QCOMPARE(panel->tabs()->tabText(panel->tabs()->count() - 1), QString("Edit"));
+        QVERIFY(panel->shownText().contains("Insert Footnote"));
+        panel->tabs()->setCurrentIndex(1);
         QVERIFY(panel->shownText().contains("En dash"));
         QVERIFY(!panel->shownText().contains("Footnote"));
         panel->searchBox()->setText("footnote");
@@ -432,7 +438,7 @@ private slots:
         QVERIFY(!panel->shownText().contains("En dash"));
         panel->searchBox()->setText("zzzz");
         QVERIFY(panel->shownText().contains("No shortcut matches."));
-        panel->tabs()->setCurrentIndex(1);                      // a tab empties the search
+        panel->tabs()->setCurrentIndex(2);                      // a tab empties the search
         QVERIFY(panel->searchBox()->text().isEmpty());
         QVERIFY(panel->shownText().contains("Select as you move"));
         panel->hide();

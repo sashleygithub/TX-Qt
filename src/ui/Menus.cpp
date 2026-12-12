@@ -104,7 +104,7 @@ void Menus::buildStart(QMenuBar *bar, QWidget *window)
 
     QMenu *help = bar->addMenu(QObject::tr("&Help"));
     add(help, QObject::tr("Show TX Shortcuts"), key(Qt::Key_F5),
-        [bar] { ShortcutsPanel::shared()->toggle(bar, Platform::commandControl()); });
+        [bar] { ShortcutsPanel::shared()->toggle(bar, Platform::commandControl(), Platform::optionKey()); });
     QAction *about = add(help, QObject::tr("About TX"), {}, [app] { app->showAbout(); });
     about->setMenuRole(QAction::AboutRole);
 }
@@ -131,7 +131,6 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     });
     file->addSeparator();
     add(file, QObject::tr("Import Text…"), {}, [] { Application::instance()->importText(); });
-    add(file, QObject::tr("Export as Text…"), {}, [window] { window->exportAsText(); });
     add(file, QObject::tr("Export as PDF…"), {}, [window] { window->exportAsPdf(); });
     QAction *exportBook = add(file, QObject::tr("Export Book as PDF…"), {}, [window] { window->exportBookAsPdf(); });
     QObject::connect(file, &QMenu::aboutToShow, exportBook, [exportBook, window] { exportBook->setEnabled(window->isBook()); });
@@ -162,7 +161,14 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     edit->addSeparator();
     QMenu *find = edit->addMenu(QObject::tr("Find"));
     add(find, QObject::tr("Find…"), key(Cmd, Qt::Key_F), [] { FindPanel::shared()->showPanel(false); });
-    add(find, QObject::tr("Find and Replace…"), key(Cmd | Opt, Qt::Key_F), [] { FindPanel::shared()->showPanel(true); });
+    // Find and Replace: Ctrl+H on Linux and Windows, as in Word and LibreOffice
+    // (QKeySequence::Replace, which the Mac has none of: there Command-H hides TX, so
+    // it is Shift-Command-H, as in Word for the Mac).
+    QAction *replace = add(find, QObject::tr("Find and Replace…"), {}, [] { FindPanel::shared()->showPanel(true); });
+    {
+        QList<QKeySequence> keys = QKeySequence::keyBindings(QKeySequence::Replace);
+        replace->setShortcuts(keys.isEmpty() ? QList<QKeySequence>{key(Cmd | Shift, Qt::Key_H)} : keys);
+    }
     add(find, QObject::tr("Find Next"), key(Cmd, Qt::Key_G), [] { FindPanel::shared()->find(false); });
     add(find, QObject::tr("Find Previous"), key(Cmd | Shift, Qt::Key_G), [] { FindPanel::shared()->find(true); });
     add(find, QObject::tr("Use Selection for Find"), key(Cmd, Qt::Key_E), [] { FindPanel::shared()->useSelection(); });
@@ -173,9 +179,12 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
         [window] { window->canvas()->insertPageBreak(PageBreak::FillPage); });
     add(edit, QObject::tr("Insert Column Break"), key(Cmd | Shift, Qt::Key_Return),
         [window] { window->canvas()->insertPageBreak(PageBreak::Column); });
-    add(edit, QObject::tr("Insert Fill"), key(Opt, Qt::Key_Tab),
+    // Option-Tab on the Mac; Ctrl+Tab elsewhere, where Alt+Tab switches programs.
+    const Qt::KeyboardModifiers option = Platform::optionKey();
+    add(edit, QObject::tr("Insert Fill"), key(option, Qt::Key_Tab),
         [window] { window->canvas()->insertSpecial(LineBuilder::fill, QObject::tr("Insert Fill")); });
-    add(edit, QObject::tr("Insert Vertical Fill"), key(Shift | Opt, Qt::Key_Tab), [window] { window->canvas()->insertVerticalFill(); });
+    add(edit, QObject::tr("Insert Vertical Fill"), key(option | Shift, Qt::Key_Tab),
+        [window] { window->canvas()->insertVerticalFill(); });
     add(edit, QObject::tr("Insert Horizontal Space…"), {}, [window] { window->canvas()->insertHorizontalSpace(); });
     add(edit, QObject::tr("Insert Vertical Space…"), {}, [window] { window->canvas()->insertVerticalSpace(); });
     edit->addSeparator();
@@ -186,7 +195,8 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     add(logo, QObject::tr("TeX"), {}, [window] { window->canvas()->insertLogo("TeX"); });
     add(logo, QObject::tr("LaTeX"), {}, [window] { window->canvas()->insertLogo("LaTeX"); });
     add(logo, QObject::tr("TX"), {}, [window] { window->canvas()->insertLogo("TX"); });
-    add(edit, QObject::tr("Insert Footnote…"), key(Qt::Key_F7), [window] { window->canvas()->insertNote(false); });
+    QAction *footnote = add(edit, QObject::tr("Insert Footnote…"), key(Qt::Key_F7), [window] { window->canvas()->insertNote(false); });
+    footnote->setShortcuts({key(Qt::Key_F7), key(Cmd | Opt, Qt::Key_F)});   // and Word's key
     add(edit, QObject::tr("Insert Marginal Note…"), key(Qt::Key_F8), [window] { window->canvas()->insertNote(true); });
     edit->addSeparator();
     QAction *include = add(edit, QObject::tr("Include Chapter File…"), {}, [window] { window->includeChapterFile(); });
@@ -200,13 +210,20 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     edit->addSeparator();
     add(edit, QObject::tr("Insert Lorem Ipsum"), key(Qt::Key_F12),
         [window] { window->insertParagraphs(PageCanvas::loremIpsum(), QObject::tr("Insert Lorem Ipsum")); });
-    add(edit, QObject::tr("Insert Gettysburg Address"), key(Qt::Key_F11),
-        [window] { window->insertParagraphs(PageCanvas::gettysburgAddress(), QObject::tr("Insert Gettysburg Address")); });
+    // An Easter egg, in no menu and not in the Shortcuts panel: Command-Option-G, then
+    // 8 and 7 ("Four score and seven years ago"). A QKeySequence can hold up to four
+    // keys pressed one after another, as Emacs's and WordStar's Ctrl+K B do.
+    auto *gettysburg = new QAction(window);
+    gettysburg->setShortcut(QKeySequence(QKeyCombination(Cmd | Opt, Qt::Key_G), QKeyCombination(Qt::Key_8),
+                                         QKeyCombination(Qt::Key_7)));
+    QObject::connect(gettysburg, &QAction::triggered, window, [window] {
+        window->insertParagraphs(PageCanvas::gettysburgAddress(), QObject::tr("Insert Gettysburg Address"));
+    });
+    window->addAction(gettysburg);
 
     // ---- Format
     QMenu *format = bar->addMenu(QObject::tr("F&ormat"));
     QMenu *font = format->addMenu(QObject::tr("Font"));
-    add(font, QObject::tr("Show Fonts"), key(Cmd, Qt::Key_T));
     add(font, QObject::tr("Roman"), key(Cmd | Opt, Qt::Key_R), [window] { window->canvas()->makeRoman(); });
     add(font, QObject::tr("Bold"), QKeySequence::Bold, [window] { window->canvas()->toggleBold(); });
     add(font, QObject::tr("Italic"), QKeySequence::Italic, [window] { window->canvas()->toggleItalic(); });
@@ -217,8 +234,10 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     add(font, QObject::tr("All Small Caps"), key(Cmd | Shift | Opt, Qt::Key_K), [window] { window->canvas()->toggleCaps(Caps::AllSmallCaps); });
     font->addSeparator();
     QAction *bigger = add(font, QObject::tr("Bigger"), key(Cmd, Qt::Key_Plus), [window] { window->canvas()->changeSize(kSpPerPoint); });
-    bigger->setShortcuts({key(Cmd, Qt::Key_Plus), key(Cmd, Qt::Key_Equal)});   // ⌘= too, without Shift
-    add(font, QObject::tr("Smaller"), key(Cmd, Qt::Key_Minus), [window] { window->canvas()->changeSize(-kSpPerPoint); });
+    // ⌘= too, without Shift, and Word's ⌘].
+    bigger->setShortcuts({key(Cmd, Qt::Key_Plus), key(Cmd, Qt::Key_Equal), key(Cmd, Qt::Key_BracketRight)});
+    QAction *smaller = add(font, QObject::tr("Smaller"), key(Cmd, Qt::Key_Minus), [window] { window->canvas()->changeSize(-kSpPerPoint); });
+    smaller->setShortcuts({key(Cmd, Qt::Key_Minus), key(Cmd, Qt::Key_BracketLeft)});
 
     const Qt::KeyboardModifiers cmdCtrl = Platform::commandControl();
     QMenu *position = format->addMenu(QObject::tr("Position"));
@@ -231,24 +250,42 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     position->addSeparator();
     add(position, QObject::tr("Reset Position and Spacing"), {}, [window] { window->canvas()->resetPosition(); });
     format->addSeparator();
-    add(format, QObject::tr("Paragraph Settings…"), {},
+    // Paragraph Settings: Command-Option-P. Character Settings (the font, size and
+    // the rest): Command-T, the Mac's Show Fonts, and Command-D, Word's Font dialog.
+    add(format, QObject::tr("Paragraph Settings…"), key(Cmd | Opt, Qt::Key_P),
         [window] { window->showParagraphSettings(window->canvas()->caretParagraph()); });
-    add(format, QObject::tr("Character Settings…"), key(Cmd | Opt, Qt::Key_T),
-        [window] { window->showCharacterSettings(); });
+    QAction *character = add(format, QObject::tr("Character Settings…"), key(Cmd, Qt::Key_T),
+                             [window] { window->showCharacterSettings(); });
+    character->setShortcuts({key(Cmd, Qt::Key_T), key(Cmd, Qt::Key_D)});
+    // Alignment of the selected paragraphs, with Google Docs' keys (the same on every
+    // system, and clear of Command-E, Use Selection for Find).
+    QMenu *align = format->addMenu(QObject::tr("Alignment"));
+    add(align, QObject::tr("Justified"), key(Cmd | Shift, Qt::Key_J),
+        [window] { window->canvas()->setAlignment(Alignment::Justified, QObject::tr("Justify")); });
+    add(align, QObject::tr("Flush Left (Ragged Right)"), key(Cmd | Shift, Qt::Key_L),
+        [window] { window->canvas()->setAlignment(Alignment::RaggedRight, QObject::tr("Flush Left")); });
+    add(align, QObject::tr("Centered"), key(Cmd | Shift, Qt::Key_E),
+        [window] { window->canvas()->setAlignment(Alignment::Centered, QObject::tr("Center")); });
+    add(align, QObject::tr("Flush Right (Ragged Left)"), key(Cmd | Shift, Qt::Key_R),
+        [window] { window->canvas()->setAlignment(Alignment::RaggedLeft, QObject::tr("Flush Right")); });
     add(format, QObject::tr("Remove Character Settings"), {}, [window] { window->canvas()->removeCharacterSettings(); });
     format->addSeparator();
     add(format, QObject::tr("Hyphenation…"), {}, [window] { window->canvas()->showHyphenation(); });
     add(format, QObject::tr("Drop Cap"), {}, [window] { window->canvas()->toggleDropCap(); });
     format->addSeparator();
     QMenu *style = format->addMenu(QObject::tr("Style"));
+    // The numbered levels are a book's or paper's bones, used most: Command-Option-1
+    // to 4, as Word and Google Docs put Heading 1 to 4 there. Body Text is
+    // Command-Option-0, as Google Docs' Normal Text. The display headings, never
+    // numbered, are Command-Control-1 to 3.
     add(style, QObject::tr("Body Text"), key(Cmd | Opt, Qt::Key_0), [window] { window->canvas()->setHeading(0); });
-    add(style, QObject::tr("Heading 1"), key(Cmd | Opt, Qt::Key_1), [window] { window->canvas()->setHeading(1); });
-    add(style, QObject::tr("Heading 2"), key(Cmd | Opt, Qt::Key_2), [window] { window->canvas()->setHeading(2); });
-    add(style, QObject::tr("Heading 3"), key(Cmd | Opt, Qt::Key_3), [window] { window->canvas()->setHeading(3); });
-    add(style, QObject::tr("Chapter"), key(cmdCtrl, Qt::Key_0), [window] { window->canvas()->setHeading(4); });
-    add(style, QObject::tr("Section"), key(cmdCtrl, Qt::Key_1), [window] { window->canvas()->setHeading(5); });
-    add(style, QObject::tr("Subsection"), key(cmdCtrl, Qt::Key_2), [window] { window->canvas()->setHeading(6); });
-    add(style, QObject::tr("Subsubsection"), key(cmdCtrl, Qt::Key_3), [window] { window->canvas()->setHeading(7); });
+    add(style, QObject::tr("Heading 1"), key(cmdCtrl, Qt::Key_1), [window] { window->canvas()->setHeading(1); });
+    add(style, QObject::tr("Heading 2"), key(cmdCtrl, Qt::Key_2), [window] { window->canvas()->setHeading(2); });
+    add(style, QObject::tr("Heading 3"), key(cmdCtrl, Qt::Key_3), [window] { window->canvas()->setHeading(3); });
+    add(style, QObject::tr("Chapter"), key(Cmd | Opt, Qt::Key_1), [window] { window->canvas()->setHeading(4); });
+    add(style, QObject::tr("Section"), key(Cmd | Opt, Qt::Key_2), [window] { window->canvas()->setHeading(5); });
+    add(style, QObject::tr("Subsection"), key(Cmd | Opt, Qt::Key_3), [window] { window->canvas()->setHeading(6); });
+    add(style, QObject::tr("Subsubsection"), key(Cmd | Opt, Qt::Key_4), [window] { window->canvas()->setHeading(7); });
     style->addSeparator();
     add(style, QObject::tr("Unnumbered"), {}, [window] { window->canvas()->toggleUnnumbered(); });
     style->addSeparator();
@@ -266,19 +303,27 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     QAction *invisibles = add(view, QObject::tr("Show Invisibles"), key(Qt::Key_F1), [window] {
         window->canvas()->setShowInvisibles(!window->canvas()->showInvisibles());
     });
+    invisibles->setShortcuts({key(Qt::Key_F1), key(Cmd, Qt::Key_8)});      // and Word's ⌘8 (show ¶)
     // The title flips between Show and Hide, as in the Swift TX: set it each time the menu opens.
-    QObject::connect(view, &QMenu::aboutToShow, [window, guides, invisibles] {
+    QAction *overfull = add(view, QObject::tr("Hide Overfull Marks"), key(Qt::Key_F4), [window] {
+        window->canvas()->setShowOverfullMarks(!window->canvas()->showOverfullMarks());
+    });
+    QObject::connect(view, &QMenu::aboutToShow, [window, guides, invisibles, overfull] {
         guides->setText(window->canvas()->showMarginGuides() ? QObject::tr("Hide Margin Guides")
                                                              : QObject::tr("Show Margin Guides"));
         invisibles->setText(window->canvas()->showInvisibles() ? QObject::tr("Hide Invisibles")
                                                                : QObject::tr("Show Invisibles"));
+        overfull->setText(window->canvas()->showOverfullMarks() ? QObject::tr("Hide Overfull Marks")
+                                                                : QObject::tr("Show Overfull Marks"));
     });
-    add(view, QObject::tr("Hide Overfull Marks"), key(Qt::Key_F4));
 
     // ---- Document
     QMenu *document = bar->addMenu(QObject::tr("&Document"));
-    add(document, QObject::tr("Document Settings…"), key(Cmd | Shift, Qt::Key_Comma),
-        [window] { window->showDocumentSettings(); });
+    // Command-comma, where Mac programs keep their settings (TX's settings are the
+    // document's); Shift-Command-comma, the old key, still works.
+    QAction *settings = add(document, QObject::tr("Document Settings…"), key(Cmd, Qt::Key_Comma),
+                            [window] { window->showDocumentSettings(); });
+    settings->setShortcuts({key(Cmd, Qt::Key_Comma), key(Cmd | Shift, Qt::Key_Comma)});
     add(document, QObject::tr("Headers and Footers…"), {}, [window] { window->showHeadersAndFooters(); });
 
     // ---- Window
@@ -291,7 +336,7 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     // ---- Help (the Mac adds its search field to a menu named Help by itself)
     QMenu *help = bar->addMenu(QObject::tr("&Help"));
     add(help, QObject::tr("Show TX Shortcuts"), key(Qt::Key_F5),
-        [bar] { ShortcutsPanel::shared()->toggle(bar, Platform::commandControl()); });
+        [bar] { ShortcutsPanel::shared()->toggle(bar, Platform::commandControl(), Platform::optionKey()); });
     QAction *about = add(help, QObject::tr("About TX"), {}, [app] { app->showAbout(); });
     about->setMenuRole(QAction::AboutRole);
 }

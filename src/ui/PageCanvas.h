@@ -44,6 +44,9 @@ public:
     bool showInvisibles() const { return m_showInvisibles; }
     void setShowInvisibles(bool show);
     void setShowMarginGuides(bool show);
+    // View > Hide Overfull Marks (F4): the red bar beside a line too wide for its room.
+    bool showOverfullMarks() const { return m_showOverfull; }
+    void setShowOverfullMarks(bool show);
 
     // The document shown and edited. The canvas lays it out again each time it changes.
     void setDocument(Document *document);
@@ -85,6 +88,7 @@ public:
     void resetPosition();
     void insertLogo(const QString &logo);            // "TeX", "LaTeX" or "TX"
     void insertLines(const QStringList &lines, const QString &title);
+    void setAlignment(Alignment alignment, const QString &title);   // Format > Alignment
     // Edit > Insert Table of Contents, Insert Index, and Insert Index Entry….
     void insertContents(bool index);
     void insertIndexEntry();
@@ -165,6 +169,7 @@ private:
     // The text (`onlyPage`: that page alone, at the painter's origin, for printing).
     void drawText(QPainter &p, double k, const QRect &visible, int onlyPage = -1);
     void drawSelection(QPainter &p, double k);
+    void drawOverfullMarks(QPainter &p, double k);
     void drawCaret(QPainter &p, double k);
     void drawParagraphButtons(QPainter &p);
 
@@ -268,4 +273,8 @@ private:
 
     ViewSize m_viewSize = ViewSize::FitPage;
     bool m_showMarginGuides = true;
+    bool m_showOverfull = true;
+    // Where the overfull marks were drawn last, and how much each line is too wide,
+    // for the label over them.
+    QList<std::pair<QRectF, Scaled>> m_overfullTips;
 };

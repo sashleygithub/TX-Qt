@@ -21,6 +21,7 @@ private slots:
     void contents();
     void breaksAndMainMatter();
     void includeLines();
+    void alignment();
 };
 
 namespace {
@@ -262,4 +263,21 @@ void TestEditing::includeLines()
     TextEditor e(file, 19, 19);                 // in the middle of "intro", after "in"
     e.insertLines({"don't--stop.tx", "two.tx"});
     QCOMPARE(file.text, QString("\\tableofcontents\nin\ndon't--stop.tx\ntwo.tx\ntro"));
+}
+
+// Format > Alignment: the paragraphs the selection touches; the document's own
+// alignment takes the override away.
+void TestEditing::alignment()
+{
+    TXFile file;
+    file.text = "One\nTwo\nThree";
+    file.settings.alignment = Alignment::Justified;
+    TextEditor e(file, 1, 5);                   // from "One" into "Two"
+    QVERIFY(e.setAlignment(Alignment::Centered));
+    QVERIFY(file.paragraphs[0]->alignment == Alignment::Centered);
+    QVERIFY(file.paragraphs[1]->alignment == Alignment::Centered);
+    QVERIFY(!file.paragraphs.value(2));
+    QVERIFY(!e.setAlignment(Alignment::Centered));         // nothing more to change
+    QVERIFY(e.setAlignment(Alignment::Justified));
+    QVERIFY(!file.paragraphs[0] && !file.paragraphs[1]);
 }

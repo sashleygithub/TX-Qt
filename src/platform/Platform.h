@@ -20,4 +20,10 @@ bool keepsRunningWithNoWindows();
 // switch workspaces on Linux.
 Qt::KeyboardModifiers commandControl();
 
+// The modifier TX uses for typing its special spaces and fills (a tie, a control space,
+// a fill): Option on the Mac, where Option-Space is already the no-break space; Ctrl
+// on Linux and Windows, where Alt-Space opens the window menu and Alt-Tab switches
+// programs.
+Qt::KeyboardModifiers optionKey();
+
 }  // namespace Platform

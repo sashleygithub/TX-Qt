@@ -9,6 +9,11 @@ bool keepsRunningWithNoWindows()
     return false;
 }
 
+Qt::KeyboardModifiers optionKey()
+{
+    return Qt::ControlModifier;
+}
+
 Qt::KeyboardModifiers commandControl()
 {
     return Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier;

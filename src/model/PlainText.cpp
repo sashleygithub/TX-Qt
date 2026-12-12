@@ -4,31 +4,6 @@
 
 namespace PlainText {
 
-namespace {
-// TX's special characters (see LineBuilder.h; the model can't include the layout).
-constexpr char16_t fill = 0xE000, newline = 0xE001, lineBreak = 0xE002, hbox = 0xE003, indexMark = 0xE004,
-                   footnoteMark = 0xE005, marginMark = 0xE006;
-}  // namespace
-
-QString fromText(const QString &text)
-{
-    QString plain;
-    plain.reserve(text.size() + 1);
-    for (QChar c : text) {
-        switch (c.unicode()) {
-        case fill:         plain += '\t'; break;
-        case newline:
-        case lineBreak:    plain += QChar(0x2028); break;
-        case hbox:         plain += ' '; break;
-        case indexMark:
-        case footnoteMark:
-        case marginMark:   break;                 // their notes aren't in the text
-        default:           plain += c;
-        }
-    }
-    return plain.isEmpty() ? plain : plain + '\n';
-}
-
 QString read(const QByteArray &bytes)
 {
     // QStringDecoder::decoderForHtml isn't wanted here: it looks for <meta> tags. A

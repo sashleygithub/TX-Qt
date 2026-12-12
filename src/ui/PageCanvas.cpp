@@ -49,6 +49,37 @@ void PageCanvas::layOut(const TXFile &file)
     update();
 }
 
+void PageCanvas::setShowOverfullMarks(bool show)
+{
+    m_showOverfull = show;
+    update();
+}
+
+// TeX marks an overfull line with a black bar in the right margin (plain TeX's
+// \overfullrule=5pt), so it can't go unnoticed. TX draws it in red beside the column's
+// right edge, while the margin guides show; it is never printed.
+void PageCanvas::drawOverfullMarks(QPainter &p, double k)
+{
+    m_overfullTips.clear();
+    if (!m_showOverfull || !m_showMarginGuides)
+        return;
+    for (const Typesetter::PlacedLine &placed : m_typesetter.lines()) {
+        // The paragraph's own \hfuzz, if it has one, else the document's.
+        const ParagraphStyle own = m_file.paragraphs.value(placed.paragraph);
+        const Scaled fuzz = own && own->hfuzz ? *own->hfuzz : m_file.settings.hfuzz;
+        if (placed.line.overfullBy <= fuzz)
+            continue;
+        const QRectF page = pageRect(placed.page);
+        const double baseline = page.top() + spToBp(placed.baseline()) * k;
+        const double ascent = spToBp(placed.builder->shaper().capHeight()) * k;
+        const double descent = spToBp(placed.builder->spec().size) * 0.22 * k;
+        const double right = page.left() + spToBp(placed.left + placed.measure) * k;
+        const QRectF mark(right + 3, baseline - ascent, 5 * k, ascent + descent);
+        p.fillRect(mark, QColor(255, 0, 0));
+        m_overfullTips.append({mark.adjusted(-4, -2, 4, 2), placed.line.overfullBy});   // a little easier to hit
+    }
+}
+
 void PageCanvas::setBookNumbering(int chaptersBefore, const QString &contentsTitle)
 {
     m_typesetter.setChaptersBefore(chaptersBefore);
@@ -199,6 +230,7 @@ void PageCanvas::paintEvent(QPaintEvent *event)
     drawSelection(p, k);
     drawNoteMatch(p, k);
     drawText(p, k, event->rect());
+    drawOverfullMarks(p, k);
     drawInvisibles(p, k);
     drawParagraphButtons(p);
     drawCaret(p, k);

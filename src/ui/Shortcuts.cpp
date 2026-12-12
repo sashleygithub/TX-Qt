@@ -33,9 +33,9 @@ QString withMouse(Qt::KeyboardModifiers modifiers, const QString &action)
 
 }  // namespace
 
-QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl)
+QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl, Qt::KeyboardModifiers option)
 {
-    const Qt::KeyboardModifiers Cmd = Qt::ControlModifier, Opt = Qt::AltModifier, Shift = Qt::ShiftModifier;
+    const Qt::KeyboardModifiers Cmd = Qt::ControlModifier, Shift = Qt::ShiftModifier;
     const QString orSep = QStringLiteral(" / ");
     auto tr = [](const char *text) { return QObject::tr(text); };
     QList<ShortcutSection> sections;
@@ -44,8 +44,8 @@ QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl)
         {"---", tr("Em dash —")},
         {"`` / ''", tr("Opening or closing double quotes “ ”")},
         {"` / '", tr("Opening or closing single quote ‘ ’ (’ is also the apostrophe)")},
-        {keyText(Opt, Qt::Key_Space), tr("Tie: a space where no line breaks (TeX’s ~)")},
-        {keyText(Shift | Opt, Qt::Key_Space), tr("Control space (TeX’s \\␣)")},
+        {keyText(option, Qt::Key_Space), tr("Tie: a space where no line breaks (TeX’s ~)")},
+        {keyText(option | Shift, Qt::Key_Space), tr("Control space (TeX’s \\␣)")},
         {keyText({}, Qt::Key_Return), tr("New paragraph")},
         {keyText({}, Qt::Key_Backspace),
          tr("At the start of a paragraph after a page break, vertical space or vertical fill: remove it")},
@@ -72,7 +72,10 @@ QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl)
              + QKeySequence(QKeySequence::MoveToEndOfDocument).toString(QKeySequence::NativeText),
          tr("Start or end of the document")},
         {modifierText(Shift) + tr(" + any move"), tr("Select as you move")},
-        {keyText(Opt, Qt::Key_Backspace), tr("Delete the word before the insertion point")},
+        {QKeySequence(QKeySequence::DeleteStartOfWord).toString(QKeySequence::NativeText) + orSep
+             + QKeySequence(QKeySequence::DeleteEndOfWord).toString(QKeySequence::NativeText),
+         tr("Delete the word before or after the insertion point")},
+        {keyText(Cmd, Qt::Key_Backspace), tr("Delete to the start of the line (on the Mac)")},
     }});
     sections.append({tr("Mouse"), {
         {tr("Double-click"), tr("Select a word")},
@@ -132,12 +135,15 @@ QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl)
 
 namespace {
 
-// Every item in `menu` (and its submenus) that has a key.
-void collect(const QMenu *menu, QList<Shortcut> &list)
+// Every item in `menu` (and its submenus) that has a key; an item of a submenu
+// with the submenu's name before it ("Style > Chapter"), so a search finds it by either.
+void collect(const QMenu *menu, QList<Shortcut> &list, const QString &prefix = QString())
 {
     for (QAction *action : menu->actions()) {
         if (action->menu()) {
-            collect(action->menu(), list);
+            QString sub = action->text();
+            sub.remove('&');
+            collect(action->menu(), list, prefix + sub + " > ");
             continue;
         }
         if (action->isSeparator() || !action->isVisible() || action->shortcut().isEmpty())
@@ -145,7 +151,11 @@ void collect(const QMenu *menu, QList<Shortcut> &list)
         QString title = action->text();
         title.remove(QChar(0x2026));            // "Find…" as "Find"
         title.remove('&');                      // the mnemonic marks of Linux and Windows
-        list.append({action->shortcut().toString(QKeySequence::NativeText), title});
+        // Every key the command has ("F1 or ⌘8"), the menu's own first.
+        QStringList keys;
+        for (const QKeySequence &k : action->shortcuts())
+            keys.append(k.toString(QKeySequence::NativeText));
+        list.append({keys.join(QObject::tr(" or ")), prefix + title});
     }
 }
 
@@ -168,6 +178,36 @@ QList<ShortcutSection> fromMenus(const QMenuBar *bar)
         sections.append({title, list});
     }
     return sections;
+}
+
+ShortcutSection essentials(const QList<ShortcutSection> &menus)
+{
+    // The commands used most, in the order of a day's work: the menus' own names
+    // and keys, so the list can never disagree with them.
+    const QStringList wanted = {
+        "New", "Open", "Save", "Print",
+        "Undo", "Redo", "Cut", "Copy", "Paste",
+        "Find > Find", "Find > Find Next",
+        "Font > Bold", "Font > Italic",
+        "Style > Body Text", "Style > Chapter", "Style > Section",
+        "Insert Footnote", "Insert Page Break",
+        "Paragraph Settings", "Character Settings", "Document Settings",
+        "Show Invisibles", "Hide Invisibles", "Show TX Shortcuts",
+    };
+    ShortcutSection result{QObject::tr("Essentials"), {}};
+    for (const QString &name : wanted) {
+        for (const ShortcutSection &section : menus) {
+            for (const Shortcut &s : section.shortcuts) {
+                // Undo and Redo carry what they undo in their names ("Undo Typing").
+                const bool undo = (name == "Undo" || name == "Redo") && s.action.startsWith(name);
+                if (s.action == name || undo)
+                    result.shortcuts.append({s.keys, undo ? name : s.action});
+            }
+        }
+    }
+    // F3 is a key of the window's, in no menu.
+    result.shortcuts.append({"F3", QObject::tr("Switch between Fit Page and Fit Width")});
+    return result;
 }
 
 QList<ShortcutSection> matching(const QString &query, const QList<ShortcutSection> &sections)

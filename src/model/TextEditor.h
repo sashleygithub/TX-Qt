@@ -82,6 +82,9 @@ public:
     // Edit > Include Chapter File: each line a paragraph of its own at the insertion
     // point, as typed (no curly quotes or dashes made).
     void insertLines(const QStringList &lines);
+    // Format > Alignment: the selected paragraphs aligned so (an override taken away
+    // where it would say what the document says already). False if nothing changed.
+    bool setAlignment(Alignment alignment);
     // Whether paragraph p is a table of contents or an index (nothing can be typed in it).
     bool isContents(int p) const;
 

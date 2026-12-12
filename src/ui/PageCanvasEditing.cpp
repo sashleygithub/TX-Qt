@@ -6,6 +6,7 @@
 #include "layout/FontCatalog.h"
 
 #include "model/TextEditor.h"
+#include "platform/Platform.h"
 #include "ui/Document.h"
 #include "ui/FootnoteDialog.h"
 #include "ui/IndexEntryDialog.h"
@@ -385,10 +386,25 @@ void PageCanvas::keyPressEvent(QKeyEvent *event)
     else if (event->matches(QKeySequence::MoveToNextPage))
         moveCaret(lineMove(m_caret, 40), false);
     // Editing.
-    else if (event->key() == Qt::Key_Backspace && (event->modifiers() & Qt::AltModifier))
-        edit(tr("Typing"), true, [this](TextEditor &e) {   // Option-Delete: the word before
+    // The word before (Option-Delete on the Mac, Ctrl+Backspace elsewhere), the word
+    // after (Option-Fn-Delete, Ctrl+Delete), and the line before (Command-Delete on
+    // the Mac, which reaches here only there: elsewhere Ctrl+Backspace is the word).
+    else if (event->matches(QKeySequence::DeleteStartOfWord))
+        edit(tr("Typing"), true, [this](TextEditor &e) {
             if (!e.hasSelection())
                 e.select(wordBoundary(m_caret, false), m_caret);
+            return e.deleteSelection() || e.deleteBackward();
+        });
+    else if (event->matches(QKeySequence::DeleteEndOfWord))
+        edit(tr("Typing"), true, [this](TextEditor &e) {
+            if (!e.hasSelection())
+                e.select(m_caret, wordBoundary(m_caret, true));
+            return e.deleteSelection() || e.deleteForward();
+        });
+    else if (line && event->key() == Qt::Key_Backspace && (event->modifiers() & Qt::ControlModifier))
+        edit(tr("Typing"), true, [this, line](TextEditor &e) {
+            if (!e.hasSelection())
+                e.select(line->paragraphStart + line->line.start, m_caret);
             return e.deleteSelection() || e.deleteBackward();
         });
     else if (event->key() == Qt::Key_Backspace)
@@ -400,9 +416,10 @@ void PageCanvas::keyPressEvent(QKeyEvent *event)
             e.type(QString(QChar(LineBuilder::newline)));
             return true;
         });
-    else if (event->key() == Qt::Key_Space && (event->modifiers() & Qt::AltModifier)) {
-        // Option-Space: a tie, TeX's ~ (a space where no line breaks); Shift-Option-
-        // Space: a control space, TeX's \␣ (a space that a period doesn't widen).
+    else if (event->key() == Qt::Key_Space && (event->modifiers() & Platform::optionKey())) {
+        // Option-Space (Ctrl+Space on Linux and Windows): a tie, TeX's ~ (a space where
+        // no line breaks); with Shift too, a control space, TeX's \␣ (a space that a
+        // period doesn't widen).
         const QChar space = (event->modifiers() & Qt::ShiftModifier) ? QChar(0x2004) : QChar(0x00A0);
         edit(tr("Typing"), true, [space](TextEditor &e) {
             e.type(QString(space));

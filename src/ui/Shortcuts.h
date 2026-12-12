@@ -29,12 +29,17 @@ struct ShortcutSection {
 namespace Shortcuts {
 
 // Keys and clicks that no menu shows, written as this system writes keys (⌥⌘ on the
-// Mac, Ctrl+Alt+ elsewhere). `commandControl` is Platform::commandControl().
-QList<ShortcutSection> extras(Qt::KeyboardModifiers commandControl);
+// Mac, Ctrl+Alt+ elsewhere). `commandControl` and `option` are Platform::commandControl()
+// and Platform::optionKey().
+QList<ShortcutSection> extras(Qt::KeyboardModifiers commandControl, Qt::KeyboardModifiers option);
 
 // Every command in the menu bar's menus (and their submenus) that has a key, a
 // section for each menu.
 QList<ShortcutSection> fromMenus(const QMenuBar *bar);
+
+// The commands used most, picked from the menus' sections (fromMenus), for the
+// panel's first tab.
+ShortcutSection essentials(const QList<ShortcutSection> &menus);
 
 // The sections with only the shortcuts whose keys or description contain `query`
 // (ignoring case).

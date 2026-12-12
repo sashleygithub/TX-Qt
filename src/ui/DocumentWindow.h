@@ -50,7 +50,6 @@ public slots:
     void toggleFit();                  // F3: Fit Page to Fit Width and back
     void toggleMarginGuides();
     void exportAsPdf();                // File > Export as PDF…
-    void exportAsText();               // File > Export as Text…
     void print();                      // File > Print…
     void includeChapterFile();         // Edit > Include Chapter File… (in book.tx)
     void exportBookAsPdf();            // File > Export Book as PDF… (in book.tx)
@@ -63,7 +62,7 @@ private:
     void updateTitle();
     QString documentName() const;      // the file's name without .tx, or "Untitled"
     void numberAsInBook();             // a chapter file: its chapters numbered as in its book
-    // Ask where to export (`suffix` "pdf" or "txt"), beside the document; empty on Cancel.
+    // Ask where to export (`suffix` "pdf"), beside the document; empty on Cancel.
     QString exportPath(const QString &title, const QString &suffix, const QString &filter);
     void setViewSize(int size);        // a PageCanvas::ViewSize, kept for next time
     void showError(const QString &message, const QString &detail);

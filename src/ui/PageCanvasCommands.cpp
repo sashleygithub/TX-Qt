@@ -242,3 +242,9 @@ void PageCanvas::insertLines(const QStringList &lines, const QString &title)
         return true;
     });
 }
+
+// Format > Alignment: the paragraphs the selection touches (or the insertion point's).
+void PageCanvas::setAlignment(Alignment alignment, const QString &title)
+{
+    edit(title, false, [alignment](TextEditor &e) { return e.setAlignment(alignment); });
+}
