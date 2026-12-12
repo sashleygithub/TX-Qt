@@ -399,7 +399,7 @@ static TXFile footed(const QString &text, const QStringList &notes)
 
 void TestDocument::footnotes()
 {
-    const QString mark(QChar(LineBuilder::footnoteMark));
+    const QString mark{QChar(LineBuilder::footnoteMark)};    // braces: with parentheses clang reads a function declaration
     // Marks numbered in order, each as wide as its number; the footnotes at the foot
     // of the page, and a long one split, its rest continued on the next pages.
     TXFile file = footed("One" + mark + " two" + mark + " three.",
