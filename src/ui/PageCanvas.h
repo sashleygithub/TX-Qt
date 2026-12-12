@@ -100,6 +100,7 @@ protected:
     void mousePressEvent(QMouseEvent *event) override;
     void mouseMoveEvent(QMouseEvent *event) override;
     void mouseDoubleClickEvent(QMouseEvent *event) override;
+    void mouseReleaseEvent(QMouseEvent *event) override;     // mouseUp: in Cocoa
     void focusInEvent(QFocusEvent *event) override;
     void focusOutEvent(QFocusEvent *event) override;
     // Text from the input method: accented letters (Option-E, then E on the Mac),
@@ -117,6 +118,18 @@ private:
     void drawSelection(QPainter &p, double k);
     void drawCaret(QPainter &p, double k);
     void drawParagraphButtons(QPainter &p);
+
+    // Dragging the margin guides (PageCanvasMargins.cpp). A guide is grabbed by a side
+    // (one margin) or a corner (two); it changes that page's margins, or with Shift the
+    // document's, on every page.
+    enum class Edge { Left, Right, Top, Bottom };
+    QRectF textAreaRect(int page) const;             // the margins' rectangle, in widget pixels
+    QList<Edge> edgesAt(const QPointF &point, int *page) const;
+    bool startMarginDrag(const QPointF &point, bool everyPage);
+    void dragMargins(const QPointF &point, bool fine);
+    void endMarginDrag();
+    void updatePointer(const QPointF &point);       // the pointer's shape over a guide
+    void drawDragLabel(QPainter &p);
 
     // Each paragraph's round button, level with its first line in the left margin.
     struct ParagraphButton {
@@ -161,6 +174,11 @@ private:
     QTimer m_blink;
     QString m_preedit;                          // what the input method is composing
     std::optional<CharStyle> m_typingStyle;     // Bold etc. chosen with nothing selected
+    QList<Edge> m_dragEdges;                    // being dragged (none: no drag)
+    int m_grabbedPage = 0;
+    std::optional<int> m_dragPage;              // the page whose margins change; none: every page
+    QString m_dragLabel;                        // the readout beside the pointer
+    QPointF m_dragPoint;
     bool m_inCharacterSettings = false;         // the Character Settings dialog is open
     CharStyles m_savedStyles;                   // the characters' settings when it opened
     std::optional<CharStyle> m_savedTypingStyle;

@@ -419,6 +419,9 @@ void PageCanvas::mousePressEvent(QMouseEvent *event)
         return;
     setFocus();
     m_goalX = -1;
+    // A guide grabbed: drag the margins (with Shift, every page's).
+    if (startMarginDrag(event->position(), event->modifiers() & Qt::ShiftModifier))
+        return;
     for (int page = 0; page < m_typesetter.pageCount(); ++page) {
         if (pageButtonRect(page).adjusted(-2, -2, 2, 2).contains(event->position().toPoint())) {
             emit pageButtonClicked(page);
@@ -437,9 +440,22 @@ void PageCanvas::mousePressEvent(QMouseEvent *event)
 
 void PageCanvas::mouseMoveEvent(QMouseEvent *event)
 {
+    if (!m_dragEdges.isEmpty()) {
+        // Option (Alt) held: no rounding, for fine control.
+        dragMargins(event->position(), event->modifiers() & Qt::AltModifier);
+        return;
+    }
     // Dragging selects from where the button went down.
     if (event->buttons() & Qt::LeftButton)
         moveCaret(positionAt(event->position()), true);
+    else
+        updatePointer(event->position());
+}
+
+void PageCanvas::mouseReleaseEvent(QMouseEvent *event)
+{
+    Q_UNUSED(event);
+    endMarginDrag();
 }
 
 void PageCanvas::mouseDoubleClickEvent(QMouseEvent *event)

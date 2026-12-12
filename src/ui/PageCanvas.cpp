@@ -19,6 +19,7 @@ PageCanvas::PageCanvas(QWidget *parent)
     setFocusPolicy(Qt::StrongFocus);              // takes the keyboard when clicked
     setAttribute(Qt::WA_InputMethodEnabled);      // and the input method's text
     setCursor(Qt::IBeamCursor);
+    setMouseTracking(true);                       // mouseMoveEvent without a button down, too
     // The insertion point blinks, as the Mac's does: on and off every half second.
     m_blink.setInterval(530);
     connect(&m_blink, &QTimer::timeout, this, [this] {
@@ -192,6 +193,7 @@ void PageCanvas::paintEvent(QPaintEvent *event)
     drawText(p, k, event->rect());
     drawParagraphButtons(p);
     drawCaret(p, k);
+    drawDragLabel(p);
 }
 
 // Each paragraph has a small round button in the left margin, level with the middle

@@ -93,6 +93,7 @@ qt_add_executable(TX
     ui/Menus.cpp             ui/Menus.h
     ui/PageCanvas.cpp        ui/PageCanvas.h
     ui/PageCanvasEditing.cpp
+    ui/PageCanvasMargins.cpp
     platform/Platform.h
 )
 
