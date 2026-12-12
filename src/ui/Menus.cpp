@@ -81,6 +81,8 @@ void Menus::buildStart(QMenuBar *bar, QWidget *window)
     add(file, QObject::tr("Open…"), QKeySequence::Open, [app] { app->openDocument(); });
     addOpenRecent(file);
     file->addSeparator();
+    add(file, QObject::tr("Import Text…"), {}, [app] { app->importText(); });
+    file->addSeparator();
     // `window` is nullptr for the Mac's menu bar with no window open: Close is dimmed.
     if (window)
         add(file, QObject::tr("Close"), QKeySequence::Close, [window] { window->close(); });
@@ -128,12 +130,12 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
         revert->setEnabled(!window->filePath().isEmpty() && window->document()->isModified());
     });
     file->addSeparator();
-    add(file, QObject::tr("Import Text…"));
-    add(file, QObject::tr("Export as Text…"));
-    add(file, QObject::tr("Export as PDF…"));
+    add(file, QObject::tr("Import Text…"), {}, [] { Application::instance()->importText(); });
+    add(file, QObject::tr("Export as Text…"), {}, [window] { window->exportAsText(); });
+    add(file, QObject::tr("Export as PDF…"), {}, [window] { window->exportAsPdf(); });
     add(file, QObject::tr("Export Book as PDF…"));
     file->addSeparator();
-    add(file, QObject::tr("Print…"), QKeySequence::Print);
+    add(file, QObject::tr("Print…"), QKeySequence::Print, [window] { window->print(); });
 
     // The Mac puts About and Quit in the TX menu; Linux and Windows keep Quit at the
     // end of File and About in Help.

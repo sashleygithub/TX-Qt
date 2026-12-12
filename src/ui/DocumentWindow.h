@@ -49,12 +49,18 @@ public slots:
     void actualSize();
     void toggleFit();                  // F3: Fit Page to Fit Width and back
     void toggleMarginGuides();
+    void exportAsPdf();                // File > Export as PDF…
+    void exportAsText();               // File > Export as Text…
+    void print();                      // File > Print…
 
 protected:
     void closeEvent(QCloseEvent *event) override;    // windowShouldClose: in Cocoa
 
 private:
     void updateTitle();
+    QString documentName() const;      // the file's name without .tx, or "Untitled"
+    // Ask where to export (`suffix` "pdf" or "txt"), beside the document; empty on Cancel.
+    QString exportPath(const QString &title, const QString &suffix, const QString &filter);
     void setViewSize(int size);        // a PageCanvas::ViewSize, kept for next time
     void showError(const QString &message, const QString &detail);
     void placeBeside(QDialog *dialog, const QRect &place);

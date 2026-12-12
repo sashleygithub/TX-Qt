@@ -34,6 +34,7 @@ qt_add_library(txcore STATIC
     model/TeXQuotes.cpp      model/TeXQuotes.h
     model/TextEditor.cpp     model/TextEditor.h
     model/Find.cpp           model/Find.h
+    model/PlainText.cpp      model/PlainText.h
     layout/Typesetter.cpp    layout/Typesetter.h
 
     # A document and its undo history use no widgets, so they are here too, where the
@@ -104,6 +105,7 @@ qt_add_executable(TX
     ui/PageCanvasInvisibles.cpp
     ui/PageCanvasFind.cpp
     ui/PageCanvasCommands.cpp
+    ui/PageCanvasPrint.cpp
     ui/FindPanel.cpp         ui/FindPanel.h
     platform/Platform.h
 )
@@ -127,7 +129,7 @@ if(WIN32)
     target_sources(TX PRIVATE ../resources/platform/TX.rc)    # the icon in TX.exe
 endif()
 
-target_link_libraries(TX PRIVATE txcore txdialogs Qt6::Gui Qt6::Widgets)
+target_link_libraries(TX PRIVATE txcore txdialogs Qt6::Gui Qt6::Widgets Qt6::PrintSupport)
 target_compile_definitions(TX PRIVATE TX_VERSION="${PROJECT_VERSION}")
 tx_warnings(TX)
 

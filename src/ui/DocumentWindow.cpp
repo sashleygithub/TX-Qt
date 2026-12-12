@@ -8,6 +8,7 @@
 #include "ui/PageSettingsDialog.h"
 #include "ui/HeadersFootersDialog.h"
 #include "ui/HeadingStyleDialog.h"
+#include "model/PlainText.h"
 #include "ui/Menus.h"
 #include "ui/PageCanvas.h"
 #include "ui/RecentFiles.h"
@@ -15,6 +16,9 @@
 
 #include <QApplication>
 #include <QCloseEvent>
+#include <QDesktopServices>
+#include <QSaveFile>
+#include <QUrl>
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QMessageBox>
@@ -451,3 +455,54 @@ void DocumentWindow::setViewSize(int size)
     });
 }
 void DocumentWindow::toggleMarginGuides() { m_canvas->setShowMarginGuides(!m_canvas->showMarginGuides()); }
+
+QString DocumentWindow::documentName() const
+{
+    const QString path = m_document->path();
+    return path.isEmpty() ? tr("Untitled") : QFileInfo(path).completeBaseName();
+}
+
+QString DocumentWindow::exportPath(const QString &title, const QString &suffix, const QString &filter)
+{
+    const QString path = m_document->path();
+    const QString folder = path.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)
+                                          : QFileInfo(path).absolutePath();
+    QString chosen = QFileDialog::getSaveFileName(this, title, folder + "/" + documentName() + "." + suffix, filter);
+    if (!chosen.isEmpty() && !chosen.endsWith("." + suffix, Qt::CaseInsensitive))
+        chosen += "." + suffix;                 // Linux's dialog doesn't add it
+    return chosen;
+}
+
+// File > Export as PDF…: the pages as they will print, with their fonts embedded,
+// then shown in the system's PDF viewer (Preview on the Mac), as the Swift TX does.
+void DocumentWindow::exportAsPdf()
+{
+    const QString path = exportPath(tr("Export as PDF"), "pdf", tr("PDF documents (*.pdf)"));
+    if (path.isEmpty())
+        return;
+    if (!m_canvas->writePdf(path, documentName()) || !QFileInfo::exists(path)) {
+        showError(tr("The PDF could not be written."), path);
+        return;
+    }
+    QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+}
+
+// File > Export as Text…: the text alone, as UTF-8, one line per paragraph. The
+// document itself is unchanged.
+void DocumentWindow::exportAsText()
+{
+    const QString path = exportPath(tr("Export as Text"), "txt", tr("Text files (*.txt)"));
+    if (path.isEmpty())
+        return;
+    // QSaveFile writes to a temporary file and puts it in place only when it is
+    // complete, as -writeToURL:atomically: does.
+    QSaveFile out(path);
+    if (!out.open(QIODevice::WriteOnly) || out.write(PlainText::fromText(m_document->file().text).toUtf8()) < 0
+        || !out.commit())
+        showError(tr("The text could not be written."), out.errorString());
+}
+
+void DocumentWindow::print()
+{
+    m_canvas->print(documentName());
+}

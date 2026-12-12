@@ -3,6 +3,7 @@
 
 #include "model/Find.h"
 #include "model/PaperSize.h"
+#include "model/PlainText.h"
 #include "model/TXFile.h"
 
 #include <QJsonArray>
@@ -24,6 +25,7 @@ private slots:
     void headers();
     void swiftFile();
     void find();
+    void plainText();
 };
 
 static const Scaled pt = kSpPerPoint;
@@ -264,6 +266,24 @@ void TestModel::find()
     QVERIFY(replaced.styles[2] && replaced.styles[2]->bold == true && replaced.styles[4]);
     Find::setNote(file, 3, replaced);
     QCOMPARE(Find::noteAt(file, 3)->text, QString("A dog note."));
+}
+
+// File > Export as Text and Import Text.
+void TestModel::plainText()
+{
+    const QString text = QString("A") + QChar(0xE000) + "B" + QChar(0xE001) + "C" + QChar(0xE005) + "\nD";
+    QCOMPARE(PlainText::fromText(text), QString("A\tB") + QChar(0x2028) + "C\nD\n");
+    QCOMPARE(PlainText::fromText(QString()), QString());
+    // Line endings of every kind; the last one dropped.
+    QCOMPARE(PlainText::read("one\r\ntwo\rthree\n"), QString("one\ntwo\nthree"));
+    QCOMPARE(PlainText::read("caf\xc3\xa9"), QString("caf\u00e9"));           // UTF-8
+    QCOMPARE(PlainText::read("caf\xe9"), QString("caf\u00e9"));                // not UTF-8: Latin-1
+    QByteArray utf16("\xff\xfeh\0i\0", 6);                                   // UTF-16 with its mark
+    QCOMPARE(PlainText::read(utf16), QString("hi"));
+    const TXFile file = PlainText::document("x", DocumentSettings::standard());
+    QCOMPARE(file.settings.fontName, QString("CourierNewPSMT"));
+    QCOMPARE(file.settings.alignment, Alignment::RaggedRight);
+    QCOMPARE(file.text, QString("x"));
 }
 
 QTEST_GUILESS_MAIN(TestModel)

@@ -32,6 +32,9 @@ public slots:
     void newDocument();
     void openDocument();                  // asks for a file with the Open dialog
     void openFile(const QString &path);   // `const QString &`: passed by reference, never copied or changed
+    // File > Import Text…: a plain text file's text as a new, untitled document, set as
+    // a text file is shown (Courier 12pt, ragged right). The text file is never changed.
+    void importText();
     void showAbout();
     // File > Quit: close every window (each saves or asks, and may refuse), then quit.
     void quitAfterClosing();

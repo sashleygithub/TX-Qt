@@ -20,7 +20,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 # TX is written for Qt 6.12 (on the Mac and Linux machines) but uses nothing newer
 # than Qt 6.4, so older Linux distributions can build it too.
-find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets Test)
+find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Widgets PrintSupport Test)
 qt_standard_project_setup()   # turns on moc (see "Q_OBJECT" in the headers) and sets sensible defaults
 
 add_subdirectory(src)

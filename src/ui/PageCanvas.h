@@ -13,9 +13,12 @@
 
 #include <QTimer>
 #include <QElapsedTimer>
+#include <QPageLayout>
 #include <QWidget>
 
 class Document;
+
+class QPagedPaintDevice;
 
 class PageCanvas : public QWidget
 {
@@ -61,6 +64,10 @@ public:
     QString selectedPlainText() const;
     // Edit > Insert Footnote… and Insert Marginal Note…: the dialog, then the mark.
     void insertNote(bool margin);
+    // File > Export as PDF (false if there was nothing to write) and Print
+    // (PageCanvasPrint.cpp). `title` is the document's name.
+    bool writePdf(const QString &path, const QString &title);
+    void print(const QString &title);
     // Edit and Format menus' smaller commands (PageCanvasCommands.cpp).
     void insertPageBreak(PageBreak kind);
     void insertVerticalFill();
@@ -148,7 +155,8 @@ private:
     double scale() const;                            // screen pixels per big point
     QRectF pageRect(int page) const;                 // where page n is (0 = the first), in widget pixels
     void updateMinimumSize();
-    void drawText(QPainter &p, double k, const QRect &visible);
+    // The text (`onlyPage`: that page alone, at the painter's origin, for printing).
+    void drawText(QPainter &p, double k, const QRect &visible, int onlyPage = -1);
     void drawSelection(QPainter &p, double k);
     void drawCaret(QPainter &p, double k);
     void drawParagraphButtons(QPainter &p);
@@ -189,6 +197,8 @@ private:
     std::optional<Find::Match> currentNoteMatch() const;
     void drawNoteMatch(QPainter &p, double k);
     void becomeCurrent();
+    QPageLayout pageLayout() const;
+    void paintPages(QPagedPaintDevice &device, int resolution, int from, int to);
     void paragraphCommand(const QString &title, const std::function<void(ParagraphOverrides &)> &change);
     bool askLength(const QString &title, const QString &message, const QString &label, bool offerUnderline,
                    Scaled &length, bool &underline);       // the pointer's shape over a guide

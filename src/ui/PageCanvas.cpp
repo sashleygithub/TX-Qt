@@ -306,8 +306,14 @@ Scaled PageCanvas::measureOf(int paragraph) const
     return m_typesetter.columnWidth(0);
 }
 
-void PageCanvas::drawText(QPainter &p, double k, const QRect &visible)
+void PageCanvas::drawText(QPainter &p, double k, const QRect &visible, int onlyPage)
 {
+    // Where page n is: in the window, or (printing one page) at the painter's origin.
+    // A page other than `onlyPage` isn't drawn at all.
+    auto rectOf = [&](int n) {
+        return onlyPage < 0 ? pageRect(n) : QRectF(0, 0, m_pageWidth * k, m_pageHeight * k);
+    };
+    auto skipped = [&](int n) { return onlyPage >= 0 && n != onlyPage; };
     // Each word is drawn with the font at its design size (units per em pixels, as it
     // was measured), shrunk by the painter to the size on screen. So the letters sit
     // exactly where TeX's arithmetic put them, at any zoom.
@@ -349,7 +355,9 @@ void PageCanvas::drawText(QPainter &p, double k, const QRect &visible)
         all.append(&note.line);
     for (const Typesetter::PlacedLine *line : std::as_const(all)) {
         const Typesetter::PlacedLine &placed = *line;
-        const QRectF page = pageRect(placed.page);
+        if (skipped(placed.page))
+            continue;
+        const QRectF page = rectOf(placed.page);
         const double baseline = page.top() + spToBp(placed.baseline()) * k;
         const double lineHeight = spToBp(placed.lineSpacing) * k * 2;
         if (baseline + lineHeight < visible.top() || baseline - lineHeight > visible.bottom())
@@ -425,19 +433,25 @@ void PageCanvas::drawText(QPainter &p, double k, const QRect &visible)
         const LineBuilder &b = *foot.line.builder;
         const LineBuilderPtr mark = m_typesetter.footnoteMarkBuilder(b, b.spec().size);
         const QString text = QString::number(foot.number);
-        const QRectF page = pageRect(foot.line.page);
+        if (skipped(foot.line.page))
+            continue;
+        const QRectF page = rectOf(foot.line.page);
         const Scaled x = foot.line.left + b.quad() * 18 / 10 - mark->width(text);
         drawString(*mark, page.left() + spToBp(x) * k,
                    page.top() + (spToBp(foot.line.baseline()) - spToBp(b.spec().size) * 0.41) * k, text);
     }
     for (const Typesetter::Rule &rule : m_typesetter.footnoteRules()) {
-        const QRectF page = pageRect(rule.page);
+        if (skipped(rule.page))
+            continue;
+        const QRectF page = rectOf(rule.page);
         p.fillRect(QRectF(page.left() + spToBp(rule.left) * k, page.top() + spToBp(rule.y) * k,
                           spToBp(rule.width) * k, std::max(0.4 * k, 0.5)), Qt::black);
     }
     // Headers and footers.
     for (int n = 0; n < m_typesetter.pageCount(); ++n) {
-        const QRectF page = pageRect(n);
+        if (skipped(n))
+            continue;
+        const QRectF page = rectOf(n);
         if (!page.intersects(visible))
             continue;
         for (const Typesetter::RunningPart &part : m_typesetter.headersAndFooters(n)) {

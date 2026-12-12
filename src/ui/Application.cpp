@@ -3,6 +3,8 @@
 #include "layout/Fonts.h"
 #include "platform/Platform.h"
 #include "ui/DocumentWindow.h"
+#include "ui/Document.h"
+#include "model/PlainText.h"
 #include "ui/Menus.h"
 #include "ui/RecentFiles.h"
 #include "ui/StartWindow.h"
@@ -158,4 +160,22 @@ bool Application::event(QEvent *e)
         return true;
     }
     return QApplication::event(e);        // everything else: what QApplication does ([super ...])
+}
+
+void Application::importText()
+{
+    const QString path = QFileDialog::getOpenFileName(activeWindow(), tr("Import Text"), QString(),
+                                                      tr("Text files (*.txt *.text *.md);;All files (*)"));
+    if (path.isEmpty())
+        return;
+    QFile in(path);
+    if (!in.open(QIODevice::ReadOnly)) {
+        QMessageBox::warning(activeWindow(), tr("TX"), tr("The file \u201C%1\u201D could not be read.").arg(path) + "\n\n"
+                                                              + in.errorString());
+        return;
+    }
+    DocumentWindow *window = makeWindow();
+    Document *document = window->document();
+    document->startWith(PlainText::document(PlainText::read(in.readAll()), document->file().settings));
+    showWindow(window);
 }

@@ -31,6 +31,10 @@ public:
     void change(const QString &title, const TXFile &changed, bool typing = false);
     void endTyping() { m_typingRun += 1; }
 
+    // A new document's contents, made without Undo but not yet saved (File > Import
+    // Text): closing it asks to save.
+    void startWith(const TXFile &file);
+
     // Read a .tx file. On failure `error` says why, for the user, and the document is
     // as it was.
     bool load(const QString &path, QString *error);

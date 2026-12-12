@@ -129,3 +129,10 @@ bool Document::saveAs(const QString &path, QString *error)
     }
     return true;
 }
+
+void Document::startWith(const TXFile &file)
+{
+    setFile(file);
+    m_undo->resetClean();               // never "saved": the stack can't be clean again
+    emit modifiedChanged(true);
+}
