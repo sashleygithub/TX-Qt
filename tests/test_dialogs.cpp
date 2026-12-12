@@ -7,6 +7,7 @@
 #include "ui/ParagraphSettingsDialog.h"
 #include "ui/CharacterSettingsDialog.h"
 #include "ui/PageSettingsDialog.h"
+#include "ui/HeadersFootersDialog.h"
 #include <QCheckBox>
 
 #include <QApplication>
@@ -284,6 +285,33 @@ private slots:
         QCOMPARE(columns->count, 3);
         QVERIFY(!margins);
         QLocale::setDefault(QLocale::system());
+    }
+
+    void headersAndFooters()
+    {
+        HeadersFooters start;
+        start.parts[1] = "Title";
+        HeadersFootersDialog dialog(start, DocumentSettings::defaultFontName, 10 * kSpPerPoint);
+        auto box = [&](const char *name) { return dialog.findChild<QLineEdit *>(name); };
+        auto combo = [&](const char *name) { return dialog.findChild<QComboBox *>(name); };
+        QCOMPARE(box("headerCenter")->text(), QString("Title"));
+        box("footerCenter")->setText("- \\thepage -");
+        // Two-sided: the left pages start as the right ones, mirrored.
+        box("headerRight")->setText("R");
+        choose(combo("sides"), 1);
+        dialog.accept();
+        QCOMPARE(dialog.result(), int(QDialog::Accepted));
+        const HeadersFooters &h = dialog.headers();
+        QVERIFY(h.twoSided);
+        QCOMPARE(h.parts[4], QString("- \\thepage -"));
+        QCOMPARE(h.leftParts[0], QString("R"));
+        QCOMPARE(h.leftParts[1], QString("Title"));
+
+        // A starting page that isn't a number is refused.
+        HeadersFootersDialog bad(start, DocumentSettings::defaultFontName, 10 * kSpPerPoint);
+        bad.findChild<QLineEdit *>("firstPage")->setText("x");
+        bad.accept();
+        QCOMPARE(bad.result(), int(QDialog::Rejected));
     }
 };
 

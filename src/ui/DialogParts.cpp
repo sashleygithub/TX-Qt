@@ -94,6 +94,14 @@ void setRed(QWidget *widget, bool red)
     widget->setPalette(p);
 }
 
+void readablePlaceholder(QLineEdit *box)
+{
+    QPalette p = box->palette();
+    const bool dark = p.color(QPalette::Base).lightness() < 128;
+    p.setColor(QPalette::PlaceholderText, dark ? QColor(190, 190, 190) : QColor(80, 80, 80));
+    box->setPalette(p);
+}
+
 void setBold(QWidget *widget, bool bold)
 {
     QFont font = widget->font();

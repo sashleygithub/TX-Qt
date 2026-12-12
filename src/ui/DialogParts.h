@@ -43,6 +43,9 @@ QComboBox *popup(const QString &name, const QStringList &items);
 QLabel *label(const QString &text);
 // Red text (a warning) or the normal color.
 void setRed(QWidget *widget, bool red);
+// An empty box's placeholder ("None") in a dark gray that is easy to read, not the
+// usual faint one.
+void readablePlaceholder(QLineEdit *box);
 // The text of a box in bold (a value of its own) or not (one that is inherited).
 void setBold(QWidget *widget, bool bold);
 

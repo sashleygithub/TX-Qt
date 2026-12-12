@@ -35,6 +35,7 @@ public slots:
     bool saveAs();
     void revertToSaved();
     void showDocumentSettings();
+    void showHeadersAndFooters();
     void showParagraphSettings(int paragraph);
     void showCharacterSettings();
     void showPageSettings(int page);

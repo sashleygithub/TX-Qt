@@ -260,7 +260,7 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     QMenu *document = bar->addMenu(QObject::tr("&Document"));
     add(document, QObject::tr("Document Settings…"), key(Cmd | Shift, Qt::Key_Comma),
         [window] { window->showDocumentSettings(); });
-    add(document, QObject::tr("Headers and Footers…"));
+    add(document, QObject::tr("Headers and Footers…"), {}, [window] { window->showHeadersAndFooters(); });
 
     // ---- Window
     QMenu *windowMenu = bar->addMenu(QObject::tr("&Window"));

@@ -6,6 +6,7 @@
 #include "ui/ParagraphSettingsDialog.h"
 #include "ui/CharacterSettingsDialog.h"
 #include "ui/PageSettingsDialog.h"
+#include "ui/HeadersFootersDialog.h"
 #include "ui/Menus.h"
 #include "ui/PageCanvas.h"
 #include "ui/RecentFiles.h"
@@ -168,6 +169,21 @@ void DocumentWindow::showDocumentSettings()
             return;                                 // OK without a change: nothing to undo
         m_document->change(tr("Change Document Settings"), changed);
         changed.settings.save();                    // the starting point for new documents
+    });
+    dialog->open();
+}
+
+// Document > Headers and Footers…: window-modal, applied on OK as one Undo step.
+void DocumentWindow::showHeadersAndFooters()
+{
+    const DocumentSettings &settings = m_document->file().settings;
+    auto *dialog = new HeadersFootersDialog(settings.headers, settings.fontName, settings.fontSize, this);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    connect(dialog, &QDialog::accepted, this, [this, dialog] {
+        TXFile changed = m_document->file();
+        changed.settings.headers = dialog->headers();
+        if (!(changed == m_document->file()))
+            m_document->change(tr("Headers and Footers"), changed);
     });
     dialog->open();
 }
