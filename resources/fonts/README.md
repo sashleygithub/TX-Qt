@@ -22,4 +22,5 @@ Both from GUST e-foundry, http://www.gust.org.pl/projects/e-foundry/
 
 The GUST Font License (http://www.gust.org.pl/fonts/licenses/GUST-FONT-LICENSE.txt)
 is the LaTeX Project Public License applied to fonts: the files may be copied and
-distributed freely as long as they are not modified. They are copied here unchanged.
+distributed freely as long as they are not modified. They are copied here unchanged. The license is in GUST-FONT-LICENSE.txt, and the LPPL
+it refers to in LPPL-1.3c.txt.
