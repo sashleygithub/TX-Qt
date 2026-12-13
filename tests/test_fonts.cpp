@@ -8,6 +8,9 @@
 
 #include <QElapsedTimer>
 #include <QFontDatabase>
+#include <QTextLayout>
+
+#include <memory>
 #include <QTest>
 
 class TestFonts : public QObject
@@ -23,6 +26,7 @@ private slots:
     void heightDepthAndOffsets();
     void fontNames();
     void glyphGaps();
+    void collisionGuard();
 };
 
 static const Scaled pt = kSpPerPoint;
@@ -124,6 +128,35 @@ void TestFonts::fontNames()
     }
 }
 
+// A two-letter word as the font alone sets it, without the guard: its width, and the
+// font's kern between the letters (where the second glyph is, less the first's
+// advance), in design units. (A word's width includes an overhang at its end, such as
+// f's hook, so subtracting the letters' widths would not give the kern.)
+static QTextLayout *laidOut(const FontShaper &font, const QString &word)
+{
+    auto *layout = new QTextLayout(word, font.designFont());
+    layout->beginLayout();
+    layout->createLine();
+    layout->endLayout();
+    return layout;
+}
+
+static double unguardedWidth(const FontShaper &font, const QString &word)
+{
+    // C++ idiom: std::unique_ptr deletes the object when it goes out of scope, so no
+    // `delete` is needed (Objective-C's autorelease, but at the closing brace).
+    std::unique_ptr<QTextLayout> layout(laidOut(font, word));
+    return layout->lineAt(0).naturalTextWidth();
+}
+
+static double kernBetween(const FontShaper &font, const QString &pair)
+{
+    std::unique_ptr<QTextLayout> layout(laidOut(font, pair));
+    const QGlyphRun run = layout->glyphRuns().first();
+    const QList<QPointF> advances = run.rawFont().advancesForGlyphIndexes(run.glyphIndexes());
+    return run.positions()[1].x() - advances[0].x();
+}
+
 void TestFonts::glyphGaps()
 {
     FontShaper termes("TeX Gyre Termes", 10 * pt);
@@ -144,18 +177,13 @@ void TestFonts::glyphGaps()
 
     // The numbers, for a look: the gap at normal spacing and the font's own kern, both
     // in design units (Termes: 1000 to the em).
-    const auto fontKern = [&](const QString &pair) {
-        const Scaled sp = termes.width(pair) - termes.width(pair.left(1)) - termes.width(pair.mid(1));
-        return double(sp) * termes.unitsPerEm() / termes.size();
-    };
+    const auto fontKern = [&](const QString &pair) { return kernBetween(termes, pair); };
     // Slanted and overhanging pairs leave far more white than two stems at normal spacing.
     QVERIFY(*profiles.gap('A', 'V') > 5 * *profiles.gap('H', 'H'));
     QVERIFY(*profiles.gap('T', 'o') > 5 * *profiles.gap('H', 'H'));
-    // What the collision guard is for: Termes kerns f? by -50 units, but their ink is
-    // only 40 apart, so the font's own kerning makes them overlap. And f' overlaps
-    // before any kerning at all.
-    QVERIFY(*profiles.gap('f', '?') + fontKern("f?") < 0);
-    QVERIFY(*profiles.gap('f', '\'') < 0);
+    // What the collision guard is for: f' overlaps at the font's own spacing.
+    QVERIFY(*profiles.gap('f', '\'') + fontKern("f'") < 0);
+    QVERIFY(*profiles.gap('f', '?') + fontKern("f?") > 0);
 
     for (const QString &pair : {QString("HH"), QString("nn"), QString("oo"), QString("AV"),
                                 QString("To"), QString("Ty"), QString("LT"), QString("r."),
@@ -182,6 +210,38 @@ void TestFonts::glyphGaps()
     qInfo("%lld pairs from empty caches: %.2f ms", qlonglong(letters.size()) * letters.size(),
           timer.nsecsElapsed() / 1e6);
     QVERIFY(sum != 0);
+}
+
+void TestFonts::collisionGuard()
+{
+    FontShaper termes("TeX Gyre Termes", 10 * pt);
+    QVERIFY(termes.guardsCollisions());
+    QCOMPARE(termes.minimumGap(), 10.0);              // a hundredth of Termes's 1000-unit em
+    const GlyphProfiles &profiles = termes.profiles();
+
+    // f' overlaps at the font's spacing: the guard opens the gap to the minimum.
+    const double ink = *profiles.gap('f', '\'') + kernBetween(termes, "f'");
+    QVERIFY(ink < 0);
+    const double extra = termes.minimumGap() - ink;
+    QCOMPARE(termes.width("f'"), termes.toSp(unguardedWidth(termes, "f'") + extra));
+    // The ' is drawn after the extra space, and the insertion point between them too.
+    const QList<QGlyphRun> runs = termes.glyphRuns("f'");
+    QCOMPARE(runs.size(), 1);
+    QCOMPARE(runs[0].positions().size(), 2);
+    QCOMPARE(runs[0].positions()[0], QPointF(0, 0));                    // on the baseline
+    const double second = runs[0].positions()[1].x();
+    const double advance = termes.rawFont().advancesForGlyphIndexes(QList<quint32>{profiles.glyphFor('f')}).first().x();
+    QVERIFY(qAbs(second - (advance + kernBetween(termes, "f'") + extra)) < 0.01);
+    QCOMPARE(termes.offset("f'", 1), termes.toSp(second));
+
+    // Ordinary words are left exactly as the font sets them.
+    for (const char *word : {"nn", "oo", "minimum", "Typography", "AV", "office", "HH", "f?"})
+        QCOMPARE(termes.width(word), termes.toSp(unguardedWidth(termes, word)));
+
+    // A monospaced font keeps its columns.
+    FontShaper cursor("TeX Gyre Cursor", 10 * pt);
+    QVERIFY(!cursor.guardsCollisions());
+    QCOMPARE(cursor.width("f?"), 2 * cursor.width("f"));
 }
 
 QTEST_MAIN(TestFonts)

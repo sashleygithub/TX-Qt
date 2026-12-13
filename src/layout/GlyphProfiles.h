@@ -26,6 +26,7 @@ public:
     // `font`: a QRawFont at a pixel size equal to its units per em, such as
     // FontShaper::rawFont().
     explicit GlyphProfiles(const QRawFont &font);
+    GlyphProfiles() = default;     // none yet: assigned a real one later
 
     // The band height, in design units: a 250th of an em (4 units in a font of 1000).
     double bandHeight() const { return m_band; }
@@ -43,6 +44,20 @@ public:
     std::optional<double> gap(QChar left, QChar right) const;
 
     quint32 glyphFor(QChar c) const;
+
+    // Two glyphs from different fonts, sizes or baselines (an italic f before a roman
+    // parenthesis, a superscript). Each side gives its font's profiles, the glyph, where
+    // its origin is (in sp, from any common point), its scale (sp per design unit) and
+    // how far its baseline is raised (sp). The result is the smallest horizontal gap
+    // between their inks, in sp, or missing if they share no height.
+    struct Side {
+        const GlyphProfiles *profiles = nullptr;
+        quint32 glyph = 0;
+        double origin = 0;
+        double scale = 1;
+        double raise = 0;
+    };
+    static std::optional<double> gapBetween(const Side &left, const Side &right);
 
 private:
     // One glyph's profile. Band k covers heights from (first + k) * band to

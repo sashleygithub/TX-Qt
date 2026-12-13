@@ -259,6 +259,17 @@ public:
 
 private:
     void findHyphens(QList<LineItem> &items) const;
+    // The collision guard where the font changes inside a word (see FontShaper).
+    void guardFontChanges(QList<LineItem> &items) const;
+    // A word's first or last letter as the guard sees it: the font it is in (with
+    // imitation small capitals, the smaller font or not), that run of the word, and
+    // how far into the word the run starts.
+    struct Edge {
+        const FontShaper *shaper;
+        QString text;
+        Scaled offset;
+    };
+    Edge edge(const QString &word, bool last) const;
     BuiltLine placed(const QList<LineItem> &items, Scaled left = 0) const;
     LineItem piece(const LineItem &item, int first, int last, bool hyphen) const;
     BuiltLine pack(const QList<LineItem> &items, int line, bool isLast, Scaled hsize,

@@ -99,3 +99,32 @@ std::optional<double> GlyphProfiles::gap(QChar left, QChar right) const
 {
     return glyphGap(glyphFor(left), glyphFor(right));
 }
+
+std::optional<double> GlyphProfiles::gapBetween(const Side &left, const Side &right)
+{
+    if (!left.profiles || !right.profiles)
+        return std::nullopt;
+    const Profile &a = left.profiles->profile(left.glyph);
+    const Profile &b = right.profiles->profile(right.glyph);
+    const double bandA = left.profiles->m_band * left.scale;     // band heights in sp
+    const double bandB = right.profiles->m_band * right.scale;
+    std::optional<double> result;
+    for (int ka = 0; ka < int(a.left.size()); ++ka) {
+        if (a.left[ka] > a.right[ka])
+            continue;
+        // This band of the left glyph, in sp above the common baseline.
+        const double low = (a.first + ka) * bandA + left.raise, high = low + bandA;
+        const double inkA = left.origin + a.right[ka] * left.scale;
+        // The right glyph's bands at those heights.
+        const int kLow = std::max(0, int(std::floor((low - right.raise) / bandB)) - b.first);
+        const int kHigh = std::min(int(b.left.size()) - 1, int(std::floor((high - right.raise) / bandB)) - b.first);
+        for (int kb = kLow; kb <= kHigh; ++kb) {
+            if (b.left[kb] > b.right[kb])
+                continue;
+            const double g = right.origin + b.left[kb] * right.scale - inkA;
+            if (!result || g < *result)
+                result = g;
+        }
+    }
+    return result;
+}

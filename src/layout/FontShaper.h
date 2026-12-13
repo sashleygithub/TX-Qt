@@ -11,8 +11,10 @@
 #pragma once
 
 #include "engine/Units.h"
+#include "layout/GlyphProfiles.h"
 
 #include <QFont>
+#include <QGlyphRun>
 #include <QHash>
 #include <QRawFont>
 
@@ -29,9 +31,31 @@ public:
     Scaled size() const { return m_size; }
     bool isMonospaced() const { return m_monospaced; }
 
-    // The width of a word as the font sets it, kerning and ligatures included.
+    // The width of a word as the font sets it, kerning and ligatures included, and
+    // the collision guard's extra space (see collisionGuard below).
     // Remembered: measuring is the slow part of setting a paragraph.
     Scaled width(const QString &word) const;
+
+    // The word's glyphs where they are drawn, in design units, with the baseline at
+    // y = 0 and the word starting at x = 0: what the width above measured.
+    const QList<QGlyphRun> &glyphRuns(const QString &word) const;
+
+    // The collision guard: no two neighboring glyphs of a word come closer than a
+    // fiftieth of an em (20 units in a font of 1000), even where the font's own
+    // spacing or kerning would make them touch (Termes's f? and f'). Off in monospaced
+    // fonts, whose letters must stay in columns, and in scripts whose letters join.
+    static constexpr int kMinimumGapPerEm = 100;     // the gap is 1/100 em
+    double minimumGap() const { return double(m_unitsPerEm) / kMinimumGapPerEm; }
+    bool guardsCollisions() const { return m_guard; }
+    const GlyphProfiles &profiles() const { return m_profiles; }
+    // False for words in scripts whose letters join or stack, which the guard leaves alone.
+    static bool lettersStandApart(const QString &word);
+
+    // The first and last glyph of a word that the guard can measure (0 if the word
+    // ends in a fallback font's glyph), and where the last one starts, in design units:
+    // for guarding where the font changes in the middle of a word (LineBuilder).
+    quint32 firstGlyph(const QString &word) const;
+    quint32 lastGlyph(const QString &word, double *x = nullptr) const;
 
     // How far the word's letters reach above and below the baseline (from the glyphs'
     // outlines, as XeTeX measures a word in an OpenType font).
@@ -62,6 +86,20 @@ public:
 
 private:
     QRectF inkRect(const QString &text) const;   // in design units
+
+    // A word shaped and guarded: its glyphs where they go, its width, and where the
+    // guard added space (at which x, before the guard, and how much), all in design units.
+    struct Shaped {
+        QList<QGlyphRun> runs;
+        double width = 0;
+        QList<QPointF> extras;     // x: where, y: how much
+        quint32 first = 0, last = 0;
+        double lastX = 0;
+    };
+    const Shaped &shape(const QString &word) const;
+
+    GlyphProfiles m_profiles;
+    bool m_guard = false;
     QFont m_font;
     QRawFont m_raw;
     int m_unitsPerEm = 1000;
@@ -71,6 +109,6 @@ private:
 
     // C++ idiom: `mutable` lets a const method (one that promises not to change the
     // object) still fill in a cache, which changes nothing anyone can see.
-    mutable QHash<QString, Scaled> m_widths;
+    mutable QHash<QString, Shaped> m_shaped;
     mutable QHash<QString, HeightDepth> m_heightDepths;
 };

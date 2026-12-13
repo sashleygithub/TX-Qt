@@ -325,9 +325,73 @@ QList<LineItem> LineBuilder::items(const QString &text, bool justified,
         i += units;
     }
     finishWord();
+    guardFontChanges(items);
     if (hyphenate)
         findHyphens(items);
     return items;
+}
+
+LineBuilder::Edge LineBuilder::edge(const QString &word, bool last) const
+{
+    if (!m_smallCaps)
+        return {&m_shaper, word, 0};
+    const QList<CapsRun> runs = capsRuns(word);
+    if (runs.isEmpty())
+        return {&m_shaper, word, 0};
+    if (!last)
+        return {runs.first().small ? m_smallCaps.get() : &m_shaper, runs.first().text, 0};
+    Scaled offset = 0;
+    for (int r = 0; r + 1 < runs.size(); ++r)
+        offset += runs[r].small ? m_smallCaps->width(runs[r].text) : m_shaper.width(runs[r].text);
+    return {runs.last().small ? m_smallCaps.get() : &m_shaper, runs.last().text, offset};
+}
+
+// Two words with no space between them in different fonts or sizes (an italic f
+// before a roman parenthesis, a raised letter): each was guarded inside itself, so
+// here the last letter of one is measured against the first of the next, each at its
+// own size and baseline, and a kern opens the gap to the larger font's minimum.
+// Characters with a \kern of their own are left as the author set them.
+void LineBuilder::guardFontChanges(QList<LineItem> &items) const
+{
+    for (qsizetype i = 1; i < items.size(); ++i) {
+        const LineItem &a = items[i - 1];
+        const LineItem &b = items[i];
+        if (a.kind != LineItem::Kind::Word || b.kind != LineItem::Kind::Word || a.start + a.length != b.start)
+            continue;
+        const LineBuilder &left = a.builder ? *a.builder : *this;
+        const LineBuilder &right = b.builder ? *b.builder : *this;
+        if (&left == &right || left.m_spec.kern != 0 || right.m_spec.kern != 0)
+            continue;
+        const Edge ea = left.edge(a.text, true), eb = right.edge(b.text, false);
+        if (!ea.shaper->guardsCollisions() || !eb.shaper->guardsCollisions()
+            || !FontShaper::lettersStandApart(a.text) || !FontShaper::lettersStandApart(b.text))
+            continue;
+        double lastX = 0;
+        GlyphProfiles::Side sa, sb;
+        sa.profiles = &ea.shaper->profiles();
+        sa.glyph = ea.shaper->lastGlyph(ea.text, &lastX);
+        sa.scale = double(ea.shaper->size()) / ea.shaper->unitsPerEm();
+        sa.origin = ea.offset + lastX * sa.scale;
+        sa.raise = left.m_spec.raise;
+        sb.profiles = &eb.shaper->profiles();
+        sb.glyph = eb.shaper->firstGlyph(eb.text);
+        sb.scale = double(eb.shaper->size()) / eb.shaper->unitsPerEm();
+        sb.origin = a.width;
+        sb.raise = right.m_spec.raise;
+        if (sa.glyph == 0 || sb.glyph == 0)
+            continue;
+        const std::optional<double> gap = GlyphProfiles::gapBetween(sa, sb);
+        const double minimum = std::max(ea.shaper->minimumGap() * sa.scale, eb.shaper->minimumGap() * sb.scale);
+        if (!gap || *gap >= minimum)
+            continue;
+        // A kern, as for \kern after a letter: a box the line can't break at.
+        LineItem kern;
+        kern.kind = LineItem::Kind::HBox;
+        kern.width = Scaled(std::ceil(minimum - *gap));
+        kern.start = b.start;
+        items.insert(i, kern);
+        ++i;
+    }
 }
 
 // TeX's rules for which words to hyphenate (tex.web sections 894-899): only a word

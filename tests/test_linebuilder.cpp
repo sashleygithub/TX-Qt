@@ -8,6 +8,8 @@
 
 #include <QTest>
 
+#include <memory>
+
 class TestLineBuilder : public QObject
 {
     Q_OBJECT
@@ -23,6 +25,7 @@ private slots:
     void forcedBreaks();
     void hyphenation();
     void hangingPunctuation();
+    void collisionGuardAcrossFonts();
 };
 
 static const Scaled pt = kSpPerPoint;
@@ -313,6 +316,40 @@ void TestLineBuilder::hangingPunctuation()
         QVERIFY(qAbs(last->x + last->width - right - measure) <= 2);
     }
     QVERIFY(hangsRight > 0);
+}
+
+// An italic f between roman parentheses: three words in two fonts, each guarded inside
+// itself. Italic f's tail sweeps left under the opening parenthesis, so the guard puts
+// a kern between them; its hook clears the closing one.
+void TestLineBuilder::collisionGuardAcrossFonts()
+{
+    const LineBuilder roman(FontSpec{});
+    FontSpec italicSpec;
+    italicSpec.italic = true;
+    // C++ idiom: std::make_shared makes an object and the shared pointer that owns it
+    // in one step (LineBuilderPtr, in LineBuilder.h).
+    const LineBuilderPtr italic = std::make_shared<LineBuilder>(italicSpec);
+
+    const QList<LineItem> items = roman.items("(f)", false, {nullptr, italic, nullptr}, false);
+    QStringList kinds;
+    for (const LineItem &item : items)
+        kinds << (item.kind == LineItem::Kind::Word ? item.text : QString("kern %1").arg(double(item.width) / 65536, 0, 'f', 3));
+    qInfo("%s", qPrintable(kinds.join(" | ")));
+    QCOMPARE(items.size(), 4);
+    QCOMPARE(items[0].text, QString("("));
+    QCOMPARE(items[1].kind, LineItem::Kind::HBox);
+    QVERIFY(items[1].width > 0);
+    QCOMPARE(items[2].text, QString("f"));
+    QCOMPARE(items[3].text, QString(")"));
+
+    // The same in one font: no kern item (the shaper guards inside the word).
+    QCOMPARE(roman.items("(f)", false, {}, false).size(), 1);
+    // A \kern of the author's own turns the guard off for those letters.
+    FontSpec kerned = italicSpec;
+    kerned.kern = -6554;
+    const LineBuilderPtr tight = std::make_shared<LineBuilder>(kerned);
+    for (const LineItem &item : roman.items("f)", false, {tight, nullptr}, false))
+        QVERIFY(item.kind != LineItem::Kind::HBox || item.width == kerned.kern);
 }
 
 QTEST_MAIN(TestLineBuilder)

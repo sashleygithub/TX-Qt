@@ -1,5 +1,6 @@
 #include "ui/PageCanvas.h"
 
+#include <QGlyphRun>
 #include <QPainter>
 #include <QPainterPath>
 #include <QPaintEvent>
@@ -363,8 +364,10 @@ void PageCanvas::drawText(QPainter &p, double k, const QRect &visible, int onlyP
         p.save();
         p.translate(x, baseline);
         p.scale(emBp * k / shaper.unitsPerEm(), emBp * k / shaper.unitsPerEm());
-        p.setFont(shaper.designFont());
-        p.drawText(QPointF(0, 0), text);
+        // The glyphs where the shaper put them (with the collision guard's spacing),
+        // rather than drawText, which would shape the text again without it.
+        for (const QGlyphRun &run : shaper.glyphRuns(text))
+            p.drawGlyphRun(QPointF(0, 0), run);
         p.restore();
     };
     // ... in a builder's font: imitation small capitals a run at a time, the smaller
@@ -508,8 +511,8 @@ void PageCanvas::drawText(QPainter &p, double k, const QRect &visible, int onlyP
             p.save();
             p.translate(page.left() + spToBp(part.x) * k, page.top() + spToBp(part.baseline) * k);
             p.scale(emBp * k / shaper.unitsPerEm(), emBp * k / shaper.unitsPerEm());
-            p.setFont(shaper.designFont());
-            p.drawText(QPointF(0, 0), part.text);
+            for (const QGlyphRun &run : shaper.glyphRuns(part.text))
+                p.drawGlyphRun(QPointF(0, 0), run);
             p.restore();
         }
     }
