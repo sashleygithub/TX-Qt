@@ -122,11 +122,40 @@ double PageCanvas::yAt(std::pair<int, double> place) const
     return pageRect(place.first).top() + place.second * m_pageHeight * scale();
 }
 
+PageCanvas::PagePoint PageCanvas::pagePoint(QPointF at) const
+{
+    PagePoint place;
+    place.page = pageOffset(at.y()).first;
+    const QRectF page = pageRect(place.page);
+    place.across = (at.x() - page.left()) / page.width();
+    place.down = (at.y() - page.top()) / page.height();
+    return place;
+}
+
+QPointF PageCanvas::pointAt(const PagePoint &place) const
+{
+    const QRectF page = pageRect(place.page);
+    return QPointF(page.left() + place.across * page.width(), page.top() + place.down * page.height());
+}
+
 void PageCanvas::setViewSize(ViewSize size)
 {
     m_viewSize = size;
     updateMinimumSize();
     update();                   // ask for a repaint (setNeedsDisplay: in Cocoa)
+    emit magnificationChanged();
+}
+
+void PageCanvas::setMagnification(double times)
+{
+    m_magnification = std::clamp(times, kLeastMagnification, kMostMagnification);
+    if (m_viewSize == ViewSize::Magnified)
+        setViewSize(ViewSize::Magnified);   // the new size, and a repaint
+}
+
+double PageCanvas::currentMagnification() const
+{
+    return scale() / (logicalDpiX() / 72.0);
 }
 
 void PageCanvas::setShowMarginGuides(bool show)
@@ -155,6 +184,7 @@ double PageCanvas::scale() const
     case ViewSize::FitPage:    return std::max(0.05, std::min(fitWidth, fitHeight));
     case ViewSize::FitWidth:   return std::max(0.05, fitWidth);
     case ViewSize::ActualSize: return actual;
+    case ViewSize::Magnified:  return actual * m_magnification;
     }
     return actual;    // not reached; keeps compilers that can't see that quiet
 }
@@ -175,7 +205,9 @@ void PageCanvas::updateMinimumSize()
     const double k = scale();
     const int pages = m_typesetter.pageCount();
     const int height = int(kGap + pages * (m_pageHeight * k + kGap));
-    const int width = m_viewSize == ViewSize::ActualSize ? int(m_pageWidth * k + 2 * kGap) : 0;
+    // At a fixed size the page may be wider than the window: then it scrolls sideways too.
+    const bool fixed = m_viewSize == ViewSize::ActualSize || m_viewSize == ViewSize::Magnified;
+    const int width = fixed ? int(m_pageWidth * k + 2 * kGap) : 0;
     setMinimumSize(width, height);
 }
 
@@ -183,6 +215,8 @@ void PageCanvas::resizeEvent(QResizeEvent *event)
 {
     QWidget::resizeEvent(event);
     updateMinimumSize();         // the pages' size follows the window's
+    if (m_viewSize == ViewSize::FitPage || m_viewSize == ViewSize::FitWidth)
+        emit magnificationChanged();
 }
 
 void PageCanvas::paintEvent(QPaintEvent *event)

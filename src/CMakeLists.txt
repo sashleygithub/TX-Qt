@@ -96,6 +96,7 @@ qt_add_library(txdialogs STATIC
     ui/HyphenationDialog.cpp ui/HyphenationDialog.h
     ui/Shortcuts.cpp         ui/Shortcuts.h
     ui/ShortcutsPanel.cpp    ui/ShortcutsPanel.h
+    ui/MagnificationPopup.cpp ui/MagnificationPopup.h
 )
 target_link_libraries(txdialogs PUBLIC txcore Qt6::Widgets)
 tx_warnings(txdialogs)

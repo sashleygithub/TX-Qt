@@ -10,6 +10,7 @@
 #include "ui/HeadingStyleDialog.h"
 #include "model/Book.h"
 #include "model/TextEditor.h"
+#include "ui/MagnificationPopup.h"
 #include "ui/MathPalette.h"
 #include "ui/Menus.h"
 #include "ui/PageCanvas.h"
@@ -36,6 +37,7 @@
 #include <QStandardPaths>
 
 #include <algorithm>
+#include <cmath>
 
 DocumentWindow::DocumentWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -59,11 +61,12 @@ DocumentWindow::DocumentWindow(QWidget *parent)
     });
 
     Menus::build(menuBar(), this);
-    // F3 switches between Fit Page and Fit Width: no menu item, as in the Swift TX, so a
+    // F3 steps through Fit Page, Fit Width and Actual Size: no menu item, as in the Swift TX, so a
     // shortcut of the window's own. (QShortcut: a key that runs code while the window
     // is in front, like a menu item's key equivalent with no menu item.)
     auto *f3 = new QShortcut(QKeySequence(Qt::Key_F3), this);
     connect(f3, &QShortcut::activated, this, &DocumentWindow::toggleFit);
+    m_canvas->setMagnification(QSettings().value("magnification", 2.0).toDouble());
     m_canvas->setViewSize(PageCanvas::ViewSize(QSettings().value("viewSize", 0).toInt()));
 
     // Two thirds of the screen's height, with the shape of a page and a bit of room.
@@ -105,6 +108,33 @@ DocumentWindow::DocumentWindow(QWidget *parent)
     bar->addWidget(spacer());
     connect(m_canvas, &PageCanvas::mathModeChanged, this, &DocumentWindow::showMathMode);
     showMathMode(false, false);
+
+    // The spot zooming keeps in the middle is forgotten when the user scrolls: any move
+    // of the scroll bars that isn't a zoom's own.
+    for (QScrollBar *bar : {m_scroll->verticalScrollBar(), m_scroll->horizontalScrollBar()}) {
+        connect(bar, &QScrollBar::valueChanged, this, [this] {
+            if (!m_movingToSpot)
+                m_haveZoomSpot = false;
+        });
+    }
+    // View > Magnification: a floating panel, made the first time it is wanted.
+    connect(m_canvas, &PageCanvas::magnificationChanged, this, &DocumentWindow::showMagnification);
+}
+
+void DocumentWindow::showMagnification()
+{
+    if (m_zoomPopup && m_zoomPopup->isVisible())
+        m_zoomPopup->showMagnification(m_canvas->currentMagnification());
+}
+
+void DocumentWindow::zoomTo(double times)
+{
+    keepingPlace([&] {
+        m_canvas->setMagnification(times);
+        m_canvas->setViewSize(PageCanvas::ViewSize::Magnified);
+        QSettings().setValue("magnification", m_canvas->magnification());
+        QSettings().setValue("viewSize", int(PageCanvas::ViewSize::Magnified));
+    });
 }
 
 void DocumentWindow::showMathMode(bool on, bool display)
@@ -507,26 +537,70 @@ void DocumentWindow::fitPage()       { setViewSize(int(PageCanvas::ViewSize::Fit
 void DocumentWindow::fitWidth()      { setViewSize(int(PageCanvas::ViewSize::FitWidth)); }
 void DocumentWindow::actualSize()    { setViewSize(int(PageCanvas::ViewSize::ActualSize)); }
 
+void DocumentWindow::chooseMagnification()
+{
+    if (!m_zoomPopup) {
+        m_zoomPopup = new MagnificationPopup(PageCanvas::kLeastMagnification, PageCanvas::kMostMagnification, this);
+        connect(m_zoomPopup, &MagnificationPopup::magnificationChosen, this, &DocumentWindow::zoomTo);
+        connect(m_zoomPopup, &MagnificationPopup::nextViewSizeRequested, this, &DocumentWindow::toggleFit);
+    }
+    m_zoomPopup->showMagnification(m_canvas->currentMagnification());
+    // At the top of the pages, in the middle, a little below the toolbar.
+    QWidget *view = m_scroll->viewport();
+    m_zoomPopup->popUpAt(view->mapToGlobal(QPoint(view->width() / 2, 8)));
+}
+
 void DocumentWindow::toggleFit()
 {
-    // From Actual Size, to Fit Page.
-    const bool page = m_canvas->viewSize() == PageCanvas::ViewSize::FitPage;
-    setViewSize(int(page ? PageCanvas::ViewSize::FitWidth : PageCanvas::ViewSize::FitPage));
+    // F3: Fit Page, Fit Width, Actual Size, and round again. (The chosen magnification
+    // is ⌘3's; from it, F3 goes to Fit Page.)
+    const int next = (int(m_canvas->viewSize()) + 1) % 3;
+    setViewSize(next);
 }
 
 void DocumentWindow::setViewSize(int size)
 {
-    // Switching keeps the same place in the middle of the window, rather than going
-    // back to the first page.
-    QScrollBar *bar = m_scroll->verticalScrollBar();
-    const auto place = m_canvas->pageOffset(bar->value() + m_scroll->viewport()->height() / 2.0);
-    m_canvas->setViewSize(PageCanvas::ViewSize(size));
-    QSettings().setValue("viewSize", size);         // remembered for the next window
-    // Once the scroll area has taken the canvas's new size.
-    QTimer::singleShot(0, this, [this, place] {
-        QScrollBar *bar = m_scroll->verticalScrollBar();
-        bar->setValue(int(m_canvas->yAt(place) - m_scroll->viewport()->height() / 2.0));
+    keepingPlace([&] {
+        m_canvas->setViewSize(PageCanvas::ViewSize(size));
+        QSettings().setValue("viewSize", size);    // remembered for the next window
     });
+}
+
+void DocumentWindow::keepingPlace(const std::function<void()> &change)
+{
+    // Switching keeps the same spot of the page in the middle of the window, rather
+    // than going back to the first page. Through a run of steps (dragging the slider,
+    // pressing F3 again), each goes back to the spot the run began at, until the user
+    // scrolls (see the scroll bars' signals in the constructor).
+    if (!m_haveZoomSpot) {
+        QScrollBar *down = m_scroll->verticalScrollBar();
+        QScrollBar *across = m_scroll->horizontalScrollBar();
+        const QPointF middle(across->value() + m_scroll->viewport()->width() / 2.0,
+                             down->value() + m_scroll->viewport()->height() / 2.0);
+        m_zoomSpot = m_canvas->pagePoint(middle);
+        m_haveZoomSpot = true;
+    }
+    m_movingToSpot = true;
+    change();
+    // Qt idiom: the scroll area takes the canvas's new size when it handles a "layout
+    // request" event, which normally waits in the event queue; handled now, the scroll
+    // bars have their new ranges before they are set.
+    QCoreApplication::sendPostedEvents(nullptr, QEvent::LayoutRequest);
+    moveToZoomSpot();
+    m_movingToSpot = false;
+    // And once more after anything else the change set going (a repaint, a resize).
+    QTimer::singleShot(0, this, [this] {
+        m_movingToSpot = true;
+        moveToZoomSpot();
+        m_movingToSpot = false;
+    });
+}
+
+void DocumentWindow::moveToZoomSpot()
+{
+    const QPointF spot = m_canvas->pointAt(m_zoomSpot);
+    m_scroll->verticalScrollBar()->setValue(int(std::lround(spot.y() - m_scroll->viewport()->height() / 2.0)));
+    m_scroll->horizontalScrollBar()->setValue(int(std::lround(spot.x() - m_scroll->viewport()->width() / 2.0)));
 }
 void DocumentWindow::toggleMarginGuides() { m_canvas->setShowMarginGuides(!m_canvas->showMarginGuides()); }
 

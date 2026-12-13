@@ -7,6 +7,7 @@
 #include "ui/DocumentSettingsDialog.h"
 #include "ui/ParagraphSettingsDialog.h"
 #include "ui/CharacterSettingsDialog.h"
+#include "ui/MagnificationPopup.h"
 #include "ui/PageSettingsDialog.h"
 #include "ui/HeadersFootersDialog.h"
 #include "ui/HeadingStyleDialog.h"
@@ -27,6 +28,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSlider>
 #include <QSpinBox>
 #include <QTest>
 
@@ -280,6 +282,42 @@ private slots:
         QCOMPARE(kerning->value(), 50);
         kerning->setValue(-1);
         QCOMPARE(info.kerning, -1);
+    }
+
+    void magnificationPopup()
+    {
+        MagnificationPopup popup(0.1, 16);
+        QList<double> chosen;
+        connect(&popup, &MagnificationPopup::magnificationChosen, this, [&](double times) { chosen << times; });
+        QSlider *slider = popup.findChild<QSlider *>("slider");
+        QSpinBox *percent = popup.findChild<QSpinBox *>("percent");
+
+        // Showing a size sends nothing back.
+        popup.showMagnification(2);
+        QVERIFY(chosen.isEmpty());
+        QCOMPARE(percent->value(), 200);
+        // Logarithmic: 10% at the left, 1600% at the right, each 1000 steps a doubling.
+        QCOMPARE(slider->minimum(), 0);
+        QCOMPARE(slider->maximum(), 7322);             // log2(160) = 7.322 doublings
+        QCOMPARE(slider->value(), 4322);               // 200% is log2(20) = 4.322 doublings above 10%
+        slider->setValue(5322);                        // one doubling more: 400%
+        QCOMPARE(chosen.size(), 1);
+        QCOMPARE(chosen.last(), 4.0);                  // a whole percentage
+        QCOMPARE(percent->value(), 400);
+        // Near 100% the slider settles on exactly 100%.
+        slider->setValue(3340);
+        QCOMPARE(chosen.last(), 1.0);
+        // A typed percentage moves the slider.
+        percent->setValue(800);
+        QCOMPARE(chosen.last(), 8.0);
+        QCOMPARE(slider->value(), 6322);
+        // F3 in the panel: put it away and ask for the next view size.
+        bool next = false;
+        connect(&popup, &MagnificationPopup::nextViewSizeRequested, this, [&] { next = true; });
+        popup.show();
+        QTest::keyClick(percent, Qt::Key_F3);
+        QVERIFY(next);
+        QVERIFY(!popup.isVisible());
     }
 
     void pageSettings()

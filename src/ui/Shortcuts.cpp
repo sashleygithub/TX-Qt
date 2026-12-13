@@ -57,7 +57,7 @@ QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl, Qt::KeyboardModifie
         {tr("Edit > Insert Logo"), tr("The TeX, LaTeX or TX logo, with its letters raised, lowered and kerned")},
     }});
     sections.append({tr("Moving"), {
-        {"F3", tr("Switch between Fit Page and Fit Width")},
+        {"F3", tr("Fit Page, Fit Width, Actual Size, in turn")},
         {keyText({}, Qt::Key_PageUp) + orSep + keyText({}, Qt::Key_PageDown), tr("Previous or next page")},
         {QKeySequence(QKeySequence::MoveToPreviousWord).toString(QKeySequence::NativeText) + orSep
              + QKeySequence(QKeySequence::MoveToNextWord).toString(QKeySequence::NativeText),
@@ -218,7 +218,7 @@ ShortcutSection essentials(const QList<ShortcutSection> &menus)
         }
     }
     // F3 is a key of the window's, in no menu.
-    result.shortcuts.append({"F3", QObject::tr("Switch between Fit Page and Fit Width")});
+    result.shortcuts.append({"F3", QObject::tr("Fit Page, Fit Width, Actual Size, in turn")});
     return result;
 }
 

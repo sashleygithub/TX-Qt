@@ -27,17 +27,33 @@ class PageCanvas : public QWidget
 public:
     // C++11 idiom: an `enum class` keeps its names inside it (ViewSize::FitPage), and
     // won't silently turn into an int, unlike a C enum.
-    enum class ViewSize { FitPage, FitWidth, ActualSize };
+    // Magnified: a chosen percentage of Actual Size (View > Magnification…).
+    enum class ViewSize { FitPage, FitWidth, ActualSize, Magnified };
 
     explicit PageCanvas(QWidget *parent = nullptr);
 
     ViewSize viewSize() const { return m_viewSize; }
     void setViewSize(ViewSize size);
+    // The magnification for ViewSize::Magnified, as a multiple of Actual Size (2 is
+    // 200%); and how magnified the pages are now, at any view size.
+    static constexpr double kLeastMagnification = 0.1, kMostMagnification = 16;
+    double magnification() const { return m_magnification; }
+    void setMagnification(double times);
+    double currentMagnification() const;
 
     // A place on the pages that doesn't depend on the view size: which page, and how
     // far down it (0 to 1). From and to a y in the canvas.
     std::pair<int, double> pageOffset(double y) const;
     double yAt(std::pair<int, double> place) const;
+    // The same across and down: which page, and how far across and down it as fractions
+    // of its width and height (outside 0 to 1 in the margins around it). From and to a
+    // point in the canvas.
+    struct PagePoint {
+        int page = 0;
+        double across = 0.5, down = 0;
+    };
+    PagePoint pagePoint(QPointF at) const;
+    QPointF pointAt(const PagePoint &place) const;
 
     bool showMarginGuides() const { return m_showMarginGuides; }
     // Whether the guides, the paragraph and page buttons and the overfull marks are on
@@ -155,6 +171,9 @@ signals:
     void characterSettingsRequested();
     // Math mode began or ended (the window's red light and the symbol palette follow it).
     void mathModeChanged(bool on, bool display);
+    // How magnified the pages are changed: a new view size or magnification, or, at
+    // Fit Page and Fit Width, a new window size (the toolbar's slider follows it).
+    void magnificationChanged();
 
 public:
 
@@ -319,6 +338,7 @@ private:
     std::optional<CharStyle> m_savedTypingStyle;
 
     ViewSize m_viewSize = ViewSize::FitPage;
+    double m_magnification = 2;
     bool m_showMarginGuides = true;
     bool m_showOverfull = true;
     // Where the overfull marks were drawn last, and how much each line is too wide,

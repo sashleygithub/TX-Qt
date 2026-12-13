@@ -5,12 +5,16 @@
 
 #include <QMainWindow>
 
+#include "ui/PageCanvas.h"
+
+#include <functional>
 #include <optional>
 
 class Document;
 class QDialog;
 class PageCanvas;
 class QScrollArea;
+class MagnificationPopup;
 class QToolButton;
 
 class DocumentWindow : public QMainWindow
@@ -48,7 +52,8 @@ public slots:
     void fitPage();
     void fitWidth();
     void actualSize();
-    void toggleFit();                  // F3: Fit Page to Fit Width and back
+    void chooseMagnification();        // View > Magnification: the floating slider
+    void toggleFit();                  // F3: Fit Page, Fit Width, Actual Size in turn
     void toggleMarginGuides();
     void exportAsPdf();                // File > Export as PDF…
     void print();                      // File > Print…
@@ -69,6 +74,16 @@ private:
     // Ask where to export (`suffix` "pdf"), beside the document; empty on Cancel.
     QString exportPath(const QString &title, const QString &suffix, const QString &filter);
     void setViewSize(int size);        // a PageCanvas::ViewSize, kept for next time
+    // Runs `change` (a new view size or magnification), keeping the same spot of the
+    // page in the middle of the window.
+    void keepingPlace(const std::function<void()> &change);
+    // The spot kept in the middle through a run of zoom steps. Each step goes back to
+    // it, not to wherever the last step left the view: at a small size the page may be
+    // too small to scroll, and the spot would be lost. Forgotten when the user scrolls.
+    PageCanvas::PagePoint m_zoomSpot;
+    bool m_haveZoomSpot = false;
+    bool m_movingToSpot = false;       // the scroll bars are being moved by a zoom, not the user
+    void moveToZoomSpot();
     void showError(const QString &message, const QString &detail);
     void placeBeside(QDialog *dialog, const QRect &place);
     std::optional<int> currentLevel() const;
@@ -78,4 +93,8 @@ private:
     QScrollArea *m_scroll = nullptr;
     PageCanvas *m_canvas = nullptr;
     QToolButton *m_mathLight = nullptr;
+    // View > Magnification's floating panel, once it has been shown.
+    MagnificationPopup *m_zoomPopup = nullptr;
+    void showMagnification();          // the panel follows the view while it is open
+    void zoomTo(double times);         // from the slider: Magnified, at `times` Actual Size
 };

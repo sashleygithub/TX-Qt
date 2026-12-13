@@ -307,6 +307,7 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     add(view, QObject::tr("Fit Page"), key(Cmd, Qt::Key_1), [window] { window->fitPage(); });
     add(view, QObject::tr("Fit Width"), key(Cmd, Qt::Key_2), [window] { window->fitWidth(); });
     add(view, QObject::tr("Actual Size"), key(Cmd, Qt::Key_0), [window] { window->actualSize(); });
+    add(view, QObject::tr("Magnification"), key(Cmd, Qt::Key_3), [window] { window->chooseMagnification(); });
     view->addSeparator();
     QAction *invisibles = add(view, QObject::tr("Show Invisibles"), key(Qt::Key_F1), [window] {
         window->canvas()->setShowInvisibles(!window->canvas()->showInvisibles());
