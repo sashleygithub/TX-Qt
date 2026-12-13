@@ -78,42 +78,53 @@ DocumentWindow::DocumentWindow(QWidget *parent)
     m_canvas->setFocus();
     updateTitle();
 
-    // The toolbar: the math light, red while math mode is on. A click on it starts or
-    // ends math mode, as $ does.
+    // The toolbar: the math light, in the middle, the size of the Mac's red, yellow and
+    // green window buttons; blue while math mode is on. A click on it starts or ends
+    // math mode, as $ does.
     QToolBar *bar = addToolBar(tr("Math"));
     bar->setMovable(false);
     bar->setFloatable(false);
     bar->toggleViewAction()->setVisible(false);
     setUnifiedTitleAndToolBarOnMac(true);        // on the Mac, in the title bar's own strip
+    // Qt idiom: an empty widget that may grow takes the room on each side (as a
+    // flexible space item does in an NSToolbar), so the light sits in the middle.
+    auto spacer = [] {
+        auto *w = new QWidget;
+        w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+        return w;
+    };
+    bar->addWidget(spacer());
     m_mathLight = new QToolButton;
-    m_mathLight->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    m_mathLight->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    m_mathLight->setAutoRaise(true);
+    m_mathLight->setIconSize(QSize(12, 12));
     m_mathLight->setFocusPolicy(Qt::NoFocus);
     m_mathLight->setToolTip(tr("Math mode ($): a formula in the line, or a displayed formula in an empty paragraph"));
     connect(m_mathLight, &QToolButton::clicked, m_canvas, &PageCanvas::toggleMathMode);
     bar->addWidget(m_mathLight);
+    bar->addWidget(spacer());
     connect(m_canvas, &PageCanvas::mathModeChanged, this, &DocumentWindow::showMathMode);
     showMathMode(false, false);
 }
 
 void DocumentWindow::showMathMode(bool on, bool display)
 {
-    // The light: a red disc when on; when off, a white one edged in black (never gray).
-    QPixmap light(36, 36);
+    // The light: a blue disc when on; when off, a white one edged in black (never gray).
+    // 12 points across, as the window buttons are; drawn at twice that for Retina screens.
+    QPixmap light(24, 24);
     light.setDevicePixelRatio(2);
     light.fill(Qt::transparent);
     {
         QPainter p(&light);
         p.setRenderHint(QPainter::Antialiasing);
-        p.setPen(QPen(on ? QColor(120, 0, 0) : Qt::black, 1.5));
-        p.setBrush(on ? QColor(230, 0, 0) : Qt::white);
-        p.drawEllipse(QRectF(2, 2, 14, 14));
+        p.setPen(QPen(on ? QColor(0, 60, 160) : Qt::black, 1));
+        p.setBrush(on ? QColor(10, 110, 255) : Qt::white);
+        p.drawEllipse(QRectF(0.5, 0.5, 11, 11));
     }
     m_mathLight->setIcon(QIcon(light));
-    QFont font = m_mathLight->font();
-    font.setPixelSize(15);
-    font.setBold(on);
-    m_mathLight->setFont(font);
-    m_mathLight->setText(!on ? tr("Math") : display ? tr("Math: displayed formula") : tr("Math: formula in the line"));
+    m_mathLight->setToolTip(!on ? tr("Math mode ($): a formula in the line, or a displayed formula in an empty paragraph")
+                                : display ? tr("Math mode: a displayed formula ($ or a click ends it)")
+                                          : tr("Math mode: a formula in the line ($ or a click ends it)"));
     if (on)
         MathPalette::shared()->showBeside(this, display);
     else

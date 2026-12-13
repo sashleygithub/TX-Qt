@@ -88,6 +88,7 @@ void PageCanvas::toggleMathMode()
 void PageCanvas::enterMath(int character, const MathPlace &place)
 {
     m_math = MathEditing{character, place, QString()};
+    ++m_mathVisits;
     // The text's insertion point just after the formula: where typing goes on after it.
     m_caret = m_anchor = character + 1;
     if (m_document)
@@ -122,6 +123,19 @@ void PageCanvas::leaveMathMode(bool forward)
     edit(tr("Typing"), false, [](TextEditor &e) {
         e.newParagraph();
         return true;
+    });
+}
+
+// Leaves math mode once the edit in progress is done. Keys typed quickly can arrive
+// before the timer fires, and may already have left this formula and entered
+// another; the timer then leaves only if math mode is still on the same visit.
+// (The lambda captures visit and forward by value, like a block copying its variables.)
+void PageCanvas::leaveLater(bool forward)
+{
+    const int visit = m_mathVisits;
+    QTimer::singleShot(0, this, [this, visit, forward] {
+        if (m_math && m_mathVisits == visit)
+            leaveMathMode(forward);
     });
 }
 
@@ -315,14 +329,14 @@ bool PageCanvas::mathKeyPress(QKeyEvent *event)
     case Qt::Key_Left:
         mathEdit(tr("Typing"), [this](MathEditor &e) {
             if (!e.moveLeft())
-                QTimer::singleShot(0, this, [this] { leaveMathMode(false); });   // out the front
+                leaveLater(false);   // out the front
             return true;
         });
         return true;
     case Qt::Key_Right:
         mathEdit(tr("Typing"), [this](MathEditor &e) {
             if (!e.moveRight())
-                QTimer::singleShot(0, this, [this] { leaveMathMode(true); });    // out the end
+                leaveLater(true);    // out the end
             return true;
         });
         return true;

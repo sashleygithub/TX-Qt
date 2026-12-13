@@ -241,12 +241,14 @@ private:
         QString command;                        // a TeX name being typed: "\alph"
     };
     std::optional<MathEditing> m_math;
+    int m_mathVisits = 0;                        // counts entries into math mode, for leaveLater
     bool mathKeyPress(QKeyEvent *event);         // false: not for math mode (a menu's key)
     void mathTyped(const QString &text);
     void finishMathCommand();
     void mathEdit(const QString &title, const std::function<bool(MathEditor &)> &change);
     void enterMath(int character, const MathPlace &place);
     void leaveMathMode(bool forward);
+    void leaveLater(bool forward);               // after the edit in progress
     void checkMathMode();                        // after Undo: is the formula still there?
     // Where a formula is drawn: its box, and its origin (left end of its baseline) in
     // widget pixels.
