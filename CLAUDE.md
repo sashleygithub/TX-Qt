@@ -13,7 +13,8 @@ Linux and Windows. The plan: https://claude.ai/artifact/BDWEwat44ejfWfbsf4tGfd
 - Lengths are TeX scaled points (sp, int32, 65536 sp = 1pt), as in the Swift TX.
   Fonts are measured in design units, never screen pixels, so line breaks are the
   same on every system.
-- `.tx` files stay compatible with the Swift TX.
+- The Swift TX is frozen: `.tx` files need not stay compatible with it, and the
+  format may gain new attributes freely. It remains a reference for how features behave.
 - Uses nothing newer than Qt 6.4 (CI builds with 6.10; development uses 6.12.1).
 - Machine-specific paths never go in the repo's `.vscode`; they live in VS Code User settings.
 - Keyboard shortcuts: Ctrl in Qt code means Command on the Mac. Command-Control combos

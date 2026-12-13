@@ -54,6 +54,7 @@ public:
 
     // The font at the size Qt measures it in (units per em), for drawing.
     const QFont &designFont() const { return m_font; }
+    const QRawFont &rawFont() const { return m_raw; }   // the same, for glyph outlines
     int unitsPerEm() const { return m_unitsPerEm; }
 
     // Design units to sp, rounded to the nearest sp.

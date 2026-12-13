@@ -3,8 +3,10 @@
 
 #include "layout/FontCatalog.h"
 #include "layout/FontShaper.h"
+#include "layout/GlyphProfiles.h"
 #include "layout/Fonts.h"
 
+#include <QElapsedTimer>
 #include <QFontDatabase>
 #include <QTest>
 
@@ -20,6 +22,7 @@ private slots:
     void monospaced();
     void heightDepthAndOffsets();
     void fontNames();
+    void glyphGaps();
 };
 
 static const Scaled pt = kSpPerPoint;
@@ -119,6 +122,66 @@ void TestFonts::fontNames()
         QCOMPARE(courier.family, QString("TeX Gyre Cursor"));
         QVERIFY(courier.substituted && courier.bold);
     }
+}
+
+void TestFonts::glyphGaps()
+{
+    FontShaper termes("TeX Gyre Termes", 10 * pt);
+    const QRawFont &raw = termes.rawFont();
+    GlyphProfiles profiles(raw);
+
+    // Two straight stems: the gap is exactly H's right side bearing plus its left one.
+    const quint32 h = profiles.glyphFor('H');
+    const QRectF ink = raw.boundingRect(h);
+    const double advance = raw.advancesForGlyphIndexes(QList<quint32>{h}).first().x();
+    const double bearings = (advance - ink.right()) + ink.left();
+    QVERIFY(qAbs(*profiles.gap('H', 'H') - bearings) < 0.5);
+
+    // A space has no ink, so it never touches anything.
+    QVERIFY(!profiles.gap(' ', 'A'));
+    QVERIFY(!profiles.gap('o', ' '));
+
+
+    // The numbers, for a look: the gap at normal spacing and the font's own kern, both
+    // in design units (Termes: 1000 to the em).
+    const auto fontKern = [&](const QString &pair) {
+        const Scaled sp = termes.width(pair) - termes.width(pair.left(1)) - termes.width(pair.mid(1));
+        return double(sp) * termes.unitsPerEm() / termes.size();
+    };
+    // Slanted and overhanging pairs leave far more white than two stems at normal spacing.
+    QVERIFY(*profiles.gap('A', 'V') > 5 * *profiles.gap('H', 'H'));
+    QVERIFY(*profiles.gap('T', 'o') > 5 * *profiles.gap('H', 'H'));
+    // What the collision guard is for: Termes kerns f? by -50 units, but their ink is
+    // only 40 apart, so the font's own kerning makes them overlap. And f' overlaps
+    // before any kerning at all.
+    QVERIFY(*profiles.gap('f', '?') + fontKern("f?") < 0);
+    QVERIFY(*profiles.gap('f', '\'') < 0);
+
+    for (const QString &pair : {QString("HH"), QString("nn"), QString("oo"), QString("AV"),
+                                QString("To"), QString("Ty"), QString("LT"), QString("r."),
+                                QString("f?"), QString("f'"), QString("fj")}) {
+        const std::optional<double> g = profiles.gap(pair[0], pair[1]);
+        qInfo("%s  gap %7.1f   font kern %7.1f", qPrintable(pair), g ? *g : 0.0, fontKern(pair));
+    }
+    FontShaper italic("TeX Gyre Termes", 10 * pt, false, true);
+    GlyphProfiles italics(italic.rawFont());
+    for (const QString &pair : {QString("f?"), QString("f'"), QString("fj"), QString("f)")}) {
+        const std::optional<double> g = italics.gap(pair[0], pair[1]);
+        qInfo("italic %s  gap %7.1f", qPrintable(pair), g ? *g : 0.0);
+    }
+
+    // How long it takes: every pair of letters, from empty caches.
+    QElapsedTimer timer;
+    timer.start();
+    GlyphProfiles fresh(raw);
+    const QString letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    double sum = 0;
+    for (QChar a : letters)
+        for (QChar b : letters)
+            sum += fresh.gap(a, b).value_or(0);
+    qInfo("%lld pairs from empty caches: %.2f ms", qlonglong(letters.size()) * letters.size(),
+          timer.nsecsElapsed() / 1e6);
+    QVERIFY(sum != 0);
 }
 
 QTEST_MAIN(TestFonts)
