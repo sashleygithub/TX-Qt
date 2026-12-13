@@ -111,6 +111,7 @@ QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl, Qt::KeyboardModifie
     sections.append({tr("Styles and Sections"), {
         {tr("Body Text, Heading 1–3"), tr("Headings are display lines, such as a title; never numbered")},
         {tr("Chapter … Subsubsection"), tr("Numbered (1, 1.1, 1.1.1) and listed in the table of contents")},
+        {tr("Book"), tr("A chapter that reads \u201CBook 2\u201D; books are numbered apart from chapters")},
         {tr("Format > Style"), tr("The same list as the Style popup in Paragraph Settings")},
         {tr("Unnumbered"), tr("A section without a number (LaTeX’s \\section*)")},
         {tr("Edit Style…"), tr("Type, alignment, space and numbering of every paragraph in that style")},

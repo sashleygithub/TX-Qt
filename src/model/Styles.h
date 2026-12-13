@@ -124,6 +124,9 @@ struct ParagraphOverrides
     std::optional<bool> mainMatter;           // \mainmatter starts here
     std::optional<int> heading;               // 1-3 headings, 4-7 chapter to subsubsection
     std::optional<bool> unnumbered;
+    // A chapter-level heading that reads "Book 2" rather than "Chapter 2", numbered
+    // among the books (saved as "book"; the Swift TX shows it as a chapter).
+    std::optional<bool> book;
 
     bool isEmpty() const;
     bool operator==(const ParagraphOverrides &) const = default;
@@ -155,6 +158,9 @@ struct HeadingStyle
     static constexpr int levels = 7;
     static constexpr int firstSection = 4;    // the level of a chapter
     static bool isSection(int level) { return level >= firstSection; }
+    // Format > Style's Book: not a level of its own but a chapter (firstSection) with
+    // `book` set. This number names it in setHeading and the Style menus.
+    static constexpr int bookLevel = 8;
 
     static Scaled defaultSize(int level, Scaled documentSize);
     static Alignment defaultAlignment(int level);

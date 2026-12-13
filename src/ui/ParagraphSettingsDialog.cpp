@@ -39,6 +39,7 @@ ParagraphOverrides thingsOnly(const ParagraphOverrides &o)
     kept.mainMatter = o.mainMatter;
     kept.heading = o.heading;
     kept.unnumbered = o.unnumbered;
+    kept.book = o.book;
     return kept;
 }
 
@@ -79,10 +80,17 @@ DocumentSettings ParagraphSettingsDialog::effective() const
 
 void ParagraphSettingsDialog::build()
 {
-    m_level = popup("level", QStringList{tr("Body Text")} + HeadingStyle::names());
+    // Body Text, Heading 1-3, Book, Chapter ... Subsubsection: Book (a chapter that
+    // reads "Book") is entry 4, so the levels from Chapter on are one entry down.
+    QStringList names = HeadingStyle::names();
+    names.insert(HeadingStyle::firstSection - 1, tr("Book"));
+    m_level = popup("level", QStringList{tr("Body Text")} + names);
     connect(m_level, &QComboBox::activated, this, [this](int n) {
-        m_overrides.heading = n >= 1 ? std::optional<int>(n) : std::nullopt;
-        if (!(n >= 1 && HeadingStyle::isSection(n)))
+        const int book = HeadingStyle::firstSection;           // Book's entry
+        const int level = n > book ? n - 1 : n;
+        m_overrides.heading = level >= 1 ? std::optional<int>(level) : std::nullopt;
+        m_overrides.book = n == book ? std::optional<bool>(true) : std::nullopt;
+        if (!(level >= 1 && HeadingStyle::isSection(level)))
             m_overrides.unnumbered.reset();        // reset(): back to nothing (nil)
         apply();
     });
@@ -310,7 +318,8 @@ void ParagraphSettingsDialog::refresh()
     m_pageBreak->setCurrentIndex(pageBreak);
     m_dropCap->setCurrentIndex(std::max(0, m_overrides.dropCapLines.value_or(1) - 1));
     const int level = m_overrides.heading.value_or(0);
-    m_level->setCurrentIndex(level);
+    const bool book = level == HeadingStyle::firstSection && m_overrides.book == true;
+    m_level->setCurrentIndex(book || level < HeadingStyle::firstSection ? level : level + 1);
     const bool isSection = level > 0 && HeadingStyle::isSection(level);
     m_unnumbered->setEnabled(isSection);
     m_unnumbered->setChecked(isSection && m_overrides.unnumbered.value_or(false));

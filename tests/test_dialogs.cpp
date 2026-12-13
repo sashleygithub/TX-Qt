@@ -202,8 +202,12 @@ private slots:
         QCOMPARE(last->alignment, std::optional<Alignment>(allAlignments()[1]));
         choose(combo("dropCap"), 2);
         QCOMPARE(last->dropCapLines, std::optional<int>(3));
-        choose(combo("level"), 5);                               // a section
+        choose(combo("level"), 4);                               // Book: a chapter that says "Book"
+        QCOMPARE(last->heading, std::optional<int>(4));
+        QCOMPARE(last->book, std::optional<bool>(true));
+        choose(combo("level"), 6);                               // a section (Book is entry 4)
         QCOMPARE(last->heading, std::optional<int>(5));
+        QVERIFY(!last->book);
 
         // Use Document Settings keeps what the paragraph is (its break, drop cap, level).
         type(box("rightIndent"), "12");

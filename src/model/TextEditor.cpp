@@ -321,8 +321,13 @@ QString TextEditor::setHeading(int level)
 {
     matchParagraphs();
     const int first = paragraphAt(selectionStart()), last = paragraphAt(selectionEnd());
-    int now = level;
-    if (level != 0 && m_file.paragraphs[first] && m_file.paragraphs[first]->heading == level)
+    // Book: a chapter that reads "Book". Choosing the style the paragraph has already
+    // makes it body text again.
+    const bool book = level == HeadingStyle::bookLevel;
+    const int wanted = book ? HeadingStyle::firstSection : level;
+    int now = wanted;
+    const ParagraphStyle &start = m_file.paragraphs[first];
+    if (level != 0 && start && start->heading == wanted && (start->book == true) == book)
         now = 0;
     for (int p = first; p <= last; ++p) {
         ParagraphOverrides o = m_file.paragraphs[p].value_or(ParagraphOverrides());
@@ -330,10 +335,16 @@ QString TextEditor::setHeading(int level)
             o.heading.reset();
         else
             o.heading = now;
+        if (now != 0 && book)
+            o.book = true;
+        else
+            o.book.reset();
         if (now == 0 || !HeadingStyle::isSection(now))
             o.unnumbered.reset();
         m_file.paragraphs[p] = o.isEmpty() ? std::nullopt : std::optional<ParagraphOverrides>(o);
     }
+    if (now != 0 && book)
+        return QString("Book");
     return now == 0 ? QString("Body Text") : HeadingStyle::names().value(now - 1);
 }
 

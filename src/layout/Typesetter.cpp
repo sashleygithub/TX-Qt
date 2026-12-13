@@ -786,7 +786,8 @@ void Typesetter::layOut(const TXFile &file)
         // it ("Chapter 1"). A numbered section's later lines line up after its number,
         // as LaTeX's \@hangfrom sets them (unless it is centered).
         if (!numbers.value(index).isEmpty()) {
-            options.label = isChapter ? "Chapter " + numbers[index] : numbers[index];
+            const QString word = ownStyle->book == true ? QStringLiteral("Book ") : QStringLiteral("Chapter ");
+            options.label = isChapter ? word + numbers[index] : numbers[index];
             options.labelAbove = isChapter;
             const bool flushLeft = settings.alignment == Alignment::RaggedRight || settings.alignment == Alignment::Justified;
             if (!isChapter && !ownStyle->hangingIndent && flushLeft)
@@ -1038,6 +1039,10 @@ QStringList Typesetter::headingNumbers(const QStringList &paragraphs) const
         hasChapters = hasChapters || level(p) == first;
     QList<int> counters(HeadingStyle::levels - first + 1, 0);
     counters[0] = m_chaptersBefore;          // a chapter file of a book goes on from the chapters before it
+    // Books ("Book 2") are counted apart from chapters, so a novel's chapters can run
+    // on through its books; the sections under either take its number.
+    int books = 0;
+    int lead = counters[0];                  // the number of the last book or chapter
     QStringList numbers;
     for (int p = 0; p < paragraphs.size(); ++p) {
         const int l = level(p);
@@ -1048,12 +1053,17 @@ QStringList Typesetter::headingNumbers(const QStringList &paragraphs) const
             continue;
         }
         const int depth = l - first;                    // 0 chapter, 1 section ...
-        counters[depth] += 1;
+        if (depth == 0 && own(p)->book == true)
+            lead = ++books;
+        else if (depth == 0)
+            lead = ++counters[0];
+        else
+            counters[depth] += 1;
         for (int deeper = depth + 1; deeper < counters.size(); ++deeper)
             counters[deeper] = 0;
         QStringList shown;
         for (int d = hasChapters ? 0 : 1; d <= depth; ++d)
-            shown.append(QString::number(counters[d]));
+            shown.append(QString::number(d == 0 ? lead : counters[d]));
         numbers.append(shown.join('.'));
     }
     return numbers;
@@ -1104,7 +1114,8 @@ void Typesetter::findMarks(const QStringList &paragraphs)
             title.remove(QChar(LineBuilder::marginMark));
             title = title.trimmed();
             if (l == first)
-                current = {QString("Chapter %1. %2").arg(numbers[p], title), QString()};
+                current = {QString(own(p)->book == true ? "Book %1. %2" : "Chapter %1. %2").arg(numbers[p], title),
+                           QString()};
             else if (l == top)
                 current = {QString("%1. %2").arg(numbers[p], title), QString()};
             else
