@@ -173,6 +173,17 @@ void TestEditing::headings()
     QCOMPARE(file.paragraphs[2]->heading, 5);
     TextEditor body(file, 0, 0);
     QVERIFY(!body.toggleUnnumbered());                   // not a section
+
+    // Book: a chapter-rank heading that says "Book"; Chapter over it drops the flag.
+    TextEditor book(file, 0, 0);
+    QCOMPARE(book.setHeading(HeadingStyle::bookLevel), QString("Book"));
+    QCOMPARE(file.paragraphs[0]->heading, HeadingStyle::firstSection);
+    QVERIFY(file.paragraphs[0]->book == true);
+    QCOMPARE(book.setHeading(4), QString("Chapter"));
+    QVERIFY(!file.paragraphs[0]->book);
+    book.setHeading(HeadingStyle::bookLevel);
+    QCOMPARE(book.setHeading(HeadingStyle::bookLevel), QString("Body Text"));  // again
+    QVERIFY(!file.paragraphs[0]);
 }
 
 void TestEditing::characterSettings()

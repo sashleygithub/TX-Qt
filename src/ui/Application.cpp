@@ -27,6 +27,7 @@ Application::Application(int &argc, char **argv)
     // The windows' icon on Linux and Windows (the Mac takes the app's icon from TX.app).
     setWindowIcon(QIcon(":/icons/TX.png"));
 
+    Platform::prepareApplication();     // on the Mac: no Writing Tools in the menus
     Fonts::registerBuiltIn();      // TeX Gyre and Latin Modern, inside TX (resources/fonts)
 
     // On the Mac an app stays open with no windows, with its menu bar: a menu bar

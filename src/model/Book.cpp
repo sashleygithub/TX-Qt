@@ -178,7 +178,7 @@ std::optional<int> chaptersBefore(const QString &file)
                 return count;
             if (const std::optional<Chapter> chapter = load(folder.filePath(*found)); chapter) {
                 for (const ParagraphStyle &o : chapter->paragraphs)
-                    if (o && o->heading == HeadingStyle::firstSection && o->unnumbered != true)
+                    if (o && o->heading == HeadingStyle::firstSection && o->unnumbered != true && o->book != true)
                         ++count;
             }
         }

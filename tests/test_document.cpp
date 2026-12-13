@@ -275,6 +275,19 @@ void TestDocument::headersAndFooters()
     t.setFile(file);
     QVERIFY(t.pageCount() >= 2);
     QCOMPARE(t.headingNumbers({"a", "b", "c"}), QStringList({"1", "1.1", ""}));
+    {
+        // Books are numbered apart from chapters; a book's sections take its number.
+        TXFile books;
+        books.text = "A\nB\nC\nD\nE";
+        ParagraphOverrides book;
+        book.heading = HeadingStyle::firstSection;
+        book.book = true;
+        books.paragraphs = {book, chapter, section, book, chapter};
+        Typesetter bt;
+        bt.setFile(books);
+        QCOMPARE(bt.headingNumbers({"A", "B", "C", "D", "E"}),
+                 QStringList({"1", "1", "1.1", "2", "2"}));
+    }
 
     // The chapter's page: the page number alone, centered at the foot.
     QList<Typesetter::RunningPart> first = t.headersAndFooters(0);

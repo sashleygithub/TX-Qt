@@ -287,6 +287,9 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     add(style, QObject::tr("Heading 1"), key(cmdCtrl, Qt::Key_1), [window] { window->canvas()->setHeading(1); });
     add(style, QObject::tr("Heading 2"), key(cmdCtrl, Qt::Key_2), [window] { window->canvas()->setHeading(2); });
     add(style, QObject::tr("Heading 3"), key(cmdCtrl, Qt::Key_3), [window] { window->canvas()->setHeading(3); });
+    // Book: a chapter that reads "Book 1", Command-Option-B.
+    add(style, QObject::tr("Book"), key(Cmd | Opt, Qt::Key_B),
+        [window] { window->canvas()->setHeading(HeadingStyle::bookLevel); });
     add(style, QObject::tr("Chapter"), key(Cmd | Opt, Qt::Key_1), [window] { window->canvas()->setHeading(4); });
     add(style, QObject::tr("Section"), key(Cmd | Opt, Qt::Key_2), [window] { window->canvas()->setHeading(5); });
     add(style, QObject::tr("Subsection"), key(Cmd | Opt, Qt::Key_3), [window] { window->canvas()->setHeading(6); });

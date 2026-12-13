@@ -308,6 +308,7 @@ std::optional<ParagraphOverrides> ParagraphOverrides::withoutPageBreak() const
     o.mainMatter.reset();
     o.heading.reset();
     o.unnumbered.reset();
+    o.book.reset();
     if (o.isEmpty())
         return std::nullopt;
     return o;
@@ -350,6 +351,7 @@ QJsonObject ParagraphOverrides::toJson() const
     Json::put(o, "mainMatter", mainMatter);
     Json::put(o, "heading", heading);
     Json::put(o, "unnumbered", unnumbered);
+    Json::put(o, "book", book);
     return o;
 }
 
@@ -379,6 +381,7 @@ ParagraphOverrides ParagraphOverrides::fromJson(const QJsonObject &o)
     p.mainMatter = Json::boolean(o, "mainMatter");
     p.heading = Json::integer(o, "heading");
     p.unnumbered = Json::boolean(o, "unnumbered");
+    p.book = Json::boolean(o, "book");
     return p;
 }
 
