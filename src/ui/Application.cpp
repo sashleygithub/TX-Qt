@@ -129,6 +129,28 @@ bool Application::hasDocumentWindow(const QWidget *except) const
     return false;
 }
 
+void Application::openFromAnotherLaunch(const QStringList &files)
+{
+    for (const QString &file : files)
+        openFile(file);
+    if (!files.isEmpty())
+        return;                       // openFile brought the file's window forward
+    QWidget *front = activeWindow();
+    if (!front) {
+        for (QWidget *widget : topLevelWidgets())
+            if (widget->isVisible() && widget->isWindow() && qobject_cast<DocumentWindow *>(widget))
+                front = widget;
+    }
+    if (front) {
+        // Out of the Dock or taskbar if minimized, keeping it maximized if it was.
+        front->setWindowState(front->windowState() & ~Qt::WindowMinimized);
+        front->raise();
+        front->activateWindow();
+    } else {
+        StartWindow::showWindow();
+    }
+}
+
 void Application::openStartingDocument()
 {
     const QStringList recent = RecentFiles::paths();

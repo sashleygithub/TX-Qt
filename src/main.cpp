@@ -1,6 +1,7 @@
 // main.cpp: TX's entry point, as main() is in a C program.
 
 #include "ui/Application.h"
+#include "ui/SingleInstance.h"
 
 #include <QTimer>
 
@@ -14,6 +15,13 @@ int main(int argc, char *argv[])
     // Files named on the command line (Linux and Windows open documents this way; the
     // Mac sends a QFileOpenEvent instead, see Application::event).
     const QStringList files = app.arguments().mid(1);
+
+    // Only one TX at a time: if one is running, give it the files and stop here.
+    SingleInstance single;
+    if (single.sendToRunning(files))
+        return 0;
+    single.listen();
+    QObject::connect(&single, &SingleInstance::filesReceived, &app, &Application::openFromAnotherLaunch);
     if (files.isEmpty()) {
         // Once the event loop is running (a Mac app opened by double-clicking a document
         // learns of the document from the first events), reopen the last document if

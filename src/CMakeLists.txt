@@ -116,6 +116,7 @@ qt_add_executable(TX
     ui/PageCanvasMath.cpp
     ui/MathPalette.cpp       ui/MathPalette.h
     ui/FindPanel.cpp         ui/FindPanel.h
+    ui/SingleInstance.cpp    ui/SingleInstance.h
     platform/Platform.h
 )
 
@@ -138,7 +139,7 @@ if(WIN32)
     target_sources(TX PRIVATE ../resources/platform/TX.rc)    # the icon in TX.exe
 endif()
 
-target_link_libraries(TX PRIVATE txcore txdialogs Qt6::Gui Qt6::Widgets Qt6::PrintSupport)
+target_link_libraries(TX PRIVATE txcore txdialogs Qt6::Gui Qt6::Widgets Qt6::PrintSupport Qt6::Network)
 target_compile_definitions(TX PRIVATE TX_VERSION="${PROJECT_VERSION}")
 tx_warnings(TX)
 

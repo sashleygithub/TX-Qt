@@ -41,6 +41,9 @@ public slots:
     // At launch with no files named: reopen the most recent document, as the Swift TX
     // does, or start a new one.
     void openStartingDocument();
+    // A second TX was started and handed its files to this one: open them, or with
+    // none, bring TX to the front (the start window if nothing is open).
+    void openFromAnotherLaunch(const QStringList &files);
 
 protected:
     // The Mac asks the app to open a file (double-click in Finder) with an event.
