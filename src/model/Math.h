@@ -24,7 +24,19 @@
 enum class MathClass { Ord, Op, Bin, Rel, Open, Close, Punct, Inner };
 
 // The lists inside an atom. Each kind of atom has some of them; see MathAtom::slotOrder.
-enum class MathSlot { Body, Degree, Numerator, Denominator, Sub, Sup };
+//
+// A matrix's cells come last: MathSlot::Cell is its first cell, and the k-th cell
+// (counting across the rows) is Cell + k, made with cellSlot(k). Like a C enum, an
+// enum class can hold values beyond the ones it names; static_cast converts.
+enum class MathSlot { Body, Degree, Numerator, Denominator, Sub, Sup, Cell };
+
+inline MathSlot cellSlot(int k) { return static_cast<MathSlot>(static_cast<int>(MathSlot::Cell) + k); }
+// The cell a slot is, or -1 for any other slot.
+inline int cellIndex(MathSlot slot)
+{
+    const int k = static_cast<int>(slot) - static_cast<int>(MathSlot::Cell);
+    return k >= 0 ? k : -1;
+}
 
 struct MathAtom;
 // C++ idiom: std::vector is C's growable array done for you (NSMutableArray of
@@ -41,6 +53,7 @@ struct MathAtom
         Fenced,       // \left( body \right): `symbol` and `closing`, grown to fit
         Accent,       // \hat{body}, \vec{body}: `symbol` is the accent (U+0302 ...)
         Roman,        // \mathrm{body}: its letters upright
+        Matrix,       // \begin{pmatrix} a & b \\ c & d \end{pmatrix}: `cells`, row by row
     };
     Kind kind = Kind::Symbol;
     MathClass mathClass = MathClass::Ord;
@@ -56,6 +69,19 @@ struct MathAtom
     bool hasSup = false;
     MathList sub;
     MathList sup;
+    // A matrix: its LaTeX environment ("matrix", "pmatrix", "bmatrix", "Bmatrix",
+    // "vmatrix", "Vmatrix", or "array"); an array's columns as LaTeX writes them
+    // ("cc|c": centered, l left, r right, | a rule between); the number of columns;
+    // and the cells, row after row. The delimiters of pmatrix and the others are in
+    // `symbol` and `closing`, as a fence's are.
+    QString environment;
+    QString columnSpec;
+    int columns = 0;
+    std::vector<MathList> cells;
+    int rows() const { return columns > 0 ? int(cells.size()) / columns : 0; }
+    static bool isMatrixEnvironment(const QString &environment);
+    static void setMatrixDelimiters(MathAtom &matrix);      // from its environment
+    static int specColumns(const QString &columnSpec);      // "cc|c": 3
 
     bool operator==(const MathAtom &other) const;
 
@@ -148,6 +174,14 @@ public:
     void insertFence(const QString &opening);
     void insertAccent(const QString &accent);
     void insertRoman();
+    // A matrix of empty cells, the insertion point in the first. `environment` as in
+    // MathAtom; `columnSpec` for an array ("cc|c"), from which its columns are counted.
+    void insertMatrix(const QString &environment, int rows, int columns, const QString &columnSpec = {});
+    // In a matrix's cell: & goes to the next cell in the row (a new column after the
+    // last), and \\ goes to the start of the row under this one (a new row, unless
+    // the one under it is still empty). False outside a matrix.
+    bool nextCell();
+    bool newRow();
     // \sum with places for its limits (which may stay empty): the insertion point after
     // it, ready for _ and ^ as in TeX, or (`intoLimit`) in its lower limit.
     void insertBigOperator(const MathSymbol &symbol, bool intoLimit = false);
@@ -178,6 +212,8 @@ private:
     MathList *listAt(const std::vector<std::pair<int, MathSlot>> &path);
     void insertAtom(const MathAtom &atom);
     void enter(int atomIndex, MathSlot slot);   // into an atom of the current list
+    // The innermost matrix around the insertion point: its depth in the path, or -1.
+    int matrixDepth() const;
     MathFormula &m_formula;
     MathPlace m_place;
 };

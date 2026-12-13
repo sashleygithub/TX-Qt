@@ -9,7 +9,8 @@ bool MathAtom::operator==(const MathAtom &o) const
     return kind == o.kind && mathClass == o.mathClass && symbol == o.symbol && closing == o.closing && limits == o.limits
            && body == o.body && degree == o.degree && numerator == o.numerator
            && denominator == o.denominator && hasSub == o.hasSub && hasSup == o.hasSup
-           && sub == o.sub && sup == o.sup;
+           && sub == o.sub && sup == o.sup && environment == o.environment && columnSpec == o.columnSpec
+           && columns == o.columns && cells == o.cells;
 }
 
 std::vector<MathSlot> MathAtom::slotOrder() const
@@ -33,6 +34,10 @@ std::vector<MathSlot> MathAtom::slotOrder() const
     case Kind::Accent:
     case Kind::Roman:
         result.push_back(MathSlot::Body);
+        break;
+    case Kind::Matrix:
+        for (int k = 0; k < int(cells.size()); ++k)
+            result.push_back(cellSlot(k));
         break;
     }
     // TeX's order: \sum_{i=1}^{n}, the subscript first.
@@ -59,7 +64,12 @@ const MathList *MathAtom::list(MathSlot slot) const
     case MathSlot::Denominator: return &denominator;
     case MathSlot::Sub:         return &sub;
     case MathSlot::Sup:         return &sup;
+    default:
+        break;
     }
+    const int k = cellIndex(slot);
+    if (k >= 0 && k < int(cells.size()))
+        return &cells[k];
     return &body;
 }
 
@@ -82,6 +92,39 @@ bool MathAtom::isEmpty() const
         if (!list(s)->empty())
             return false;
     return true;
+}
+
+bool MathAtom::isMatrixEnvironment(const QString &e)
+{
+    for (const char *name : {"matrix", "pmatrix", "bmatrix", "Bmatrix", "vmatrix", "Vmatrix", "array"})
+        if (e == name)
+            return true;
+    return false;
+}
+
+void MathAtom::setMatrixDelimiters(MathAtom &m)
+{
+    // amsmath's matrices: \left( \begin{matrix} ... \end{matrix} \right) and so on,
+    // an Inner atom like any \left...\right; a bare matrix or array is an Ord.
+    const QString &e = m.environment;
+    QString open = ".";
+    if (e == "pmatrix") open = "(";
+    else if (e == "bmatrix") open = "[";
+    else if (e == "Bmatrix") open = "{";
+    else if (e == "vmatrix") open = "|";
+    else if (e == "Vmatrix") open = "‖";
+    m.symbol = open;
+    m.closing = MathSymbols::closingFor(open);
+    m.mathClass = open == "." ? MathClass::Ord : MathClass::Inner;
+}
+
+int MathAtom::specColumns(const QString &spec)
+{
+    int n = 0;
+    for (QChar c : spec)
+        if (c == 'c' || c == 'l' || c == 'r')
+            ++n;
+    return n;
 }
 
 namespace {
@@ -364,6 +407,17 @@ void writeAtom(const MathAtom &atom, QString &out)
         put(out, "\\mathrm");
         writeGroup(atom.body, out);
         break;
+    case MathAtom::Kind::Matrix:
+        put(out, "\\begin{" + atom.environment + "}");
+        if (atom.environment == "array")
+            out += "{" + atom.columnSpec + "}";
+        for (int k = 0; k < int(atom.cells.size()); ++k) {
+            if (k > 0)
+                out += (atom.columns > 0 && k % atom.columns == 0) ? "\\\\" : "&";
+            writeList(atom.cells[k], out);
+        }
+        put(out, "\\end{" + atom.environment + "}");
+        break;
     }
     if (atom.hasSub) {
         out += '_';
@@ -388,8 +442,9 @@ class Reader
 public:
     explicit Reader(const QString &tex) : m_s(tex) {}
 
-    // The atoms up to `stop` (or, inside \left...\right, up to the \right).
-    MathList list(QChar stop, bool fenced = false)
+    // The atoms up to `stop` (or, inside \left...\right, up to the \right; in a
+    // matrix's cell, up to the & or \\ or \end after it, which are left to read).
+    MathList list(QChar stop, bool fenced = false, bool cell = false)
     {
         MathList result;
         while (true) {
@@ -398,6 +453,8 @@ public:
                 return result;
             const QChar c = m_s[m_i];
             if (fenced && m_s.mid(m_i, 6) == "\\right" && (m_i + 6 >= m_s.size() || !m_s[m_i + 6].isLetter()))
+                return result;
+            if (cell && (c == '&' || m_s.mid(m_i, 2) == "\\\\" || m_s.mid(m_i, 4) == "\\end"))
                 return result;
             if (c == stop) {
                 ++m_i;
@@ -445,6 +502,67 @@ private:
     {
         while (!atEnd() && m_s[m_i].isSpace())
             ++m_i;
+    }
+
+    // {name}: an environment's name, or an array's columns.
+    QString braced()
+    {
+        skipSpaces();
+        QString text;
+        if (atEnd() || m_s[m_i] != '{')
+            return text;
+        ++m_i;
+        while (!atEnd() && m_s[m_i] != '}')
+            text += m_s[m_i++];
+        if (!atEnd())
+            ++m_i;
+        return text.trimmed();
+    }
+
+    // \begin{pmatrix} a & b \\ c & d \end{pmatrix}, after the \begin.
+    std::optional<MathAtom> matrix()
+    {
+        MathAtom a;
+        a.kind = MathAtom::Kind::Matrix;
+        a.environment = braced();
+        if (!MathAtom::isMatrixEnvironment(a.environment))
+            return std::nullopt;
+        if (a.environment == "array")
+            a.columnSpec = braced();
+        MathAtom::setMatrixDelimiters(a);
+        // The rows, cell by cell; rows shorter than the longest are filled out.
+        std::vector<std::vector<MathList>> rows(1);
+        while (true) {
+            rows.back().push_back(list(QChar(), false, true));
+            skipSpaces();
+            if (atEnd())
+                break;
+            if (m_s[m_i] == '&') {
+                ++m_i;
+            } else if (m_s.mid(m_i, 2) == "\\\\") {
+                m_i += 2;
+                rows.emplace_back();
+            } else {                         // \end{...}
+                m_i += 4;
+                braced();
+                break;
+            }
+        }
+        // A last row left empty by a \\ before the \end: not a row.
+        if (rows.size() > 1 && rows.back().size() == 1 && rows.back()[0].empty())
+            rows.pop_back();
+        int columns = 1;
+        for (const auto &row : rows)
+            columns = std::max(columns, int(row.size()));
+        if (a.environment == "array")
+            columns = std::max(columns, MathAtom::specColumns(a.columnSpec));
+        a.columns = columns;
+        for (auto &row : rows) {
+            row.resize(columns);
+            for (MathList &cell : row)
+                a.cells.push_back(cell);
+        }
+        return a;
     }
 
     // A delimiter after \left or \right: "(", "\{", "\langle", "." (none).
@@ -505,6 +623,8 @@ private:
             } else if (!atEnd()) {
                 name = m_s[m_i++];
             }
+            if (name == "begin")
+                return matrix();
             if (name == "sqrt") {
                 a.kind = MathAtom::Kind::Radical;
                 skipSpaces();
@@ -749,6 +869,79 @@ void MathEditor::insertRoman()
     enter(m_place.index - 1, MathSlot::Body);
 }
 
+void MathEditor::insertMatrix(const QString &environment, int rows, int columns, const QString &columnSpec)
+{
+    MathAtom a;
+    a.kind = MathAtom::Kind::Matrix;
+    a.environment = environment;
+    a.columnSpec = columnSpec;
+    a.columns = environment == "array" ? std::max(1, MathAtom::specColumns(columnSpec)) : std::max(1, columns);
+    a.cells.resize(size_t(std::max(1, rows) * a.columns));
+    MathAtom::setMatrixDelimiters(a);
+    insertAtom(a);
+    enter(m_place.index - 1, cellSlot(0));
+}
+
+int MathEditor::matrixDepth() const
+{
+    for (int depth = int(m_place.path.size()) - 1; depth >= 0; --depth)
+        if (cellIndex(m_place.path[depth].second) >= 0)
+            return depth;
+    return -1;
+}
+
+bool MathEditor::nextCell()
+{
+    const int depth = matrixDepth();
+    if (depth < 0)
+        return false;
+    const auto [atomIndex, slot] = m_place.path[depth];
+    std::vector<std::pair<int, MathSlot>> parentPath(m_place.path.begin(), m_place.path.begin() + depth);
+    MathAtom &m = (*listAt(parentPath))[atomIndex];
+    const int k = cellIndex(slot);
+    int column = k % m.columns;
+    const int row = k / m.columns;
+    if (column + 1 == m.columns) {
+        // After the last column: another column, in every row.
+        const int rows = m.rows();
+        std::vector<MathList> cells;
+        for (int r = 0; r < rows; ++r) {
+            for (int c = 0; c < m.columns; ++c)
+                cells.push_back(m.cells[r * m.columns + c]);
+            cells.emplace_back();
+        }
+        m.cells = cells;
+        m.columns += 1;
+        if (m.environment == "array")
+            m.columnSpec += 'c';
+    }
+    column += 1;
+    parentPath.push_back({atomIndex, cellSlot(row * m.columns + column)});
+    m_place = MathPlace{parentPath, 0};
+    return true;
+}
+
+bool MathEditor::newRow()
+{
+    const int depth = matrixDepth();
+    if (depth < 0)
+        return false;
+    const auto [atomIndex, slot] = m_place.path[depth];
+    std::vector<std::pair<int, MathSlot>> parentPath(m_place.path.begin(), m_place.path.begin() + depth);
+    MathAtom &m = (*listAt(parentPath))[atomIndex];
+    const int row = cellIndex(slot) / m.columns;
+    const int first = (row + 1) * m.columns;
+    // The row under this one if it is still empty (a new matrix's), else a new one.
+    bool emptyBelow = row + 1 < m.rows();
+    for (int c = 0; emptyBelow && c < m.columns; ++c)
+        emptyBelow = m.cells[first + c].empty();
+    if (!emptyBelow)
+        m.cells.insert(m.cells.begin() + first, size_t(m.columns), MathList());
+    parentPath.push_back({atomIndex, cellSlot(first)});
+    m_place = MathPlace{parentPath, 0};
+    return true;
+}
+
 void MathEditor::insertBigOperator(const MathSymbol &symbol, bool intoLimit)
 {
     MathAtom a;
@@ -800,6 +993,19 @@ bool MathEditor::deleteBackward()
     parentPath.pop_back();
     MathList &parent = *listAt(parentPath);
     MathAtom &atom = parent[atomIndex];
+    if (const int k = cellIndex(slot); k >= 0 && atom.columns > 0 && k % atom.columns == 0 && k > 0) {
+        // Backspace at the start of an empty row (not the first): the row goes, and the
+        // insertion point goes to the end of the row above.
+        bool empty = true;
+        for (int c = 0; c < atom.columns; ++c)
+            empty = empty && atom.cells[k + c].empty();
+        if (empty) {
+            atom.cells.erase(atom.cells.begin() + k, atom.cells.begin() + k + atom.columns);
+            parentPath.push_back({atomIndex, cellSlot(k - 1)});
+            m_place = MathPlace{parentPath, int(atom.cells[k - 1].size())};
+            return true;
+        }
+    }
     if (!anySlotFilled(atom) && (atom.kind != MathAtom::Kind::Symbol || slot == MathSlot::Sub
                                  || slot == MathSlot::Sup)) {
         if (atom.kind == MathAtom::Kind::Symbol && !atom.isOptional(slot)) {
@@ -866,6 +1072,7 @@ std::optional<MathSlot> partner(MathSlot slot, bool up)
     case MathSlot::Sup:         return up ? std::nullopt : std::optional(MathSlot::Sub);
     case MathSlot::Body:        return up ? std::optional(MathSlot::Degree) : std::nullopt;
     case MathSlot::Degree:      return up ? std::nullopt : std::optional(MathSlot::Body);
+    default:                    break;      // a matrix's cell: see moveVertically
     }
     return std::nullopt;
 }
@@ -877,14 +1084,24 @@ static bool moveVertically(MathFormula &formula, MathPlace &place, bool up)
     // From the innermost slot outward: the first that has a partner above (below).
     for (int depth = int(place.path.size()) - 1; depth >= 0; --depth) {
         const auto [atomIndex, slot] = place.path[depth];
-        const std::optional<MathSlot> other = partner(slot, up);
-        if (!other)
-            continue;
         std::vector<std::pair<int, MathSlot>> parentPath(place.path.begin(), place.path.begin() + depth);
         const MathList *parent = MathEditor::listAt(formula.list, parentPath);
         if (!parent)
             return false;
         const MathAtom &atom = (*parent)[atomIndex];
+        if (const int k = cellIndex(slot); k >= 0 && atom.columns > 0) {
+            // A matrix: the cell above or below, in the same column.
+            const int row = k / atom.columns + (up ? -1 : 1);
+            if (row < 0 || row >= atom.rows())
+                continue;
+            const int other = row * atom.columns + k % atom.columns;
+            parentPath.push_back({atomIndex, cellSlot(other)});
+            place = MathPlace{parentPath, std::min(place.index, int(atom.cells[other].size()))};
+            return true;
+        }
+        const std::optional<MathSlot> other = partner(slot, up);
+        if (!other)
+            continue;
         const std::vector<MathSlot> order = atom.slotOrder();
         if (std::find(order.begin(), order.end(), *other) == order.end())
             continue;

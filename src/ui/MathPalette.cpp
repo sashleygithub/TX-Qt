@@ -72,6 +72,12 @@ MathPalette::MathPalette()
     add(grid, row, column, "a⁄b", tr("Fraction, \\frac: the numerator, then ↓ or Tab for the denominator"), A::Fraction);
     add(grid, row, column, "x²", tr("Superscript (the ^ key)"), A::Superscript);
     add(grid, row, column, "x₂", tr("Subscript (the _ key)"), A::Subscript);
+    add(grid, row, column, "(⋮)", tr("Matrix, \\pmatrix: & for the next cell (or a new column), \\\\ for a new row"),
+        A::Matrix);
+    add(grid, row, column, "[⋮]", tr("Matrix in brackets, \\bmatrix: & for the next cell, \\\\ for a new row"),
+        A::BracketMatrix);
+    add(grid, row, column, "[⋮|⋮]", tr("Augmented matrix [A | b], \\begin{array}{cc|c}: & for the next cell, \\\\ for a new row"),
+        A::AugmentedMatrix);
 
     next();
     grid = section(tr("Big operators"));
@@ -115,7 +121,8 @@ MathPalette::MathPalette()
             add(grid, row, column, s.symbol, "\\" + s.name, A::Symbol, s);
 
     auto *hint = new QLabel(tr("Type \\ and a TeX name (\\alpha, \\le, \\sum) for any of these.\n"
-                               "Tab: the next empty box.  $, Return or Escape: end the formula."));
+                               "Tab: the next empty box.  In a matrix, & the next cell, \\\\ a new row.\n"
+                               "$, Return or Escape: end the formula."));
     hint->setStyleSheet("font-weight: normal; font-size: 14px;");
     layout->addSpacing(4);
     layout->addWidget(hint);

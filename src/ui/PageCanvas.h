@@ -118,7 +118,7 @@ public:
     // (TeX's $$...$$). $ again (or Escape, or Return) leaves it. Beside the formula
     // just before or after the insertion point, $ goes back into that formula.
     enum class MathAction { Symbol, BigOperator, BigOperatorLimits, Radical, RootWithDegree, Fraction, Superscript,
-                            Subscript };
+                            Subscript, Matrix, BracketMatrix, AugmentedMatrix };
     bool inMathMode() const { return m_math.has_value(); }
     bool mathIsDisplay() const;
     void toggleMathMode();

@@ -19,6 +19,7 @@ private slots:
     void mathTable();
     void layout();
     void savedInFile();
+    void matrices();
 };
 
 static const Scaled pt = kSpPerPoint;
@@ -184,6 +185,72 @@ void TestMath::savedInFile()
     QCOMPARE(*read->styles[5]->math, *inLine.math);
     QVERIFY(read->styles[7]->math->display);
     QCOMPARE(*read, file);
+}
+
+void TestMath::matrices()
+{
+    // LaTeX's matrices read and write back the same.
+    for (const char *tex : {"\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}",
+                            "\\left[\\begin{array}{cc|c}1&2&3\\\\4&5&6\\end{array}\\right]",
+                            "A=\\begin{bmatrix}\\cos\\theta&-\\sin\\theta\\\\\\sin\\theta&\\cos\\theta\\end{bmatrix}"}) {
+        const MathFormula f = MathFormula::fromTeX(tex);
+        QCOMPARE(f.toTeX(), QString(tex));
+        QCOMPARE(MathFormula::fromTeX(f.toTeX()), f);
+    }
+    const MathFormula aug = MathFormula::fromTeX("\\left[\\begin{array}{cc|c}1&2&3\\\\4&5&6\\end{array}\\right]");
+    const MathAtom &m = aug.list[0].body[0];
+    QCOMPARE(m.kind, MathAtom::Kind::Matrix);
+    QCOMPARE(m.columns, 3);
+    QCOMPARE(m.rows(), 2);
+    // Short rows are filled out; a \\ before \end makes no row.
+    const MathFormula ragged = MathFormula::fromTeX("\\begin{matrix}a&b\\\\c\\\\\\end{matrix}");
+    QCOMPARE(ragged.toTeX(), QString("\\begin{matrix}a&b\\\\c&\\end{matrix}"));
+
+    // Typing one: & and \\ make cells, columns and rows; ↓ goes down a column.
+    MathFormula f;
+    MathEditor e(f, MathPlace{});
+    e.insertMatrix("bmatrix", 1, 1);
+    e.insertSymbol(*MathSymbols::forKey('a'));
+    QVERIFY(e.nextCell());                   // a second column
+    e.insertSymbol(*MathSymbols::forKey('b'));
+    QVERIFY(e.newRow());
+    e.insertSymbol(*MathSymbols::forKey('c'));
+    QVERIFY(e.nextCell());
+    e.insertSymbol(*MathSymbols::forKey('d'));
+    QCOMPARE(f.toTeX(), QString("\\begin{bmatrix}a&b\\\\c&d\\end{bmatrix}"));
+    QVERIFY(e.moveUp());
+    QCOMPARE(e.place().path.back().second, cellSlot(1));
+    QVERIFY(!e.moveUp());
+    // In a new 2 by 2 matrix, \\ goes to the empty second row rather than add a third.
+    MathFormula n;
+    MathEditor e4(n, MathPlace{});
+    e4.insertMatrix("pmatrix", 2, 2);
+    e4.insertSymbol(*MathSymbols::forKey('a'));
+    QVERIFY(e4.newRow());
+    QCOMPARE(n.list[0].rows(), 2);
+    QCOMPARE(e4.place(), MathPlace({{0, cellSlot(2)}}, 0));
+    // Backspace at the start of an empty last row takes it away.
+    MathFormula g = MathFormula::fromTeX("\\begin{pmatrix}a&b\\\\&\\end{pmatrix}");
+    MathEditor e2(g, MathPlace{{{0, cellSlot(2)}}, 0});
+    QVERIFY(e2.deleteBackward());
+    QCOMPARE(g.toTeX(), QString("\\begin{pmatrix}a&b\\end{pmatrix}"));
+    QCOMPARE(e2.place(), MathPlace({{0, cellSlot(1)}}, 1));
+    // Outside a matrix, & does nothing.
+    MathFormula h = MathFormula::fromTeX("x");
+    MathEditor e3(h, MathPlace{{}, 1});
+    QVERIFY(!e3.nextCell());
+
+    // Set: two rows are taller than one; the augmented matrix has its rule, as tall
+    // as the rows; the brackets grow to cover them.
+    const auto font = MathFont::forTextFamily("Latin Modern Roman");
+    const MathBox one = MathLayout::layOut(MathFormula::fromTeX("\\begin{matrix}a\\end{matrix}"), font, 10 * pt);
+    const MathBox two = MathLayout::layOut(MathFormula::fromTeX("\\begin{matrix}a\\\\b\\end{matrix}"), font, 10 * pt);
+    QVERIFY(two.height + two.depth >= one.height + one.depth + 11 * pt);
+    const MathBox box = MathLayout::layOut(aug, font, 10 * pt);
+    QCOMPARE(box.rules.size(), 1);
+    QVERIFY(box.rules[0].height >= 2 * 12 * pt - pt / 10);
+    QVERIFY(box.height + box.depth > box.rules[0].height);
+    QCOMPARE(box.placeholders.size(), 0);
 }
 
 QTEST_MAIN(TestMath)

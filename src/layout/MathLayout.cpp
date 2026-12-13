@@ -139,6 +139,8 @@ private:
     MathBox stretched(quint32 base, Scaled need, int style) const;
     MathBox fenced(const MathAtom &atom, int style, std::vector<std::pair<int, MathSlot>> &path, int index);
     MathBox accent(const MathAtom &atom, int style, std::vector<std::pair<int, MathSlot>> &path, int index);
+    MathBox fence(const MathBox &body, const QString &open, const QString &close, int style) const;
+    MathBox matrix(const MathAtom &atom, int style, std::vector<std::pair<int, MathSlot>> &path, int index);
     int m_roman = 0;                          // inside \mathrm: letters upright
 
     std::shared_ptr<const MathFont> m_font;
@@ -442,6 +444,12 @@ MathBox Setter::fraction(const MathAtom &atom, int style, std::vector<std::pair<
 MathBox Setter::fenced(const MathAtom &atom, int style, std::vector<std::pair<int, MathSlot>> &path, int index)
 {
     const MathBox body = slotList(atom, MathSlot::Body, style, path, index);
+    return fence(body, atom.symbol, atom.closing, style);
+}
+
+// Delimiters on both sides of a box, grown to cover it.
+MathBox Setter::fence(const MathBox &body, const QString &open, const QString &close, int style) const
+{
     const Scaled axis = u(c().axisHeight, style);
     const Scaled delta = std::max(body.height - axis, body.depth + axis);
     const Scaled need = std::max(Scaled(qint64(delta) * 2 * 901 / 1000), 2 * delta - size(style) / 2);
@@ -457,13 +465,105 @@ MathBox Setter::fenced(const MathAtom &atom, int style, std::vector<std::pair<in
         box.width = grown.width;
         return box;
     };
-    const MathBox left = delimiter(atom.symbol), right = delimiter(atom.closing);
+    const MathBox left = delimiter(open), right = delimiter(close);
     MathBox box;
     box.add(left, 0, 0);
     box.add(body, left.width, 0);
     box.add(right, left.width + body.width, 0);
     box.width = left.width + body.width + right.width;
     return box;
+}
+
+// A matrix, as LaTeX's array environment sets one (an \halign in a \vcenter): the
+// cells in text style, each column \arraycolsep (half an em) clear of the next on
+// both sides, every row at least as tall and deep as \@arstrut (0.7 and 0.3 of a
+// 12pt \baselineskip at 10pt), the rows touching, and the whole centered on the
+// axis. A | in an array's columns is a rule (\arrayrulewidth, 0.4pt) from top to
+// bottom. amsmath's matrices leave out the room outside the first and last columns,
+// and pmatrix and the others put \left( and \right) around.
+MathBox Setter::matrix(const MathAtom &a, int style, std::vector<std::pair<int, MathSlot>> &path, int index)
+{
+    const int cellStyle = style < T ? T : style;
+    const Scaled em = size(cellStyle);
+    const Scaled colSep = em / 2, ruleWidth = em * 4 / 100, ruleGap = em / 5;
+    const Scaled strutHeight = em * 84 / 100, strutDepth = em * 36 / 100;
+    const int columns = std::max(1, a.columns), rows = std::max(1, a.rows());
+    const bool array = a.environment == "array";
+
+    // The columns' alignments, and how many rules come before each column (and after
+    // the last).
+    std::vector<QChar> align(size_t(columns), QChar('c'));
+    std::vector<int> rulesBefore(size_t(columns) + 1, 0);
+    if (array) {
+        int column = 0;
+        for (QChar ch : a.columnSpec) {
+            if (ch == '|')
+                rulesBefore[size_t(std::min(column, columns))] += 1;
+            else if ((ch == 'c' || ch == 'l' || ch == 'r') && column < columns)
+                align[size_t(column++)] = ch;
+        }
+    }
+
+    // Each cell's box; the columns' widths, the rows' heights and depths.
+    std::vector<MathBox> boxes;
+    std::vector<Scaled> widths(size_t(columns), 0), heights(size_t(rows), strutHeight), depths(size_t(rows), strutDepth);
+    for (int k = 0; k < int(a.cells.size()); ++k) {
+        path.push_back({index, cellSlot(k)});
+        MathBox cell = list(a.cells[k], cellStyle, path, false);
+        path.pop_back();
+        const int r = k / columns, col = k % columns;
+        widths[size_t(col)] = std::max(widths[size_t(col)], cell.width);
+        heights[size_t(r)] = std::max(heights[size_t(r)], cell.height);
+        depths[size_t(r)] = std::max(depths[size_t(r)], cell.depth);
+        boxes.push_back(cell);
+    }
+
+    // Across: where each column starts, and the rules between.
+    std::vector<Scaled> starts(size_t(columns), 0);
+    std::vector<Scaled> ruleXs;
+    Scaled x = 0;
+    for (int col = 0; col <= columns; ++col) {
+        for (int n = 0; n < rulesBefore[size_t(col)]; ++n) {
+            if (n > 0)
+                x += ruleGap;                                   // \doublerulesep
+            ruleXs.push_back(x);
+            x += ruleWidth;
+        }
+        if (col == columns)
+            break;
+        if (array || col > 0)
+            x += colSep;
+        starts[size_t(col)] = x;
+        x += widths[size_t(col)];
+        if (array || col + 1 < columns)
+            x += colSep;
+    }
+    const Scaled width = x;
+
+    // Down: each row's baseline, from the first row's (0); then all centered on the axis.
+    std::vector<Scaled> baselines(size_t(rows), 0);
+    for (int r = 1; r < rows; ++r)
+        baselines[size_t(r)] = baselines[size_t(r - 1)] - depths[size_t(r - 1)] - heights[size_t(r)];
+    const Scaled top = heights[0], bottom = baselines[size_t(rows - 1)] - depths[size_t(rows - 1)];
+    const Scaled shift = u(c().axisHeight, cellStyle) - (top + bottom) / 2;
+
+    MathBox body;
+    for (int k = 0; k < int(boxes.size()); ++k) {
+        const int r = k / columns, col = k % columns;
+        const MathBox &cell = boxes[size_t(k)];
+        const Scaled room = widths[size_t(col)] - cell.width;
+        const QChar al = align[size_t(col)];
+        const Scaled dx = al == 'l' ? 0 : (al == 'r' ? room : room / 2);
+        body.add(cell, starts[size_t(col)] + dx, baselines[size_t(r)] + shift);
+    }
+    for (Scaled rx : ruleXs)
+        body.rules.append({rx, bottom + shift, ruleWidth, top - bottom});
+    body.width = width;
+    body.height = std::max(body.height, top + shift);
+    body.depth = std::max(body.depth, -(bottom + shift));
+    if (a.symbol == "." && a.closing == ".")
+        return body;
+    return fence(body, a.symbol, a.closing, style);
 }
 
 // Rule 12: an accent over its nucleus, where the font's top accent attachments say
@@ -537,6 +637,9 @@ MathBox Setter::atom(const MathAtom &a, int style, std::vector<std::pair<int, Ma
         ++m_roman;
         nucleus = slotList(a, MathSlot::Body, style, path, index);
         --m_roman;
+        break;
+    case MathAtom::Kind::Matrix:
+        nucleus = matrix(a, style, path, index);
         break;
     }
     if (!a.hasSub && !a.hasSup) {

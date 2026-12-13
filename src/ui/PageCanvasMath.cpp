@@ -197,6 +197,13 @@ void PageCanvas::mathCommand(MathAction action, const MathSymbol &symbol)
         case MathAction::Fraction:       e.insertFraction(); break;
         case MathAction::Superscript:    e.addScript(true); break;
         case MathAction::Subscript:      e.addScript(false); break;
+        case MathAction::Matrix:         e.insertMatrix("pmatrix", 2, 2); break;
+        case MathAction::BracketMatrix:  e.insertMatrix("bmatrix", 2, 2); break;
+        case MathAction::AugmentedMatrix:
+            // LaTeX's way: \left[ \begin{array}{cc|c} ... \end{array} \right]
+            e.insertFence("[");
+            e.insertMatrix("array", 2, 3, "cc|c");
+            break;
         }
         return true;
     });
@@ -223,6 +230,8 @@ void PageCanvas::finishMathCommand()
         mathCommand(MathAction::Radical);
     } else if (name == "frac") {
         mathCommand(MathAction::Fraction);
+    } else if (MathAtom::isMatrixEnvironment(name) && name != "array") {
+        mathEdit(tr("Typing"), [&](MathEditor &e) { e.insertMatrix(name, 2, 2); return true; });
     } else if (const MathSymbol *s = MathSymbols::named(name)) {
         mathCommand(s->mathClass == MathClass::Op ? MathAction::BigOperator : MathAction::Symbol, *s);
     } else {
@@ -251,6 +260,12 @@ void PageCanvas::mathTyped(const QString &text)
                 mathEdit(tr("Typing"), [&](MathEditor &e) { e.insertFence(opening); return true; });
                 continue;
             }
+            if (m_math->command == "\\" && c == '\\') {
+                // \\ in a matrix: a new row.
+                m_math->command.clear();
+                mathEdit(tr("Typing"), [](MathEditor &e) { return e.newRow(); });
+                continue;
+            }
             if (m_math->command == "\\" && !c.isSpace()) {
                 // \{ and \}: one character after the backslash.
                 m_math->command += c;
@@ -267,7 +282,10 @@ void PageCanvas::mathTyped(const QString &text)
         }
         if (c.isSpace())
             continue;                        // TeX ignores spaces in math
-        if (c == '\\') {
+        if (c == '&') {
+            // In a matrix, TeX's &: the next cell (a new column after the last).
+            mathEdit(tr("Typing"), [](MathEditor &e) { return e.nextCell(); });
+        } else if (c == '\\') {
             m_math->command = "\\";
             update();
         } else if (c == '^' || c == '_') {

@@ -100,6 +100,7 @@ QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl, Qt::KeyboardModifie
         {keyText({}, Qt::Key_Tab), tr("In a formula: the next empty box")},
         {keyText({}, Qt::Key_Up) + orSep + keyText({}, Qt::Key_Down),
          tr("In a formula: numerator and denominator, superscript and subscript, a root's degree")},
+        {"& / \\\\", tr("In a matrix (\\pmatrix, \\bmatrix): the next cell (a new column after the last); a new row")},
         {keyText({}, Qt::Key_Escape) + orSep + keyText({}, Qt::Key_Return), tr("End the formula")},
     }});
     sections.append({tr("Dialogs"), {
