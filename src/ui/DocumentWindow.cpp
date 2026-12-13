@@ -109,17 +109,18 @@ DocumentWindow::DocumentWindow(QWidget *parent)
 
 void DocumentWindow::showMathMode(bool on, bool display)
 {
-    // The light: a blue disc when on; when off, a white one edged in black (never gray).
-    // 12 points across, as the window buttons are; drawn at twice that for Retina screens.
+    // The light: a blue disc when on, a pale blue one when off, with no outline.
+    // 10.8 points across (a tenth smaller than the 12-point window buttons), centered
+    // in a 12-point icon; drawn at twice that for Retina screens.
     QPixmap light(24, 24);
     light.setDevicePixelRatio(2);
     light.fill(Qt::transparent);
     {
         QPainter p(&light);
         p.setRenderHint(QPainter::Antialiasing);
-        p.setPen(QPen(on ? QColor(0, 60, 160) : Qt::black, 1));
-        p.setBrush(on ? QColor(10, 110, 255) : Qt::white);
-        p.drawEllipse(QRectF(0.5, 0.5, 11, 11));
+        p.setPen(Qt::NoPen);
+        p.setBrush(on ? QColor(10, 110, 255) : QColor(165, 200, 255));
+        p.drawEllipse(QPointF(6, 6), 5.4, 5.4);
     }
     m_mathLight->setIcon(QIcon(light));
     m_mathLight->setToolTip(!on ? tr("Math mode ($): a formula in the line, or a displayed formula in an empty paragraph")
