@@ -14,6 +14,10 @@ Qt::KeyboardModifiers optionKey()
     return Qt::ControlModifier;
 }
 
+void prepareApplication()
+{
+}
+
 Qt::KeyboardModifiers commandControl()
 {
     return Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier;
