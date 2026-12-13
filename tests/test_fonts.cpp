@@ -27,6 +27,7 @@ private slots:
     void fontNames();
     void glyphGaps();
     void collisionGuard();
+    void kerning();
 };
 
 static const Scaled pt = kSpPerPoint;
@@ -242,6 +243,48 @@ void TestFonts::collisionGuard()
     FontShaper cursor("TeX Gyre Cursor", 10 * pt);
     QVERIFY(!cursor.guardsCollisions());
     QCOMPARE(cursor.width("f?"), 2 * cursor.width("f"));
+}
+
+// Where the second glyph of a two-letter word is drawn, in design units.
+static double secondX(const FontShaper &font, const QString &pair)
+{
+    return font.glyphRuns(pair).first().positions()[1].x();
+}
+
+void TestFonts::kerning()
+{
+    FontShaper own("TeX Gyre Termes", 10 * pt);
+    FontShaper none("TeX Gyre Termes", 10 * pt, false, false, 0);
+    FontShaper half("TeX Gyre Termes", 10 * pt, false, false, 50);
+    FontShaper full("TeX Gyre Termes", 10 * pt, false, false, 100);
+    QCOMPARE(own.kerning(), -1);
+    QCOMPARE(full.kerning(), 100);
+    QCOMPARE(full.mostTightening(), 150.0);              // 0.15 em of 1000 units
+    const GlyphProfiles &profiles = own.profiles();
+    const auto advance = [&](QChar c) {
+        return own.rawFont().advancesForGlyphIndexes(QList<quint32>{profiles.glyphFor(c)}).first().x();
+    };
+
+    // AV: 356 units apart unkerned; the font kerns it by 130.
+    QVERIFY(qAbs(secondX(own, "AV") - (advance('A') - 130)) < 0.01);
+    QVERIFY(qAbs(secondX(none, "AV") - advance('A')) < 0.01);              // 0%: the font's kern is gone
+    QVERIFY(qAbs(secondX(half, "AV") - (advance('A') - 75)) < 0.01);       // halfway to the cap of 150
+    QVERIFY(qAbs(secondX(full, "AV") - (advance('A') - 150)) < 0.01);      // the cap
+    // nn: 33 units apart; at 100% it closes to the 10-unit minimum, and never further.
+    const double nn = *profiles.gap('n', 'n');
+    QVERIFY(qAbs(secondX(none, "nn") - advance('n')) < 0.01);
+    QVERIFY(qAbs(secondX(full, "nn") - (advance('n') - (nn - 10))) < 0.01);
+    // The guard still opens a pair that collides, at any percentage.
+    QVERIFY(*profiles.gap('f', '\'') < 10);
+    QVERIFY(qAbs(secondX(full, "f'") - (advance('f') + 10 - *profiles.gap('f', '\''))) < 0.01);
+    // Tighter kerning, narrower words; the insertion point follows the letters.
+    QVERIFY(full.width("WAVE") < half.width("WAVE") && half.width("WAVE") < none.width("WAVE"));
+    QCOMPARE(full.offset("AV", 1), full.toSp(secondX(full, "AV")));
+
+    // A monospaced font keeps its columns: no kerning of TX's.
+    FontShaper cursor("TeX Gyre Cursor", 10 * pt, false, false, 100);
+    QCOMPARE(cursor.kerning(), -1);
+    QCOMPARE(cursor.width("AV"), 2 * cursor.width("A"));
 }
 
 QTEST_MAIN(TestFonts)

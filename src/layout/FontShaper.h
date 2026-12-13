@@ -23,7 +23,8 @@ class FontShaper
 public:
     // `family`: as Qt names it ("TeX Gyre Termes", "Times"). `size`: in sp, in TeX
     // points (10pt = 655360 sp), which is also the width of one em.
-    FontShaper(const QString &family, Scaled size, bool bold = false, bool italic = false);
+    // `kerning`: TX's kerning, 0 to 100 (see below), or -1 for the font's own.
+    FontShaper(const QString &family, Scaled size, bool bold = false, bool italic = false, int kerning = -1);
 
     // False if the family isn't installed (Qt then substitutes another font).
     bool isExactMatch() const { return m_exact; }
@@ -47,6 +48,22 @@ public:
     static constexpr int kMinimumGapPerEm = 100;     // the gap is 1/100 em
     double minimumGap() const { return double(m_unitsPerEm) / kMinimumGapPerEm; }
     bool guardsCollisions() const { return m_guard; }
+
+    // TX's kerning (the Kerning character setting). For each pair of letters whose
+    // ink can be measured, the gap at normal spacing (without the font's kern) is
+    // closed by this percentage of the way to the minimum gap: 0 is the font's
+    // spacing without its kerning, 100 brings every such pair to the minimum, so
+    // letters never touch. A pair closes by at most `mostTightening`, so an o doesn't
+    // slide under a T's bar. Pairs whose ink shares no height (a period before a
+    // closing quote) keep the font's own kern.
+    static constexpr double kMostTighteningPerEm = 0.15;
+    int kerning() const { return m_kerning; }
+    double mostTightening() const { return m_unitsPerEm * kMostTighteningPerEm; }
+
+    // The gap a pair should have, from its gap at normal spacing (`ink`, without the
+    // font's kern), the minimum, the most it may close, and the kerning (-1: none, so
+    // only the guard). In any one unit: design units or sp.
+    static double desiredGap(double ink, double minimum, double most, int kerning);
     const GlyphProfiles &profiles() const { return m_profiles; }
     // False for words in scripts whose letters join or stack, which the guard leaves alone.
     static bool lettersStandApart(const QString &word);
@@ -100,6 +117,7 @@ private:
 
     GlyphProfiles m_profiles;
     bool m_guard = false;
+    int m_kerning = -1;
     QFont m_font;
     QRawFont m_raw;
     int m_unitsPerEm = 1000;

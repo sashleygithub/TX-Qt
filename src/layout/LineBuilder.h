@@ -157,6 +157,7 @@ struct FontSpec
     Scaled boxWidth = 0;       // the width of an \hbox set in this font
     Scaled raise = 0;          // \raise of its letters
     Scaled kern = 0;           // \kern after each of its letters
+    int kerning = -1;          // TX's kerning, 0 to 100 (see FontShaper); -1: the font's own
 };
 
 class LineBuilder

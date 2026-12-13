@@ -134,6 +134,7 @@ public:
     void setCharacterFont(const std::optional<QString> &name, std::optional<Scaled> size);
     void setCharacterStyle(bool bold, bool italic);
     void setCharacterDecorations(Caps caps, bool underline, bool strikethrough);
+    void setCharacterKerning(int percent);           // -1: the font's own kerning
     QRect caretRectInCanvas() const { return caretRect().toAlignedRect(); }
     bool hasSelection() const { return m_caret != m_anchor; }
 

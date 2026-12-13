@@ -129,7 +129,7 @@ bool CharacterOverrides::isEmpty() const
 {
     return !fontName && !fontSize && !bold && !italic && (!caps || *caps == Caps::Normal)
            && underline != true && strikethrough != true && !boxWidth
-           && raise.value_or(0) == 0 && kern.value_or(0) == 0
+           && raise.value_or(0) == 0 && kern.value_or(0) == 0 && !kerning
            && !indexEntry && !footnote && !marginNote && !math;
 }
 
@@ -137,7 +137,8 @@ bool CharacterOverrides::operator==(const CharacterOverrides &o) const
 {
     return fontName == o.fontName && fontSize == o.fontSize && bold == o.bold && italic == o.italic
            && caps == o.caps && underline == o.underline && strikethrough == o.strikethrough
-           && boxWidth == o.boxWidth && raise == o.raise && kern == o.kern && indexEntry == o.indexEntry
+           && boxWidth == o.boxWidth && raise == o.raise && kern == o.kern && kerning == o.kerning
+           && indexEntry == o.indexEntry
            && sameNote(footnote, o.footnote) && sameNote(marginNote, o.marginNote)
            && (math == o.math || (math && o.math && *math == *o.math));
 }
@@ -182,6 +183,7 @@ QJsonObject CharacterOverrides::toJson() const
     Json::put(o, "boxWidth", boxWidth);
     Json::put(o, "raise", raise);
     Json::put(o, "kern", kern);
+    Json::put(o, "kerning", kerning);
     Json::put(o, "indexEntry", indexEntry);
     if (footnote)
         o.insert("footnote", noteToJson(footnote));
@@ -213,6 +215,7 @@ CharacterOverrides CharacterOverrides::fromJson(const QJsonObject &o)
     c.boxWidth = Json::integer(o, "boxWidth");
     c.raise = Json::integer(o, "raise");
     c.kern = Json::integer(o, "kern");
+    c.kerning = Json::integer(o, "kerning");
     c.indexEntry = Json::strings(o, "indexEntry");
     c.footnote = noteFromJson(o.value("footnote"));
     c.marginNote = noteFromJson(o.value("marginNote"));

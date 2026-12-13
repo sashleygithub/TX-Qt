@@ -126,6 +126,15 @@ void TestModel::textAndStyles()
     plain.text = "abc";
     QVERIFY(!QJsonDocument::fromJson(plain.toBytes()).object().contains("styles"));   // none: not written
     QCOMPARE(TXFile::fromBytes(plain.toBytes())->styles.size(), 3);
+
+    // TX's kerning, a percentage, is a setting of its own and is kept in the file.
+    CharacterOverrides tight;
+    tight.kerning = 50;
+    QVERIFY(!tight.isEmpty());
+    QVERIFY(!(tight == CharacterOverrides()));
+    QCOMPARE(tight.toJson().value("kerning").toInt(), 50);
+    QCOMPARE(CharacterOverrides::fromJson(tight.toJson()).kerning, std::optional<int>(50));
+    QVERIFY(!CharacterOverrides::fromJson(CharacterOverrides().toJson()).kerning);
 }
 
 void TestModel::notes()

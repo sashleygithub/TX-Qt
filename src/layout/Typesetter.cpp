@@ -27,6 +27,7 @@ LineBuilderPtr Typesetter::builder(const QString &fontName, Scaled size, bool fr
         // \raise and \kern are kept in ems of the type: 65536 is one em.
         spec.raise = Scaled(qint64(style->raise.value_or(0)) * size / 65536);
         spec.kern = Scaled(qint64(style->kern.value_or(0)) * size / 65536);
+        spec.kerning = style->kerning.value_or(-1);
     }
     if (face.substituted) {
         const QString note = fontName + " → " + face.family;
@@ -44,7 +45,7 @@ LineBuilderPtr Typesetter::builder(const FontSpec &spec)
                             .arg(spec.family).arg(spec.size).arg(spec.bold).arg(spec.italic)
                             .arg(spec.frenchSpacing).arg(spec.hangingPunctuation).arg(int(spec.caps))
                             .arg(spec.underline).arg(spec.strikethrough)
-                        + QString(" %1 %2 %3").arg(spec.boxWidth).arg(spec.raise).arg(spec.kern);
+                        + QString(" %1 %2 %3 %4").arg(spec.boxWidth).arg(spec.raise).arg(spec.kern).arg(spec.kerning);
     LineBuilderPtr &found = m_builders[key];      // a reference into the table: setting it sets the entry
     if (!found)
         found = std::make_shared<const LineBuilder>(spec);

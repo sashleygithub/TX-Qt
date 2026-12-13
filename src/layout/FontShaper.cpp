@@ -26,7 +26,7 @@ void layOut(QTextLayout &layout)
 
 }  // namespace
 
-FontShaper::FontShaper(const QString &family, Scaled size, bool bold, bool italic)
+FontShaper::FontShaper(const QString &family, Scaled size, bool bold, bool italic, int kerning)
     : m_size(size)
 {
     m_font = QFont(family);
@@ -48,6 +48,7 @@ FontShaper::FontShaper(const QString &family, Scaled size, bool bold, bool itali
     // The guard keeps letters apart, but not in a monospaced font's columns. Words
     // measured so far were measured without it.
     m_guard = !m_monospaced;
+    m_kerning = m_monospaced ? -1 : std::clamp(kerning, -1, 100);
     m_shaped.clear();
 }
 
@@ -68,6 +69,15 @@ bool FontShaper::lettersStandApart(const QString &word)
 Scaled FontShaper::toSp(double designUnits) const
 {
     return Scaled(std::llround(designUnits * double(m_size) / m_unitsPerEm));
+}
+
+double FontShaper::desiredGap(double ink, double minimum, double most, int kerning)
+{
+    if (ink < minimum)
+        return minimum;                    // the guard: open it up
+    if (kerning < 0)
+        return ink;                        // no kerning of TX's: as it is
+    return ink - kerning / 100.0 * std::min(ink - minimum, most);
 }
 
 Scaled FontShaper::width(const QString &word) const
@@ -131,9 +141,10 @@ const FontShaper::Shaped &FontShaper::shape(const QString &word) const
     // needed, like an Objective-C block; this one tells std::sort the order.
     std::stable_sort(glyphs.begin(), glyphs.end(), [](const Placed &a, const Placed &b) { return a.x < b.x; });
 
-    // The guard: wherever two neighbors' ink would come closer than the minimum, the
-    // rest of the word moves right by the difference. A glyph with no advance (an
-    // accent placed over the letter before it) moves with that letter and is skipped.
+    // The guard, and TX's kerning: wherever two neighbors should be closer or farther
+    // apart (desiredGap), the rest of the word moves by the difference. A glyph with no
+    // advance (an accent placed over the letter before it) moves with that letter and
+    // is skipped.
     const bool guard = m_guard && lettersStandApart(word);
     double shift = 0;
     const Placed *previous = nullptr;
@@ -146,9 +157,13 @@ const FontShaper::Shaped &FontShaper::shape(const QString &word) const
                     // The profiles' gap is for the glyphs a full advance apart; the font
                     // may have kerned them closer.
                     const double gap = *ink + (glyph.x - previous->x - previous->advance);
-                    if (gap < minimumGap()) {
-                        shaped.extras.append(QPointF(glyph.x, minimumGap() - gap));
-                        shift += minimumGap() - gap;
+                    // With TX's kerning, the font's kern is replaced: the pair is set
+                    // from its unkerned gap. Without it, only the guard acts.
+                    const double desired = m_kerning >= 0 ? desiredGap(*ink, minimumGap(), mostTightening(), m_kerning)
+                                                          : desiredGap(gap, minimumGap(), mostTightening(), -1);
+                    if (std::abs(desired - gap) > 1e-6) {
+                        shaped.extras.append(QPointF(glyph.x, desired - gap));
+                        shift += desired - gap;
                     }
                 }
             }

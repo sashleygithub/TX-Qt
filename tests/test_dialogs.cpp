@@ -27,6 +27,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QSpinBox>
 #include <QTest>
 
 class TestDialogs : public QObject
@@ -266,6 +267,19 @@ private slots:
         QCOMPARE(info.caps, Caps::SmallCaps);
         dialog.findChild<QCheckBox *>("underline")->click();
         QVERIFY(info.underline && !info.strikethrough);
+
+        // Kerning: shown only where someone listens; "Font's own" below 0%.
+        QSpinBox *kerning = dialog.findChild<QSpinBox *>("kerning");
+        QVERIFY(kerning->isHidden());
+        connect(&dialog, &CharacterSettingsDialog::kerningChanged, this, [&](int percent) { info.kerning = percent; });
+        dialog.setKerningShown(true);
+        QVERIFY(!kerning->isHidden());
+        QCOMPARE(kerning->text(), QString("Font's own"));
+        kerning->setValue(50);
+        QCOMPARE(info.kerning, 50);
+        QCOMPARE(kerning->value(), 50);
+        kerning->setValue(-1);
+        QCOMPARE(info.kerning, -1);
     }
 
     void pageSettings()

@@ -386,6 +386,8 @@ void DocumentWindow::showCharacterSettings()
     connect(dialog, &CharacterSettingsDialog::styleChanged, canvas, &PageCanvas::setCharacterStyle);
     connect(dialog, &CharacterSettingsDialog::decorationsChanged, canvas, &PageCanvas::setCharacterDecorations);
     connect(dialog, &CharacterSettingsDialog::removeRequested, canvas, &PageCanvas::removeCharacterSettings);
+    connect(dialog, &CharacterSettingsDialog::kerningChanged, canvas, &PageCanvas::setCharacterKerning);
+    dialog->setKerningShown(true);
     connect(dialog, &QDialog::finished, canvas, [canvas](int result) {
         canvas->endCharacterSettings(result == QDialog::Accepted);
     });

@@ -792,6 +792,7 @@ CharacterInfo PageCanvas::characterInfo() const
     info.caps = style.caps.value_or(Caps::Normal);
     info.underline = style.underline.value_or(false);
     info.strikethrough = style.strikethrough.value_or(false);
+    info.kerning = style.kerning.value_or(-1);
     return info;
 }
 
@@ -847,6 +848,13 @@ void PageCanvas::setCharacterDecorations(Caps caps, bool underline, bool striket
         o.caps = caps == Caps::Normal ? std::optional<Caps>() : std::optional<Caps>(caps);
         o.underline = underline ? std::optional<bool>(true) : std::nullopt;
         o.strikethrough = strikethrough ? std::optional<bool>(true) : std::nullopt;
+    });
+}
+
+void PageCanvas::setCharacterKerning(int percent)
+{
+    changeStyles(tr("Character Settings"), [percent](CharacterOverrides &o, int) {
+        o.kerning = percent < 0 ? std::nullopt : std::optional<int>(percent);
     });
 }
 

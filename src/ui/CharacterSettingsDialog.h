@@ -20,6 +20,7 @@
 class QCheckBox;
 class QComboBox;
 class QLabel;
+class QSpinBox;
 
 // What the first selected character (or the typing) is, for the dialog to show.
 struct CharacterInfo
@@ -31,6 +32,7 @@ struct CharacterInfo
     bool bold = false, italic = false;
     Caps caps = Caps::Normal;
     bool underline = false, strikethrough = false;
+    int kerning = -1;            // TX's kerning, 0 to 100; -1: the font's own
 };
 
 class CharacterSettingsDialog : public QDialog
@@ -51,6 +53,11 @@ signals:
     void styleChanged(bool bold, bool italic);
     void decorationsChanged(Caps caps, bool underline, bool strikethrough);
     void removeRequested();              // back to the paragraph's settings
+    void kerningChanged(int percent);    // 0 to 100, or -1 for the font's own
+
+public:
+    // The Kerning row shows only where something listens to kerningChanged.
+    void setKerningShown(bool shown);
 
 public slots:
     void accept() override;
@@ -71,4 +78,7 @@ private:
     QComboBox *m_caps = nullptr;
     QCheckBox *m_underline = nullptr;
     QCheckBox *m_strikethrough = nullptr;
+    QLabel *m_kerningLabel = nullptr;
+    QSpinBox *m_kerning = nullptr;
+    QLabel *m_kerningUnit = nullptr;
 };

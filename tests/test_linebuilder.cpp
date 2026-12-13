@@ -26,6 +26,7 @@ private slots:
     void hyphenation();
     void hangingPunctuation();
     void collisionGuardAcrossFonts();
+    void kerningAcrossFonts();
 };
 
 static const Scaled pt = kSpPerPoint;
@@ -350,6 +351,26 @@ void TestLineBuilder::collisionGuardAcrossFonts()
     const LineBuilderPtr tight = std::make_shared<LineBuilder>(kerned);
     for (const LineItem &item : roman.items("f)", false, {tight, nullptr}, false))
         QVERIFY(item.kind != LineItem::Kind::HBox || item.width == kerned.kern);
+}
+
+// TX's kerning where the font changes: the kern closes the gap too, but only when both
+// sides have kerning on.
+void TestLineBuilder::kerningAcrossFonts()
+{
+    FontSpec romanSpec, italicSpec;
+    italicSpec.italic = true;
+    romanSpec.kerning = italicSpec.kerning = 100;
+    const LineBuilderPtr roman = std::make_shared<LineBuilder>(romanSpec);
+    const LineBuilderPtr italic = std::make_shared<LineBuilder>(italicSpec);
+    const LineBuilder plain(FontSpec{});
+
+    // An italic f before a roman parenthesis, both kerned: closer than without kerning.
+    const QList<LineItem> kerned = plain.items("f)", false, {italic, roman}, false);
+    QCOMPARE(kerned.size(), 3);
+    QCOMPARE(kerned[1].kind, LineItem::Kind::HBox);
+    QVERIFY(kerned[1].width < 0);
+    // Only the f kerned: the parenthesis's side decides nothing, so no kern at all.
+    QCOMPARE(plain.items("f)", false, {italic, nullptr}, false).size(), 2);
 }
 
 QTEST_MAIN(TestLineBuilder)

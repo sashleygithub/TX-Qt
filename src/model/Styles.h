@@ -36,6 +36,9 @@ struct CharacterOverrides
     std::optional<Scaled> boxWidth;           // an \hbox's width
     std::optional<Scaled> raise;              // \raise, in ems of the type (65536 = 1em)
     std::optional<Scaled> kern;               // \kern after the character, in ems
+    // TX's kerning, 0 to 100: how far each pair of letters closes toward the collision
+    // guard's minimum gap (FontShaper). None: the font's own kerning.
+    std::optional<int> kerning;
     std::optional<QStringList> indexEntry;    // \index{apple!red!ripe}
     // A footnote and a marginal note hold more character settings inside them, so
     // they are kept behind a pointer: a struct can't contain itself, in C as in C++.

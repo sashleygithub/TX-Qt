@@ -1,0 +1,177 @@
+{
+ "format": "TX",
+ "version": 1,
+ "settings": {
+  "alignment": "justified",
+  "baselineSkip": 786432,
+  "brokenPenalty": 100,
+  "clubPenalty": 10000,
+  "columns": {
+   "count": 1,
+   "gap": 1179648
+  },
+  "firstLineIndent": 0,
+  "fontName": "TeXGyreTermes-Regular",
+  "fontSize": 655360,
+  "frenchSpacing": false,
+  "hangingIndent": 0,
+  "hangingPunctuation": false,
+  "headers": {
+   "firstNumber": 1,
+   "firstPage": 1,
+   "footerCenter": "",
+   "footerLeft": "",
+   "footerRight": "",
+   "headerCenter": "",
+   "headerLeft": "",
+   "headerRight": "",
+   "leftParts": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ],
+   "leftStyles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "mainMatterNumber": 1,
+   "roman": false,
+   "styles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "twoSided": false
+  },
+  "headings": [
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "hfuzz": 6554,
+  "leftIndent": 0,
+  "marginBottom": 4736286,
+  "marginLeft": 9472572,
+  "marginRight": 9472572,
+  "marginTop": 4736286,
+  "mirrorMargins": false,
+  "openAnyPage": false,
+  "pageColumns": [],
+  "pageHeight": 52099153,
+  "pageMargins": [],
+  "pageWidth": 40265318,
+  "paperName": "Letter",
+  "parSkip": 393216,
+  "plainPages": [],
+  "rightIndent": 0,
+  "widowPenalty": 10000
+ },
+ "paragraphs": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "styles": [
+  {
+   "length": 12,
+   "style": {
+    "fontSize": 1179648,
+    "bold": true
+   }
+  },
+  {
+   "length": 67,
+   "style": {
+    "fontSize": 1179648
+   }
+  },
+  {
+   "length": 4,
+   "style": {
+    "fontSize": 1179648,
+    "bold": true
+   }
+  },
+  {
+   "length": 67,
+   "style": {
+    "fontSize": 1179648,
+    "kerning": 0
+   }
+  },
+  {
+   "length": 5,
+   "style": {
+    "fontSize": 1179648,
+    "bold": true
+   }
+  },
+  {
+   "length": 67,
+   "style": {
+    "fontSize": 1179648,
+    "kerning": 25
+   }
+  },
+  {
+   "length": 5,
+   "style": {
+    "fontSize": 1179648,
+    "bold": true
+   }
+  },
+  {
+   "length": 67,
+   "style": {
+    "fontSize": 1179648,
+    "kerning": 50
+   }
+  },
+  {
+   "length": 5,
+   "style": {
+    "fontSize": 1179648,
+    "bold": true
+   }
+  },
+  {
+   "length": 67,
+   "style": {
+    "fontSize": 1179648,
+    "kerning": 75
+   }
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontSize": 1179648,
+    "bold": true
+   }
+  },
+  {
+   "length": 66,
+   "style": {
+    "fontSize": 1179648,
+    "kerning": 100
+   }
+  }
+ ],
+ "text": "Font's own: AVATAR Toward Wavy Type. LTV Yellow, “Fly” office halfback minimum\n0%: AVATAR Toward Wavy Type. LTV Yellow, “Fly” office halfback minimum\n25%: AVATAR Toward Wavy Type. LTV Yellow, “Fly” office halfback minimum\n50%: AVATAR Toward Wavy Type. LTV Yellow, “Fly” office halfback minimum\n75%: AVATAR Toward Wavy Type. LTV Yellow, “Fly” office halfback minimum\n100%: AVATAR Toward Wavy Type. LTV Yellow, “Fly” office halfback minimum"
+}

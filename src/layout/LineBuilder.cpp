@@ -56,7 +56,7 @@ bool BuiltLine::isOverfull() const
 
 LineBuilder::LineBuilder(const FontSpec &spec)
     : m_spec(spec),
-      m_shaper(spec.family, spec.size, spec.bold, spec.italic),
+      m_shaper(spec.family, spec.size, spec.bold, spec.italic, spec.kerning),
       m_quad(spec.size)        // 1em: for an OpenType font, the font size (as in XeTeX)
 {
     if (spec.caps != Caps::Normal) {
@@ -66,7 +66,7 @@ LineBuilder::LineBuilder(const FontSpec &spec)
         const double ratio = std::min(0.85, std::max(0.7, double(m_shaper.xHeight())
                                                      / std::max(1, m_shaper.capHeight()) + 0.1));
         m_smallCaps = std::make_unique<FontShaper>(spec.family, roundToScaled(spec.size * ratio),
-                                                   spec.bold, spec.italic);
+                                                   spec.bold, spec.italic, spec.kerning);
     }
 
     m_monospaced = m_shaper.isMonospaced();
@@ -349,7 +349,9 @@ LineBuilder::Edge LineBuilder::edge(const QString &word, bool last) const
 // Two words with no space between them in different fonts or sizes (an italic f
 // before a roman parenthesis, a raised letter): each was guarded inside itself, so
 // here the last letter of one is measured against the first of the next, each at its
-// own size and baseline, and a kern opens the gap to the larger font's minimum.
+// own size and baseline, and a kern opens the gap to the larger font's minimum. With
+// TX's kerning on both sides, the kern also closes the gap as FontShaper does (by the
+// smaller of the two percentages).
 // Characters with a \kern of their own are left as the author set them.
 void LineBuilder::guardFontChanges(QList<LineItem> &items) const
 {
@@ -381,13 +383,18 @@ void LineBuilder::guardFontChanges(QList<LineItem> &items) const
         if (sa.glyph == 0 || sb.glyph == 0)
             continue;
         const std::optional<double> gap = GlyphProfiles::gapBetween(sa, sb);
+        if (!gap)
+            continue;
         const double minimum = std::max(ea.shaper->minimumGap() * sa.scale, eb.shaper->minimumGap() * sb.scale);
-        if (!gap || *gap >= minimum)
+        const double most = std::min(ea.shaper->mostTightening() * sa.scale, eb.shaper->mostTightening() * sb.scale);
+        const int percent = std::min(left.m_spec.kerning, right.m_spec.kerning);   // -1 if either is off
+        const double width = FontShaper::desiredGap(*gap, minimum, most, percent) - *gap;
+        if (std::abs(width) < 0.5)
             continue;
         // A kern, as for \kern after a letter: a box the line can't break at.
         LineItem kern;
         kern.kind = LineItem::Kind::HBox;
-        kern.width = Scaled(std::ceil(minimum - *gap));
+        kern.width = Scaled(std::lround(width));
         kern.start = b.start;
         items.insert(i, kern);
         ++i;
