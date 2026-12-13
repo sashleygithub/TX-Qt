@@ -19,6 +19,8 @@ Linux and Windows. The plan: https://claude.ai/artifact/BDWEwat44ejfWfbsf4tGfd
 - Machine-specific paths never go in the repo's `.vscode`; they live in VS Code User settings.
 - Keyboard shortcuts: Ctrl in Qt code means Command on the Mac. Command-Control combos
   come from `Platform::commandControl()`.
+- Dialogs: a choice between two things uses radio buttons (`DialogParts::RadioChoice`),
+  not a pop-up menu, wherever there is room for them.
 
 ## Working with the user
 

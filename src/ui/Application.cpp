@@ -15,6 +15,7 @@
 #include <QIcon>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QSettings>
 
 Application::Application(int &argc, char **argv)
     : QApplication(argc, argv)    // the "initializer list": runs QApplication's constructor first, as [super init]
@@ -119,6 +120,16 @@ void Application::openFile(const QString &path)
         return;
     }
     showWindow(window);
+}
+
+bool Application::showsAdvancedSettings()
+{
+    return QSettings().value("advancedSettings", false).toBool();
+}
+
+void Application::setShowsAdvancedSettings(bool on)
+{
+    QSettings().setValue("advancedSettings", on);
 }
 
 bool Application::hasDocumentWindow(const QWidget *except) const

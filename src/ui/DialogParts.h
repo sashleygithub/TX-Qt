@@ -8,13 +8,15 @@
 #include <QList>
 #include <QString>
 #include <QStringList>
+#include <QWidget>
 
 #include <optional>
 
+class QButtonGroup;
 class QComboBox;
 class QLabel;
 class QLineEdit;
-class QWidget;
+class QRadioButton;
 
 namespace DialogParts {
 
@@ -39,6 +41,27 @@ QLineEdit *numberBox(const QString &name);
 QComboBox *comboBox(const QString &name);
 // A menu of choices (NSPopUpButton).
 QComboBox *popup(const QString &name, const QStringList &items);
+// A choice between a few things (two, as a rule) as radio buttons, side by side or one
+// above the other: TX's rule is radio buttons, not a pop-up menu, for a choice between
+// two things wherever there is room. It works as a pop-up menu does: currentIndex,
+// setCurrentIndex (which sends nothing), and `activated` when the user picks one.
+class RadioChoice : public QWidget
+{
+    Q_OBJECT
+
+public:
+    RadioChoice(const QString &name, const QStringList &items, Qt::Orientation direction = Qt::Horizontal);
+    int currentIndex() const;
+    void setCurrentIndex(int index);
+    QRadioButton *button(int index) const;
+
+signals:
+    void activated(int index);
+
+private:
+    QButtonGroup *m_group = nullptr;
+};
+
 // A row's label, right-aligned against its control as in Mac dialogs.
 QLabel *label(const QString &text);
 // Red text (a warning) or the normal color.

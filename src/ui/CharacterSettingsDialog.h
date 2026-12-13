@@ -11,6 +11,7 @@
 
 #include "engine/Units.h"
 #include "model/Types.h"
+#include "ui/DialogParts.h"
 
 #include <QDialog>
 
@@ -79,6 +80,8 @@ private:
     QCheckBox *m_underline = nullptr;
     QCheckBox *m_strikethrough = nullptr;
     QLabel *m_kerningLabel = nullptr;
-    QSpinBox *m_kerning = nullptr;
-    QLabel *m_kerningUnit = nullptr;
+    DialogParts::RadioChoice *m_kerningKind = nullptr;   // Font's own, or Percentage
+    QSpinBox *m_kerning = nullptr;        // the percentage, shown only for Percentage
+    bool m_kerningShown = false;
+    static constexpr int kStartingPercent = 25;   // when Percentage is first chosen
 };

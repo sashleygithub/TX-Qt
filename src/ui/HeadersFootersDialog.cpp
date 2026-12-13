@@ -58,10 +58,10 @@ HeadersFootersDialog::HeadersFootersDialog(const HeadersFooters &headers, const 
 
     // Which pages: the same on all, or left and right different; and which of the two
     // the boxes show (two buttons, of which one is down, like a segmented control).
-    m_sides = popup("sides", {tr("The same on every page (article, report)"),
-                              tr("Different on left and right pages (book)")});
+    m_sides = new RadioChoice("sides", {tr("The same on every page (article, report)"),
+                                        tr("Different on left and right pages (book)")}, Qt::Vertical);
     m_sides->setCurrentIndex(m_headers.twoSided ? 1 : 0);
-    connect(m_sides, &QComboBox::activated, this, [this](int index) { sidesChanged(index); });
+    connect(m_sides, &RadioChoice::activated, this, [this](int index) { sidesChanged(index); });
     m_sideButtons = new QButtonGroup(this);
     auto *sideRow = new QHBoxLayout;
     sideRow->setSpacing(0);
@@ -113,7 +113,7 @@ HeadersFootersDialog::HeadersFootersDialog(const HeadersFooters &headers, const 
     m_firstPage->setText(QString::number(m_headers.firstPage));
     m_firstNumber = smallBox("firstNumber");
     m_firstNumber->setText(QString::number(m_headers.firstNumber));
-    m_numbers = popup("numbers", {tr("Arabic (1, 2, 3)"), tr("Roman (i, ii, iii)")});
+    m_numbers = new RadioChoice("numbers", {tr("Arabic (1, 2, 3)"), tr("Roman (i, ii, iii)")});
     m_numbers->setCurrentIndex(m_headers.roman ? 1 : 0);
     m_mainPage = smallBox("mainPage");
     m_mainPage->setPlaceholderText(tr("None"));
@@ -157,7 +157,7 @@ HeadersFootersDialog::HeadersFootersDialog(const HeadersFooters &headers, const 
     auto *heading = new QLabel(tr("Headers and Footers"));
     setBold(heading, true);
     auto *pagesRow = new QHBoxLayout;
-    pagesRow->addWidget(new QLabel(tr("Pages:")));
+    pagesRow->addWidget(new QLabel(tr("Pages:")), 0, Qt::AlignTop);
     pagesRow->addWidget(m_sides);
     pagesRow->addStretch();
     auto *hint = new QLabel(tr("\\thepage is the page number; \\leftmark the chapter and \\rightmark the section, "

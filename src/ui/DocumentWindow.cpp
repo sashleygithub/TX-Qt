@@ -18,6 +18,8 @@
 #include "ui/StartWindow.h"
 
 #include <QApplication>
+#include <QAction>
+#include <QMenuBar>
 #include <QCloseEvent>
 #include <QDesktopServices>
 #include <QUrl>
@@ -170,6 +172,10 @@ void DocumentWindow::changeEvent(QEvent *event)
             MathPalette::shared()->showBeside(this, m_canvas->mathIsDisplay());
         else
             MathPalette::shared()->hide();
+        // Each window has its own menus: its Show Advanced Settings check mark may be
+        // out of date if it was changed in another window.
+        if (auto *advanced = menuBar()->findChild<QAction *>("showAdvancedSettings"))
+            advanced->setChecked(Application::showsAdvancedSettings());
     }
     QMainWindow::changeEvent(event);
 }
@@ -417,7 +423,9 @@ void DocumentWindow::showCharacterSettings()
     connect(dialog, &CharacterSettingsDialog::decorationsChanged, canvas, &PageCanvas::setCharacterDecorations);
     connect(dialog, &CharacterSettingsDialog::removeRequested, canvas, &PageCanvas::removeCharacterSettings);
     connect(dialog, &CharacterSettingsDialog::kerningChanged, canvas, &PageCanvas::setCharacterKerning);
-    dialog->setKerningShown(true);
+    // TX's kerning percentage is an advanced setting: shown when advanced settings are
+    // on, or when the characters already have one (so it can be seen and taken off).
+    dialog->setKerningShown(Application::showsAdvancedSettings() || canvas->characterInfo().kerning >= 0);
     connect(dialog, &QDialog::finished, canvas, [canvas](int result) {
         canvas->endCharacterSettings(result == QDialog::Accepted);
     });

@@ -3,6 +3,9 @@
 #include "layout/FontCatalog.h"
 
 #include <QApplication>
+#include <QBoxLayout>
+#include <QButtonGroup>
+#include <QRadioButton>
 #include <QComboBox>
 #include <QFontDialog>
 #include <QLabel>
@@ -75,6 +78,41 @@ QComboBox *popup(const QString &name, const QStringList &items)
     box->setObjectName(name);
     box->addItems(items);
     return box;
+}
+
+RadioChoice::RadioChoice(const QString &name, const QStringList &items, Qt::Orientation direction)
+{
+    setObjectName(name);
+    // Qt idiom: a QButtonGroup makes its buttons exclusive (one on at a time) and
+    // numbers them, so a click reports which one by its number.
+    m_group = new QButtonGroup(this);
+    auto *layout = new QBoxLayout(direction == Qt::Horizontal ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom, this);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(direction == Qt::Horizontal ? 16 : 4);
+    for (int i = 0; i < items.size(); ++i) {
+        auto *button = new QRadioButton(items[i]);
+        m_group->addButton(button, i);
+        layout->addWidget(button);
+    }
+    if (!items.isEmpty())
+        m_group->button(0)->setChecked(true);
+    connect(m_group, &QButtonGroup::idClicked, this, &RadioChoice::activated);
+}
+
+int RadioChoice::currentIndex() const
+{
+    return m_group->checkedId();
+}
+
+void RadioChoice::setCurrentIndex(int index)
+{
+    if (QAbstractButton *b = m_group->button(index))
+        b->setChecked(true);
+}
+
+QRadioButton *RadioChoice::button(int index) const
+{
+    return qobject_cast<QRadioButton *>(m_group->button(index));
 }
 
 QLabel *label(const QString &text)

@@ -89,8 +89,8 @@ void DocumentSettingsDialog::build()
     // action would in Cocoa.
     connect(m_paper, &QComboBox::activated, this, [this] { paperChanged(); });
 
-    m_orientation = popup("orientation", {tr("Portrait"), tr("Landscape")});
-    connect(m_orientation, &QComboBox::activated, this, [this] { orientationChanged(); });
+    m_orientation = new RadioChoice("orientation", {tr("Portrait"), tr("Landscape")});
+    connect(m_orientation, &RadioChoice::activated, this, [this] { orientationChanged(); });
 
     const char *fieldNames[FieldCount] = {"width", "height", "top", "bottom", "left", "right"};
     for (int f = 0; f < FieldCount; ++f) {

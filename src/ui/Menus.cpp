@@ -317,6 +317,17 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     QAction *overfull = add(view, QObject::tr("Hide Overfull Marks"), key(Qt::Key_F4), [window] {
         window->canvas()->setShowOverfullMarks(!window->canvas()->showOverfullMarks());
     });
+    view->addSeparator();
+    // Show Advanced Settings: checked or not. Qt idiom: the ApplicationSpecificRole
+    // makes Qt move the item into the TX menu on the Mac (beside About and Settings);
+    // on Linux and Windows it stays here, at the end of the View menu.
+    QAction *advanced = add(view, QObject::tr("Show Advanced Settings"), {}, [] {
+        Application::setShowsAdvancedSettings(!Application::showsAdvancedSettings());
+    });
+    advanced->setObjectName("showAdvancedSettings");   // so each window can find it (DocumentWindow::changeEvent)
+    advanced->setCheckable(true);
+    advanced->setChecked(Application::showsAdvancedSettings());
+    advanced->setMenuRole(QAction::ApplicationSpecificRole);
     QObject::connect(view, &QMenu::aboutToShow, [window, guides, invisibles, overfull] {
         guides->setText(window->canvas()->showMarginGuides() ? QObject::tr("Hide Margin Guides")
                                                              : QObject::tr("Show Margin Guides"));

@@ -7,6 +7,8 @@
 
 #pragma once
 
+#include "ui/DialogParts.h"
+
 #include "layout/LineBuilder.h"
 #include "model/DocumentSettings.h"
 
@@ -64,7 +66,7 @@ private:
     QList<Scaled> m_lineSpacingChoices, m_paragraphSpacingChoices;
 
     QComboBox *m_paper = nullptr;
-    QComboBox *m_orientation = nullptr;
+    DialogParts::RadioChoice *m_orientation = nullptr;
     QLineEdit *m_fields[FieldCount] = {};   // a C array of pointers, as in C
     QLabel *m_units[FieldCount] = {};
     QCheckBox *m_mirror = nullptr;

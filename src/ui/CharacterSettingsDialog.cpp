@@ -59,16 +59,25 @@ CharacterSettingsDialog::CharacterSettingsDialog(const QString &title, const QSt
     for (QCheckBox *box : {m_underline, m_strikethrough})
         connect(box, &QCheckBox::clicked, this, [this] { decorations(); });
 
-    // Kerning: a percentage, whose lowest setting is the font's own kerning. Qt idiom:
-    // a spin box's "special value text" is shown in place of its minimum value.
+    // Kerning (an advanced setting): the font's own, or TX's by a percentage, chosen
+    // first; the percentage box appears only for the second.
+    m_kerningKind = new RadioChoice("kerningKind", {tr("Font's own"), tr("Percentage")});
+    m_kerningKind->setToolTip(tr("Font's own: the kerning the font's designer chose. Percentage: TX's own "
+                                 "kerning, which closes every pair of letters by the same share of the way "
+                                 "to the narrowest gap TX allows."));
+    connect(m_kerningKind, &RadioChoice::activated, this, [this](int index) {
+        const int percent = index == 0 ? -1 : (m_info.kerning >= 0 ? m_info.kerning : kStartingPercent);
+        if (!m_closing && percent != m_info.kerning)
+            emit kerningChanged(percent);
+        refresh();
+    });
     m_kerning = new QSpinBox;
     m_kerning->setObjectName("kerning");
-    m_kerning->setRange(-1, 100);
+    m_kerning->setRange(0, 100);
     m_kerning->setSingleStep(5);
-    m_kerning->setSpecialValueText(tr("Font's own"));
+    m_kerning->setSuffix("%");
     m_kerning->setKeyboardTracking(false);     // one change when typing is done, not per key
-    m_kerning->setToolTip(tr("How far each pair of letters closes toward the narrowest gap TX allows: "
-                             "0% is the font's spacing without its kerning, 100% is as tight as letters "
+    m_kerning->setToolTip(tr("0% is the font's spacing without its kerning; 100% is as tight as letters "
                              "can go without touching."));
     connect(m_kerning, &QSpinBox::valueChanged, this, [this](int value) {
         if (m_closing || value == m_info.kerning)
@@ -77,7 +86,6 @@ CharacterSettingsDialog::CharacterSettingsDialog(const QString &title, const QSt
         refresh();
     });
     m_kerningLabel = label(tr("Kerning:"));
-    m_kerningUnit = new QLabel(tr("percent"));
 
     auto *grid = new QGridLayout;
     grid->setHorizontalSpacing(8);
@@ -101,9 +109,12 @@ CharacterSettingsDialog::CharacterSettingsDialog(const QString &title, const QSt
     boxes->addWidget(m_strikethrough);
     boxes->addStretch();
     grid->addLayout(boxes, 4, 1, 1, 3);
+    auto *kerningRow = new QHBoxLayout;
+    kerningRow->addWidget(m_kerningKind);
+    kerningRow->addWidget(m_kerning);
+    kerningRow->addStretch();
     grid->addWidget(m_kerningLabel, 5, 0);
-    grid->addWidget(m_kerning, 5, 1);
-    grid->addWidget(m_kerningUnit, 5, 2);
+    grid->addLayout(kerningRow, 5, 1, 1, 3);
     setKerningShown(false);
 
     auto *heading = new QLabel(title);
@@ -151,15 +162,18 @@ void CharacterSettingsDialog::refresh()
     // C++ idiom: QSignalBlocker turns the box's signals off until the end of the block,
     // so showing the value doesn't send it back as a change.
     const QSignalBlocker quiet(m_kerning);
-    m_kerning->setValue(m_info.kerning);
-    setBold(m_kerning->findChild<QLineEdit *>(), m_info.kerning >= 0);
+    const bool percentage = m_info.kerning >= 0;
+    m_kerningKind->setCurrentIndex(percentage ? 1 : 0);
+    m_kerning->setValue(percentage ? m_info.kerning : kStartingPercent);
+    m_kerning->setVisible(m_kerningShown && percentage);
 }
 
 void CharacterSettingsDialog::setKerningShown(bool shown)
 {
+    m_kerningShown = shown;
     m_kerningLabel->setVisible(shown);
-    m_kerning->setVisible(shown);
-    m_kerningUnit->setVisible(shown);
+    m_kerningKind->setVisible(shown);
+    m_kerning->setVisible(shown && m_info.kerning >= 0);
 }
 
 void CharacterSettingsDialog::sizeTyped()

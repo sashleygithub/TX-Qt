@@ -26,6 +26,12 @@ public:
 
     static Application *instance() { return static_cast<Application *>(QCoreApplication::instance()); }
 
+    // Show Advanced Settings (a checked item in the TX menu on the Mac, the View menu
+    // elsewhere): settings most people never need, such as TX's kerning percentage,
+    // appear only while it is on. Remembered from one launch to the next.
+    static bool showsAdvancedSettings();
+    static void setShowsAdvancedSettings(bool on);
+
     // Slots are ordinary methods that signals (a menu item chosen, a button
     // clicked) can be connected to, like an action method in Cocoa.
 public slots:

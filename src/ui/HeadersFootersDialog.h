@@ -5,6 +5,8 @@
 
 #pragma once
 
+#include "ui/DialogParts.h"
+
 #include "model/HeadersFooters.h"
 
 #include <QDialog>
@@ -43,10 +45,10 @@ private:
     int m_side = 0;
     QLineEdit *m_parts[6] = {};
     QLineEdit *m_lastPart = nullptr;   // the box last typed in, for Insert
-    QComboBox *m_sides = nullptr;
+    DialogParts::RadioChoice *m_sides = nullptr;
     QButtonGroup *m_sideButtons = nullptr;
     QLineEdit *m_firstPage = nullptr, *m_firstNumber = nullptr;
-    QComboBox *m_numbers = nullptr;
+    DialogParts::RadioChoice *m_numbers = nullptr;
     QLineEdit *m_mainPage = nullptr, *m_mainNumber = nullptr;
     QLineEdit *m_headerDistance = nullptr, *m_footerDistance = nullptr;
 };

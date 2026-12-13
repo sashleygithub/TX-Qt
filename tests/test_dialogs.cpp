@@ -28,6 +28,7 @@
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
+#include <QRadioButton>
 #include <QSlider>
 #include <QSpinBox>
 #include <QTest>
@@ -69,6 +70,7 @@ private slots:
         DocumentSettingsDialog dialog(DocumentSettings::standard(), "Words and more words");
         auto box = [&](const char *name) { return dialog.findChild<QLineEdit *>(name); };
         auto combo = [&](const char *name) { return dialog.findChild<QComboBox *>(name); };
+        auto radio = [&](const char *name) { return dialog.findChild<DialogParts::RadioChoice *>(name); };
         const Unit unit = dialog.settings().displayUnit();
 
         // Typing a width while a standard paper is chosen switches to Custom.
@@ -78,12 +80,12 @@ private slots:
         QCOMPARE(dialog.settings().paperName, PaperSize::customName);
         QCOMPARE(combo("paper")->currentData().toString(), PaperSize::customName);
         QCOMPARE(dialog.settings().pageWidth, Length::toSp(100, Unit::mm));
-        QCOMPARE(combo("orientation")->currentIndex(), 0);
+        QCOMPARE(radio("orientation")->currentIndex(), 0);
 
         // Choosing A5 sets its size; Landscape swaps width and height.
         choose(combo("paper"), combo("paper")->findData("A5"));
         QCOMPARE(dialog.settings().pageWidth, PaperSize::named("A5")->width);
-        choose(combo("orientation"), 1);
+        radio("orientation")->button(1)->click();
         QCOMPARE(dialog.settings().pageWidth, PaperSize::named("A5")->height);
         QCOMPARE(dialog.settings().paperName, QString("A5"));
 
@@ -93,7 +95,7 @@ private slots:
         type(box("height"), "200");
         QCOMPARE(dialog.settings().pageWidth, Length::toSp(120, unit));
         QCOMPARE(box("width")->text(), QString("120"));
-        QCOMPARE(combo("orientation")->currentIndex(), 0);     // taller than wide: portrait
+        QCOMPARE(radio("orientation")->currentIndex(), 0);     // taller than wide: portrait
         QVERIFY(DocumentSettingsDialog::problem(dialog.settings()).isEmpty());
 
         QLineEdit *size = combo("fontSize")->lineEdit();
@@ -270,18 +272,25 @@ private slots:
         dialog.findChild<QCheckBox *>("underline")->click();
         QVERIFY(info.underline && !info.strikethrough);
 
-        // Kerning: shown only where someone listens; "Font's own" below 0%.
+        // Kerning: shown only where someone listens. First the choice, Font's own or
+        // Percentage; the percentage box only for Percentage.
+        DialogParts::RadioChoice *kind = dialog.findChild<DialogParts::RadioChoice *>("kerningKind");
         QSpinBox *kerning = dialog.findChild<QSpinBox *>("kerning");
-        QVERIFY(kerning->isHidden());
+        QVERIFY(kind->isHidden() && kerning->isHidden());
         connect(&dialog, &CharacterSettingsDialog::kerningChanged, this, [&](int percent) { info.kerning = percent; });
         dialog.setKerningShown(true);
+        QVERIFY(!kind->isHidden());
+        QCOMPARE(kind->currentIndex(), 0);                // Font's own
+        QVERIFY(kerning->isHidden());
+        kind->button(1)->click();                         // Percentage: starts at 25%
+        QCOMPARE(info.kerning, 25);
         QVERIFY(!kerning->isHidden());
-        QCOMPARE(kerning->text(), QString("Font's own"));
+        QCOMPARE(kerning->value(), 25);
         kerning->setValue(50);
         QCOMPARE(info.kerning, 50);
-        QCOMPARE(kerning->value(), 50);
-        kerning->setValue(-1);
+        kind->button(0)->click();                         // back to the font's own
         QCOMPARE(info.kerning, -1);
+        QVERIFY(kerning->isHidden());
     }
 
     void magnificationPopup()
@@ -369,7 +378,7 @@ private slots:
         box("footerCenter")->setText("- \\thepage -");
         // Two-sided: the left pages start as the right ones, mirrored.
         box("headerRight")->setText("R");
-        choose(combo("sides"), 1);
+        dialog.findChild<DialogParts::RadioChoice *>("sides")->button(1)->click();
         dialog.accept();
         QCOMPARE(dialog.result(), int(QDialog::Accepted));
         const HeadersFooters &h = dialog.headers();
