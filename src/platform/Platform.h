@@ -6,6 +6,12 @@
 #pragma once        // the modern form of #ifndef FOO_H / #define FOO_H / #endif
 
 #include <QtCore/qnamespace.h>     // Qt::KeyboardModifiers
+#include <QtGui/QColor>
+
+#include <functional>
+
+class QString;
+class QWidget;
 
 // C++ idiom: a namespace groups names, as a prefix does in C (Platform::name rather
 // than platform_name). It holds plain functions; there is no object to make.
@@ -29,5 +35,13 @@ Qt::KeyboardModifiers optionKey();
 // Called once, when the app starts. On the Mac it keeps macOS from adding Writing
 // Tools (Apple Intelligence) to TX's menus; elsewhere it does nothing.
 void prepareApplication();
+
+// The math light in a window's title bar, level with the red, yellow and green window
+// buttons and their size, at the right end (the Mac); `clicked` runs when it is clicked.
+// Returns false where the system draws title bars itself (Linux, Windows): there the
+// window shows the light in a toolbar instead.
+bool addTitleBarLight(QWidget *window, std::function<void()> clicked);
+// The light's color and tool tip, once addTitleBarLight has made it.
+void setTitleBarLight(QWidget *window, const QColor &color, const QString &toolTip);
 
 }  // namespace Platform

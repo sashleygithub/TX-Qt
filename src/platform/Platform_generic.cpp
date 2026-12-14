@@ -18,6 +18,15 @@ void prepareApplication()
 {
 }
 
+bool addTitleBarLight(QWidget *, std::function<void()>)
+{
+    return false;
+}
+
+void setTitleBarLight(QWidget *, const QColor &, const QString &)
+{
+}
+
 Qt::KeyboardModifiers commandControl()
 {
     return Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier;

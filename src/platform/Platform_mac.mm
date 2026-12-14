@@ -5,6 +5,63 @@
 
 #import <AppKit/AppKit.h>
 
+#include <QString>
+#include <QWidget>
+
+// The math light in the title bar: a view that paints a disc and calls a C++ function
+// when clicked. A plain view, not an NSButton, because AppKit grays a button's image
+// in the title bar of a window that isn't in front, and the light must keep its color.
+// (An Objective-C object may hold a C++ object, here a std::function, as an instance
+// variable in an .mm file.)
+@interface TXTitleBarLight : NSView {
+@public
+    std::function<void()> clicked;
+    NSColor *color;                 // retained
+    CGFloat diameter;
+}
+@end
+
+@implementation TXTitleBarLight
+- (void)dealloc
+{
+    [color release];
+    [super dealloc];
+}
+- (void)drawRect:(NSRect)dirty
+{
+    const NSRect b = self.bounds;
+    const NSRect disc = NSMakeRect(NSMidX(b) - diameter / 2, NSMidY(b) - diameter / 2, diameter, diameter);
+    [color setFill];
+    [[NSBezierPath bezierPathWithOvalInRect:disc] fill];
+}
+- (BOOL)acceptsFirstMouse:(NSEvent *)event
+{
+    return YES;                     // one click works even when the window isn't in front
+}
+- (BOOL)mouseDownCanMoveWindow
+{
+    return NO;                      // a click on the light isn't the start of a window drag
+}
+- (void)mouseUp:(NSEvent *)event
+{
+    if (NSPointInRect([self convertPoint:event.locationInWindow fromView:nil], self.bounds) && clicked)
+        clicked();
+}
+- (void)mouseDown:(NSEvent *)event
+{
+    // Taken, so the title bar doesn't start moving the window; the click acts on mouse up.
+}
+// For VoiceOver and other accessibility clients: a button that can be pressed.
+- (BOOL)isAccessibilityElement { return YES; }
+- (NSAccessibilityRole)accessibilityRole { return NSAccessibilityButtonRole; }
+- (BOOL)accessibilityPerformPress
+{
+    if (clicked)
+        clicked();
+    return YES;
+}
+@end
+
 namespace {
 
 // Writing Tools is an item (with a submenu) that macOS 15 adds by itself to an app's
@@ -55,6 +112,24 @@ void removeWritingTools(NSMenu *menu)
     }
 }
 
+// The window's NSWindow: a QWidget's winId() is its NSView on the Mac.
+NSWindow *nsWindow(QWidget *window)
+{
+    NSView *view = (__bridge NSView *)reinterpret_cast<void *>(window->winId());
+    return view.window;
+}
+
+// The light in a window's title bar, if it has one.
+TXTitleBarLight *titleBarLight(QWidget *window)
+{
+    NSButton *close = [nsWindow(window) standardWindowButton:NSWindowCloseButton];
+    for (NSView *view in close.superview.subviews) {
+        if ([view isKindOfClass:[TXTitleBarLight class]])
+            return (TXTitleBarLight *)view;
+    }
+    return nil;
+}
+
 }  // namespace
 
 namespace Platform {
@@ -101,6 +176,43 @@ void prepareApplication()
                 }];
     if (NSMenu *bar = NSApp.mainMenu)
         removeWritingTools(bar);
+}
+
+bool addTitleBarLight(QWidget *window, std::function<void()> clicked)
+{
+    NSWindow *w = nsWindow(window);
+    NSButton *close = [w standardWindowButton:NSWindowCloseButton];
+    if (close == nil || close.superview == nil)
+        return false;
+    // At the right end of the title bar, as far from the right edge as the red button
+    // is from the left, level with it and its size. (The title, with its document
+    // icon, may begin just after the green button, so the light can't go there.)
+    const NSRect closeFrame = close.frame;
+    const CGFloat width = close.superview.bounds.size.width;
+    const NSRect frame = NSMakeRect(width - closeFrame.origin.x - closeFrame.size.width, closeFrame.origin.y,
+                                    closeFrame.size.width, closeFrame.size.height);
+    TXTitleBarLight *light = [[TXTitleBarLight alloc] initWithFrame:frame];
+    light->clicked = std::move(clicked);
+    // The same size as the window buttons' discs, which fill their frames' width.
+    light->diameter = std::min(frame.size.width, frame.size.height);
+    light->color = [[NSColor clearColor] retain];
+    light.autoresizingMask = NSViewMinXMargin | (close.autoresizingMask & (NSViewMinYMargin | NSViewMaxYMargin));
+                                                         // keeps to the right edge as the window resizes
+    [close.superview addSubview:light];
+    [light release];                                     // the title bar keeps it (no ARC here)
+    return true;
+}
+
+void setTitleBarLight(QWidget *window, const QColor &color, const QString &toolTip)
+{
+    TXTitleBarLight *light = titleBarLight(window);
+    if (light == nil)
+        return;
+    [light->color release];
+    light->color = [[NSColor colorWithSRGBRed:color.redF() green:color.greenF() blue:color.blueF() alpha:1] retain];
+    light.toolTip = toolTip.toNSString();
+    light.accessibilityLabel = toolTip.toNSString();
+    light.needsDisplay = YES;
 }
 
 Qt::KeyboardModifiers commandControl()

@@ -1,5 +1,6 @@
 #include "ui/DocumentWindow.h"
 
+#include "platform/Platform.h"
 #include "ui/Application.h"
 #include "ui/Document.h"
 #include "ui/DocumentSettingsDialog.h"
@@ -25,6 +26,7 @@
 #include <QUrl>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QLayout>
 #include <QMessageBox>
 #include <QPainter>
 #include <QPushButton>
@@ -83,31 +85,36 @@ DocumentWindow::DocumentWindow(QWidget *parent)
     m_canvas->setFocus();
     updateTitle();
 
-    // The toolbar: the math light, in the middle, the size of the Mac's red, yellow and
-    // green window buttons; blue while math mode is on. A click on it starts or ends
-    // math mode, as $ does.
-    QToolBar *bar = addToolBar(tr("Math"));
-    bar->setMovable(false);
-    bar->setFloatable(false);
-    bar->toggleViewAction()->setVisible(false);
-    setUnifiedTitleAndToolBarOnMac(true);        // on the Mac, in the title bar's own strip
-    // Qt idiom: an empty widget that may grow takes the room on each side (as a
-    // flexible space item does in an NSToolbar), so the light sits in the middle.
-    auto spacer = [] {
-        auto *w = new QWidget;
-        w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
-        return w;
-    };
-    bar->addWidget(spacer());
-    m_mathLight = new QToolButton;
-    m_mathLight->setToolButtonStyle(Qt::ToolButtonIconOnly);
-    m_mathLight->setAutoRaise(true);
-    m_mathLight->setIconSize(QSize(12, 12));
-    m_mathLight->setFocusPolicy(Qt::NoFocus);
-    m_mathLight->setToolTip(tr("Math mode ($): a formula in the line, or a displayed formula in an empty paragraph"));
-    connect(m_mathLight, &QToolButton::clicked, m_canvas, &PageCanvas::toggleMathMode);
-    bar->addWidget(m_mathLight);
-    bar->addWidget(spacer());
+    // The math light: blue while math mode is on, pale blue when off. A click on it
+    // starts or ends math mode, as $ does. On the Mac it sits in the title bar, level
+    // with the red, yellow and green window buttons and their size, so the window needs
+    // no toolbar. Elsewhere the system draws the title bar, so it goes in a toolbar
+    // kept as thin as it can be, in the middle.
+    const bool inTitleBar = Platform::addTitleBarLight(this, [this] { m_canvas->toggleMathMode(); });
+    if (!inTitleBar) {
+        QToolBar *bar = addToolBar(tr("Math"));
+        bar->setMovable(false);
+        bar->setFloatable(false);
+        bar->toggleViewAction()->setVisible(false);
+        bar->setContentsMargins(0, 0, 0, 0);
+        bar->layout()->setContentsMargins(0, 0, 0, 0);
+        // Qt idiom: an empty widget that may grow takes the room on each side (as a
+        // flexible space item does in an NSToolbar), so the light sits in the middle.
+        auto spacer = [] {
+            auto *w = new QWidget;
+            w->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+            return w;
+        };
+        bar->addWidget(spacer());
+        m_mathLight = new QToolButton;
+        m_mathLight->setToolButtonStyle(Qt::ToolButtonIconOnly);
+        m_mathLight->setAutoRaise(true);
+        m_mathLight->setIconSize(QSize(12, 12));
+        m_mathLight->setFocusPolicy(Qt::NoFocus);
+        connect(m_mathLight, &QToolButton::clicked, m_canvas, &PageCanvas::toggleMathMode);
+        bar->addWidget(m_mathLight);
+        bar->addWidget(spacer());
+    }
     connect(m_canvas, &PageCanvas::mathModeChanged, this, &DocumentWindow::showMathMode);
     showMathMode(false, false);
 
@@ -142,22 +149,27 @@ void DocumentWindow::zoomTo(double times)
 void DocumentWindow::showMathMode(bool on, bool display)
 {
     // The light: a blue disc when on, a pale blue one when off, with no outline.
-    // 10.8 points across (a tenth smaller than the 12-point window buttons), centered
-    // in a 12-point icon; drawn at twice that for Retina screens.
-    QPixmap light(24, 24);
-    light.setDevicePixelRatio(2);
-    light.fill(Qt::transparent);
-    {
-        QPainter p(&light);
-        p.setRenderHint(QPainter::Antialiasing);
-        p.setPen(Qt::NoPen);
-        p.setBrush(on ? QColor(10, 110, 255) : QColor(165, 200, 255));
-        p.drawEllipse(QPointF(6, 6), 5.4, 5.4);
+    const QColor color = on ? QColor(10, 110, 255) : QColor(165, 200, 255);
+    const QString tip = !on ? tr("Math mode ($): a formula in the line, or a displayed formula in an empty paragraph")
+                            : display ? tr("Math mode: a displayed formula ($ or a click ends it)")
+                                      : tr("Math mode: a formula in the line ($ or a click ends it)");
+    if (m_mathLight) {
+        // In the toolbar: 12 points across, drawn at twice that for high-resolution screens.
+        QPixmap light(24, 24);
+        light.setDevicePixelRatio(2);
+        light.fill(Qt::transparent);
+        {
+            QPainter p(&light);
+            p.setRenderHint(QPainter::Antialiasing);
+            p.setPen(Qt::NoPen);
+            p.setBrush(color);
+            p.drawEllipse(QPointF(6, 6), 6, 6);
+        }
+        m_mathLight->setIcon(QIcon(light));
+        m_mathLight->setToolTip(tip);
+    } else {
+        Platform::setTitleBarLight(this, color, tip);
     }
-    m_mathLight->setIcon(QIcon(light));
-    m_mathLight->setToolTip(!on ? tr("Math mode ($): a formula in the line, or a displayed formula in an empty paragraph")
-                                : display ? tr("Math mode: a displayed formula ($ or a click ends it)")
-                                          : tr("Math mode: a formula in the line ($ or a click ends it)"));
     if (on)
         MathPalette::shared()->showBeside(this, display);
     else
