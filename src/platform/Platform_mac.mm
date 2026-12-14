@@ -130,6 +130,36 @@ TXTitleBarLight *titleBarLight(QWidget *window)
     return nil;
 }
 
+// Removes the Services item from a menu (AppKit puts it in the app menu by itself),
+// with the separator it leaves doubled. Services act on the selection an app's view
+// offers AppKit (NSServicesMenuRequestor); TX's page is drawn by Qt and offers none,
+// so the item is no use in TX.
+void removeServices(NSMenu *menu)
+{
+    NSMenu *services = NSApp.servicesMenu;
+    for (NSInteger i = menu.numberOfItems - 1; i >= 0; --i) {
+        NSMenuItem *item = [menu itemAtIndex:i];
+        if (item.submenu == nil || (item.submenu != services && ![item.title isEqualToString:@"Services"]))
+            continue;
+        [menu removeItemAtIndex:i];
+        // The separator before it, if that leaves two in a row.
+        if (i > 0 && i < menu.numberOfItems && [menu itemAtIndex:i - 1].separatorItem
+            && [menu itemAtIndex:i].separatorItem)
+            [menu removeItemAtIndex:i];
+    }
+}
+
+// What TX takes out of a menu whenever macOS adds to it.
+void tidy(NSMenu *menu)
+{
+    removeWritingTools(menu);
+    removeServices(menu);
+    for (NSMenuItem *item in menu.itemArray) {
+        if (item.submenu != nil && item.submenu != NSApp.servicesMenu)
+            removeServices(item.submenu);    // the app menu is a submenu of the menu bar
+    }
+}
+
 }  // namespace
 
 namespace Platform {
@@ -160,7 +190,7 @@ void prepareApplication()
                     // The block below keeps menu alive until it runs (a block retains
                     // the objects it uses).
                     dispatch_async(dispatch_get_main_queue(), ^{
-                        removeWritingTools(menu);
+                        tidy(menu);
                     });
                 }];
     // And when a menu opens, in case macOS filled it in some other way.
@@ -171,11 +201,11 @@ void prepareApplication()
                 usingBlock:^(NSNotification *note) {
                     NSMenu *menu = note.object;
                     dispatch_async(dispatch_get_main_queue(), ^{
-                        removeWritingTools(menu);
+                        tidy(menu);
                     });
                 }];
     if (NSMenu *bar = NSApp.mainMenu)
-        removeWritingTools(bar);
+        tidy(bar);
 }
 
 bool addTitleBarLight(QWidget *window, std::function<void()> clicked)

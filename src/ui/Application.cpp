@@ -183,11 +183,19 @@ void Application::quitAfterClosing()
     quit();
 }
 
+// The address in the About box, where people can write to TX's designer. A forwarding
+// address, so the designer's own address isn't published. Empty: no address is shown.
+static const char *const kContactAddress = "settees.griffin_5u@icloud.com";
+
 void Application::showAbout()
 {
-    QMessageBox::about(activeWindow(), tr("About TX"),
-                       tr("<h3>TX %1</h3><p>A typesetting program built on the TeX algorithms.</p>")
-                           .arg(applicationVersion()));
+    QString text = tr("<h3>TX %1</h3><p>A typesetting program built on the TeX algorithms.</p>")
+                       .arg(applicationVersion())
+                   + tr("<p>Designed by Stephen S. Ashley.<br>Written by Claude.</p>");
+    const QString address = QString::fromUtf8(kContactAddress);
+    if (!address.isEmpty())
+        text += tr("<p>Write to the designer: <a href=\"mailto:%1\">%1</a></p>").arg(address.toHtmlEscaped());
+    QMessageBox::about(activeWindow(), tr("About TX"), text);
 }
 
 bool Application::event(QEvent *e)

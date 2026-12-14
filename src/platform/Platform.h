@@ -33,7 +33,7 @@ Qt::KeyboardModifiers commandControl();
 Qt::KeyboardModifiers optionKey();
 
 // Called once, when the app starts. On the Mac it keeps macOS from adding Writing
-// Tools (Apple Intelligence) to TX's menus; elsewhere it does nothing.
+// Tools (Apple Intelligence) and Services to TX's menus; elsewhere it does nothing.
 void prepareApplication();
 
 // The math light in a window's title bar, level with the red, yellow and green window
