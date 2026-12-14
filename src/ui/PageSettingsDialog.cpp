@@ -1,5 +1,6 @@
 #include "ui/PageSettingsDialog.h"
 
+#include "layout/LineLength.h"
 #include "ui/DialogParts.h"
 
 #include <QApplication>
@@ -7,10 +8,13 @@
 #include <QComboBox>
 #include <QDialogButtonBox>
 #include <QGridLayout>
+#include <QHBoxLayout>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QVBoxLayout>
+
+#include <cmath>
 
 using namespace DialogParts;
 
@@ -51,6 +55,7 @@ std::optional<Columns> ownColumnsOf(const DocumentSettings &document, int page)
 PageSettingsDialog::PageSettingsDialog(const DocumentSettings &document, int page, QWidget *parent)
     : QDialog(parent), m_documentMargins(document.margins()), m_documentColumns(document.columns),
       m_pageWidth(document.pageWidth), m_pageHeight(document.pageHeight), m_unit(document.displayUnit()),
+      m_averageCharacter(LineLength::averageCharacter(document.fontName, document.fontSize)),
       m_own(ownMarginsOf(document, page)), m_ownColumns(ownColumnsOf(document, page)),
       m_plain(document.plainPages.contains(page)),
       m_originalMargins(m_own), m_originalColumns(m_ownColumns), m_originalPlain(m_plain)
@@ -80,6 +85,16 @@ PageSettingsDialog::PageSettingsDialog(const DocumentSettings &document, int pag
         }
         refresh();
     });
+    auto *best = new QPushButton(tr("Best Line Length"));
+    best->setObjectName("bestLineLength");
+    best->setAutoDefault(false);
+    best->setToolTip(tr("Sets this page's left and right margins for lines of about %1 characters in the "
+                        "document's font and size (%2 in each of two or more columns), keeping their proportion")
+                         .arg(LineLength::kBestOneColumn).arg(LineLength::kBestPerColumn));
+    connect(best, &QPushButton::clicked, this, [this] { bestLineLength(); });
+    m_lineLength = new QLabel;
+    m_lineLength->setObjectName("lineLength");
+
     m_plainBox = new QCheckBox(tr("No header or footer on this page"));
     m_plainBox->setObjectName("plain");
     connect(m_plainBox, &QCheckBox::clicked, this, [this](bool on) {
@@ -100,6 +115,11 @@ PageSettingsDialog::PageSettingsDialog(const DocumentSettings &document, int pag
         grid->addWidget(box, row, 1);
         grid->addWidget(new QLabel(unit), row++, 2);
     }
+    auto *bestRow = new QHBoxLayout;
+    bestRow->addWidget(best);
+    bestRow->addWidget(m_lineLength);
+    bestRow->addStretch();
+    grid->addLayout(bestRow, row++, 1, 1, 3);
     grid->setRowMinimumHeight(row++, 4);
     grid->addWidget(label(tr("Columns:")), row, 0);
     grid->addWidget(m_columns, row++, 1, 1, 3, Qt::AlignLeft);
@@ -158,6 +178,9 @@ void PageSettingsDialog::refresh()
     m_gap->setText(pt(columns().gap));
     setBold(m_gap, m_ownColumns.has_value());
     m_gap->setEnabled(columns().count > 1);
+    const long n = std::lround(LineLength::charactersPerLine(m_pageWidth - m.left - m.right, columns(),
+                                                             m_averageCharacter));
+    m_lineLength->setText(tr("About %1 characters a line").arg(n));
     m_plainBox->setChecked(m_plain);
     m_reset->setEnabled(m_own || m_ownColumns);
     m_refreshing = false;
@@ -207,10 +230,27 @@ void PageSettingsDialog::readBoxes()
     }
     if (!ok)
         QApplication::beep();
+    setMargins(m);
+}
+
+void PageSettingsDialog::setMargins(const Margins &m)
+{
     if (!(m == margins())) {
         m_own = unlessSame(std::optional<Margins>(m), m_documentMargins);
         emit marginsChanged(m_own);
     }
+}
+
+void PageSettingsDialog::bestLineLength()
+{
+    readBoxes();                       // first keep a margin or gap being typed
+    Margins m = margins();
+    const LineLength::Sides sides =
+        LineLength::bestMargins(m_pageWidth, m.left, m.right, columns(), m_averageCharacter, m_unit);
+    m.left = sides.left;
+    m.right = sides.right;
+    setMargins(m);
+    refresh();
 }
 
 void PageSettingsDialog::accept()

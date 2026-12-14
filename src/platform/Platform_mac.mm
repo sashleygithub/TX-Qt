@@ -252,4 +252,42 @@ Qt::KeyboardModifiers commandControl()
     return Qt::ControlModifier | Qt::MetaModifier;
 }
 
+// Window tabs. Each document window is an NSWindow of its own; AppKit groups those
+// with the same tabbingIdentifier as tabs of one window, and with tabbingMode
+// "preferred" a new one opens as a tab whatever the user's Dock setting says.
+bool hasWindowTabs()
+{
+    return true;
+}
+
+void prepareTabs(QWidget *window)
+{
+    NSWindow *w = nsWindow(window);
+    w.tabbingIdentifier = @"TXDocument";
+    w.tabbingMode = NSWindowTabbingModePreferred;
+}
+
+void addAsTab(QWidget *window, QWidget *front)
+{
+    NSWindow *w = nsWindow(window), *f = front ? nsWindow(front) : nil;
+    if (!w || !f || w == f || [f.tabbedWindows containsObject:w])
+        return;
+    [f addTabbedWindow:w ordered:NSWindowAbove];
+    [w makeKeyAndOrderFront:nil];
+}
+
+void tabCommand(QWidget *window, TabCommand command)
+{
+    NSWindow *w = nsWindow(window);
+    switch (command) {
+    case TabCommand::ToggleTabBar: [w toggleTabBar:nil]; break;
+    case TabCommand::ShowAllTabs:  [w toggleTabOverview:nil]; break;
+    }
+}
+
+bool tabBarShown(QWidget *window)
+{
+    return nsWindow(window).tabGroup.isTabBarVisible;
+}
+
 }  // namespace Platform

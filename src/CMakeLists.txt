@@ -24,6 +24,7 @@ qt_add_library(txcore STATIC
     layout/GlyphProfiles.cpp layout/GlyphProfiles.h
     layout/LineBuilder.cpp   layout/LineBuilder.h
     layout/FontCatalog.cpp   layout/FontCatalog.h
+    layout/LineLength.cpp    layout/LineLength.h
     layout/MathFont.cpp      layout/MathFont.h
     layout/MathLayout.cpp    layout/MathLayout.h
 
@@ -50,13 +51,21 @@ target_include_directories(txcore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(txcore PUBLIC Qt6::Core Qt6::Gui)
 tx_warnings(txcore)
 
-# Files compiled into the program, read as ":/hyphen.tex" and so on.
+# Files compiled into the program, read as ":/hyphen.tex" and so on. The license texts
+# are shown in Help > About TX > Licenses; TX's own (LICENSE, at the top of the repo) is
+# read as ":/licenses/GPL-3.0.txt".
+set_source_files_properties(../LICENSE PROPERTIES QT_RESOURCE_ALIAS licenses/GPL-3.0.txt)
 qt_add_resources(txcore "txdata"
     PREFIX "/"
     BASE ../resources
     FILES
         ../resources/hyphen.tex
         ../resources/icons/TX.png
+        ../LICENSE
+        ../resources/licenses/LGPL-3.0.txt
+        ../resources/licenses/Qt-third-party.txt
+        ../resources/fonts/GUST-FONT-LICENSE.txt
+        ../resources/fonts/LPPL-1.3c.txt
         ../resources/fonts/texgyretermes-regular.otf
         ../resources/fonts/texgyretermes-bold.otf
         ../resources/fonts/texgyretermes-italic.otf
@@ -97,6 +106,7 @@ qt_add_library(txdialogs STATIC
     ui/Shortcuts.cpp         ui/Shortcuts.h
     ui/ShortcutsPanel.cpp    ui/ShortcutsPanel.h
     ui/MagnificationPopup.cpp ui/MagnificationPopup.h
+    ui/LicensesDialog.cpp    ui/LicensesDialog.h
 )
 target_link_libraries(txdialogs PUBLIC txcore Qt6::Widgets)
 tx_warnings(txdialogs)

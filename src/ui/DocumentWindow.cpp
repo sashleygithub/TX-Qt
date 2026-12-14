@@ -334,7 +334,8 @@ void DocumentWindow::editStyle()
         return;
     }
     const DocumentSettings &settings = m_document->file().settings;
-    auto *dialog = new HeadingStyleDialog(settings.headings, *level, settings.fontName, settings.fontSize, this);
+    auto *dialog = new HeadingStyleDialog(settings.headings, *level, settings.fontName, settings.fontSize,
+                                         settings.lineSpacing, this);
     dialog->setAttribute(Qt::WA_DeleteOnClose);
     const int l = *level;
     connect(dialog, &QDialog::accepted, this, [this, dialog, l] {

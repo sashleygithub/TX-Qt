@@ -70,24 +70,108 @@ QList<PageCanvas::Edge> PageCanvas::edgesAt(const QPointF &p, int *page) const
 
 void PageCanvas::updatePointer(const QPointF &point)
 {
+    Qt::CursorShape shape = Qt::IBeamCursor;
+    QString label;
+    std::pair<int, int> brace{-1, -1};
+    int pageButton = -1;
+    QRectF hyphen;
+    // The letters of the word around a place in the text, for a label.
+    auto wordAround = [this](int position) {
+        const QString &text = m_file.text;
+        int from = std::clamp(position, 0, int(text.size())), to = from;
+        while (from > 0 && text[from - 1].isLetter())
+            --from;
+        while (to < text.size() && text[to].isLetter())
+            ++to;
+        return text.mid(from, to - from);
+    };
+
     int page = 0;
     const QList<Edge> edges = edgesAt(point, &page);
     if (edges.size() == 2)
-        setCursor(Qt::CrossCursor);
+        shape = Qt::CrossCursor;
     else if (edges.size() == 1)
-        setCursor(edges[0] == Edge::Left || edges[0] == Edge::Right ? Qt::SizeHorCursor : Qt::SizeVerCursor);
-    else
-        setCursor(Qt::IBeamCursor);
-    // Over an overfull mark: how much the line is too wide, in TeX's words, at once
-    // (an ordinary tooltip waits a second or so, too slow here).
-    for (const auto &tip : std::as_const(m_overfullTips)) {
-        if (tip.first.contains(point)) {
-            QToolTip::showText(mapToGlobal(point.toPoint()) + QPoint(12, -28),
-                               tr("Overfull line: %1pt too wide").arg(Length::format(tip.second, Unit::pt)), this);
-            return;
+        shape = edges[0] == Edge::Left || edges[0] == Edge::Right ? Qt::SizeHorCursor : Qt::SizeVerCursor;
+    // Over an overfull mark: how much the line is too wide, in TeX's words.
+    for (const auto &tip : std::as_const(m_overfullTips))
+        if (tip.first.contains(point))
+            label = tr("Overfull line: %1pt too wide").arg(Length::format(tip.second, Unit::pt));
+    // A hyphen at a line's end, or a place a word may break: a click opens Hyphenation.
+    for (const IndexHit &hit : std::as_const(m_hyphenHits)) {
+        if (hit.rect.contains(point)) {
+            hyphen = hit.rect;
+            shape = Qt::PointingHandCursor;
+            if (label.isEmpty())
+                label = tr("Click to change how \u201C%1\u201D is hyphenated").arg(wordAround(hit.character));
+            break;
         }
     }
-    QToolTip::hideText();
+    if (m_showInvisibles && hyphen.isEmpty()) {
+        bool found = false;
+        auto over = [&](Qt::CursorShape s, const QString &text) {
+            shape = s;
+            if (label.isEmpty())
+                label = text;
+            found = true;
+        };
+        for (const IndexHit &hit : std::as_const(m_indexHits))
+            if (!found && hit.rect.adjusted(-2, -1, 2, 1).contains(point))
+                over(Qt::PointingHandCursor, tr("Click to change the index entry"));
+        for (const EndHit &hit : std::as_const(m_hboxEnds))
+            if (!found && hit.rect.contains(point))
+                over(Qt::SizeHorCursor, tr("Drag to change the width"));
+        for (const EndHit &hit : std::as_const(m_vboxEnds))
+            if (!found && hit.rect.contains(point))
+                over(Qt::SizeVerCursor, tr("Drag to change the height"));
+        for (const IndexHit &hit : std::as_const(m_spaceHits))
+            if (!found && hit.rect.contains(point))
+                over(Qt::PointingHandCursor, tr("Click to type the height"));
+        for (const BraceHit &hit : std::as_const(m_braceHits)) {
+            if (!found && hit.rect.adjusted(-2, 0, 2, 0).contains(point)) {
+                brace = {hit.from, hit.to};
+                over(Qt::PointingHandCursor, tr("Click for the settings of these characters"));
+            }
+        }
+    }
+    // The buttons: Page N, a paragraph's, and the selection's.
+    for (int n = 0; n < m_typesetter.pageCount(); ++n) {
+        if (pageButtonRect(n).adjusted(-2, -2, 2, 2).contains(point.toPoint())) {
+            pageButton = n;
+            shape = Qt::PointingHandCursor;
+        }
+    }
+    for (const ParagraphButton &button : paragraphButtons())
+        if (button.rect.adjusted(-3, -3, 3, 3).contains(point))
+            shape = Qt::PointingHandCursor;
+    if (characterButtonRect().adjusted(-3, -3, 3, 3).contains(point)) {
+        shape = Qt::PointingHandCursor;
+        if (label.isEmpty())
+            label = tr("Click for the settings of these characters");
+    }
+
+    setCursor(shape);
+    if (brace != m_hoveredBrace || pageButton != m_hoveredPage || hyphen != m_hoveredHyphen
+        || label != m_hoverLabel || (!label.isEmpty() && point != m_hoverPoint)) {
+        m_hoveredBrace = brace;
+        m_hoveredPage = pageButton;
+        m_hoveredHyphen = hyphen;
+        m_hoverLabel = label;
+        m_hoverPoint = point;
+        update();
+    }
+}
+
+// The pointer left the canvas: nothing is under it any more.
+void PageCanvas::leaveEvent(QEvent *event)
+{
+    QWidget::leaveEvent(event);
+    if (m_hoveredBrace.first >= 0 || m_hoveredPage >= 0 || !m_hoveredHyphen.isEmpty() || !m_hoverLabel.isEmpty()) {
+        m_hoveredBrace = {-1, -1};
+        m_hoveredPage = -1;
+        m_hoveredHyphen = QRectF();
+        m_hoverLabel.clear();
+        update();
+    }
 }
 
 bool PageCanvas::startMarginDrag(const QPointF &point, bool everyPage)
@@ -195,17 +279,23 @@ void PageCanvas::endMarginDrag()
     update();
 }
 
-// The readout that follows the pointer while a margin is dragged: white on black.
+// The readout that follows the pointer while something is dragged, or else the label
+// saying what a click or drag does where the pointer is: white on black.
 void PageCanvas::drawDragLabel(QPainter &p)
 {
-    if (m_dragLabel.isEmpty())
-        return;
+    if (!m_dragLabel.isEmpty())
+        drawLabel(p, m_dragLabel, m_dragPoint);
+    else if (!m_hoverLabel.isEmpty())
+        drawLabel(p, m_hoverLabel, m_hoverPoint);
+}
+
+void PageCanvas::drawLabel(QPainter &p, const QString &text, const QPointF &point)
+{
     QFont f = font();
     f.setBold(true);
     p.setFont(f);
     const QFontMetrics metrics(f);
-    QRectF box(m_dragPoint.x() + 14, m_dragPoint.y() + 14,
-               metrics.horizontalAdvance(m_dragLabel) + 16, metrics.height() + 8);
+    QRectF box(point.x() + 14, point.y() + 14, metrics.horizontalAdvance(text) + 16, metrics.height() + 8);
     // Kept in the part of the canvas that can be seen.
     const QRect seen = visibleRegion().boundingRect();
     box.moveLeft(std::clamp(box.left(), seen.left() + 4.0, std::max(seen.left() + 4.0, seen.right() - box.width() - 4)));
@@ -214,5 +304,5 @@ void PageCanvas::drawDragLabel(QPainter &p)
     p.setBrush(QColor(0, 0, 0, 215));
     p.drawRoundedRect(box, 5, 5);
     p.setPen(Qt::white);
-    p.drawText(box, Qt::AlignCenter, m_dragLabel);
+    p.drawText(box, Qt::AlignCenter, text);
 }

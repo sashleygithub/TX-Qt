@@ -206,7 +206,7 @@ int Typesetter::badness(Scaled t, Scaled s)
 // not the page's text area (for balancing columns); -1 for the text area.
 Typesetter::PagePlace Typesetter::place(const BuiltLine &line, const PagePlace &previous, bool startsParagraph,
                                         Scaled spacing, Scaled spaceAbove, Scaled boxAbove, bool startColumn,
-                                        Scaled room) const
+                                        Scaled room, bool keepAbove) const
 {
     PagePlace next = previous;
     next.overflowed = false;
@@ -214,8 +214,10 @@ Typesetter::PagePlace Typesetter::place(const BuiltLine &line, const PagePlace &
     if (previous.linesOnPage == 0) {
         // The first line of a column: one line spacing below the top, or lower if its
         // letters are taller (TeX's \topskip). The space above a paragraph is dropped
-        // at the top of a page, as TeX drops glue at a page break; a \vbox stays.
-        next.depth = std::max(spacing, line.height) + boxAbove;
+        // at the top of a page, as TeX drops glue at a page break; a \vbox stays, and
+        // so does the space above a heading (`keepAbove`), as LaTeX's \vspace* keeps
+        // the space above a chapter's title.
+        next.depth = std::max(spacing, line.height) + boxAbove + (keepAbove ? spaceAbove : 0);
     } else {
         Scaled depth = previous.depth;
         // \parskip above every paragraph but the first on the page, then \baselineskip.
@@ -243,7 +245,7 @@ Typesetter::PagePlace Typesetter::place(const BuiltLine &line, const PagePlace &
             }
             next.linesOnPage = 0;
             next.footLines = 0;
-            next.depth = std::max(spacing, line.height);
+            next.depth = std::max(spacing, line.height) + (keepAbove ? spaceAbove : 0);
             next.overflowed = full && !startColumn;
         } else {
             next.depth = depth;
@@ -427,7 +429,7 @@ void Typesetter::balance(int page, QList<PlacedLine> &all) const
         for (int i : indices) {
             const PlacedLine &l = all[i];
             spot = place(l.line, spot, l.isFirstOfParagraph && !result.isEmpty(), l.lineSpacing, l.spaceAbove,
-                         l.boxAbove, false, room);
+                         l.boxAbove, false, room, l.keepsSpaceAbove);
             if (spot.page != page)
                 return QList<PagePlace>();
             result.append(spot);
@@ -468,7 +470,8 @@ void Typesetter::balance(int page, QList<PlacedLine> &all) const
         }
         const PlacedLine &l = all[indices[bad]];
         const PagePlace longer = place(l.line, laid[bad - 1], l.isFirstOfParagraph, l.lineSpacing, l.spaceAbove,
-                                       l.boxAbove, false, std::numeric_limits<Scaled>::max() / 4);
+                                       l.boxAbove, false, std::numeric_limits<Scaled>::max() / 4,
+                                       l.keepsSpaceAbove);
         room = std::max(room + 1, longer.depth);
         if (room > full)
             break;
@@ -685,6 +688,14 @@ void Typesetter::layOut(const TXFile &file)
         CharacterOverrides look;
         const bool heading = isHeading(index);
         const bool isChapter = heading && ownStyle->heading == HeadingStyle::firstSection;
+        // The space below a heading of a level: its style's own, or TX's (HeadingStyle).
+        auto spaceBelow = [&document](int level) {
+            return document.headings.value(level - 1).spaceBelow.value_or(
+                HeadingStyle::autoSpaceBelow(level, document.lineSpacing));
+        };
+        // A heading's space above, when neither it nor its style has one of its own, is
+        // chosen once its lines are known (HeadingStyle::autoSpaceAbove).
+        bool autoAbove = false;
         if (heading) {
             const int level = *ownStyle->heading;
             const ParagraphOverrides &o = *ownStyle;
@@ -704,10 +715,11 @@ void Typesetter::layOut(const TXFile &file)
             }
             settings.alignment = o.alignment.value_or(style.alignment.value_or(HeadingStyle::defaultAlignment(level)));
             const Scaled spacing = o.lineSpacing.value_or(
-                Scaled(std::llround(double(document.lineSpacing) * size / document.fontSize)));
+                HeadingStyle::lineSpacing(size, document.fontSize, document.lineSpacing));
             settings.lineSpacing = spacing;
-            settings.paragraphSpacing = o.paragraphSpacing.value_or(
-                style.spaceAbove.value_or(HeadingStyle::defaultSpaceAbove(level, document.fontSize).value_or(spacing)));
+            const std::optional<Scaled> ownAbove = o.paragraphSpacing ? o.paragraphSpacing : style.spaceAbove;
+            settings.paragraphSpacing = ownAbove.value_or(0);
+            autoAbove = !ownAbove;
             settings.firstLineIndent = o.firstLineIndent.value_or(0);
             settings.hangingIndent = o.hangingIndent.value_or(0);
         }
@@ -728,14 +740,12 @@ void Typesetter::layOut(const TXFile &file)
         Scaled spaceAbove = settings.paragraphSpacing;
         if (display || afterDisplay)
             spaceAbove += settings.fontSize * 12 / 10;
-        // After a heading, the space its level's style puts below it, if any.
+        // After a heading, the space below it (a heading right after another too),
+        // unless the paragraph has a space above of its own (Paragraph Settings).
         if (index > 0 && isHeading(index - 1)) {
-            const int level = *own(index - 1)->heading;
-            const std::optional<Scaled> below = document.headings.value(level - 1).spaceBelow
-                                                    ? document.headings.value(level - 1).spaceBelow
-                                                    : HeadingStyle::defaultSpaceBelow(level, document.fontSize);
-            if (below)
-                spaceAbove = *below;
+            if (!(ownStyle && ownStyle->paragraphSpacing))
+                spaceAbove = spaceBelow(*own(index - 1)->heading);
+            autoAbove = false;
         }
         const Scaled boxAbove = ownStyle ? ownStyle->vboxBefore.value_or(0) : 0;
         LineBuilder::BreakOptions options;
@@ -814,11 +824,16 @@ void Typesetter::layOut(const TXFile &file)
                 lines = indexLines(widths[0], paragraphBuilder, spacing, spot.page, file.styles);
             else
                 lines = paragraphBuilder->breakLines(text, widths[0], options);
+            if (autoAbove) {
+                const int level = *ownStyle->heading;
+                spaceAbove = HeadingStyle::autoSpaceAbove(level, document.lineSpacing,
+                                                          Scaled(spacing * qint64(lines.size())), spaceBelow(level));
+            }
             places.clear();
             PagePlace next = spot;
             for (int k = 0; k < lines.size(); ++k) {
                 next = place(lines[k], next, k == 0, spacing, spaceAbove, k == 0 ? boxAbove : 0,
-                             earlyBreaks.contains({index, k}));
+                             earlyBreaks.contains({index, k}), -1, heading && k == 0);
                 next = placeFootnotes(lines[k], paragraphStart, next);
                 places.append(next);
             }
@@ -854,6 +869,7 @@ void Typesetter::layOut(const TXFile &file)
             l.lineSpacing = spacing;
             l.spaceAbove = spaceAbove;
             l.boxAbove = k == 0 ? boxAbove : 0;
+            l.keepsSpaceAbove = heading && k == 0;
             l.isFirstOfParagraph = k == 0;
             l.startsFullColumn = here.overflowed;
             l.footnotes = here.added;

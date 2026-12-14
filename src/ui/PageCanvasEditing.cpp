@@ -498,6 +498,11 @@ void PageCanvas::mousePressEvent(QMouseEvent *event)
         moveCaret(end < 0 ? int(text.size()) : end, true);
         return;
     }
+    // The selection's character settings button.
+    if (characterButtonRect().adjusted(-3, -3, 3, 3).contains(event->position())) {
+        emit characterSettingsRequested();
+        return;
+    }
     // With the invisibles: a brace or an index marker.
     if (invisiblesClick(event->position()))
         return;
@@ -533,6 +538,10 @@ void PageCanvas::mousePressEvent(QMouseEvent *event)
 
 void PageCanvas::mouseMoveEvent(QMouseEvent *event)
 {
+    if (m_spaceDrag) {
+        dragSpace(event->position(), event->modifiers() & Qt::AltModifier);   // Option: no rounding
+        return;
+    }
     if (!m_dragEdges.isEmpty()) {
         // Option (Alt) held: no rounding, for fine control.
         dragMargins(event->position(), event->modifiers() & Qt::AltModifier);
@@ -548,6 +557,8 @@ void PageCanvas::mouseMoveEvent(QMouseEvent *event)
 void PageCanvas::mouseReleaseEvent(QMouseEvent *event)
 {
     Q_UNUSED(event);
+    if (endSpaceDrag())
+        return;
     endMarginDrag();
 }
 

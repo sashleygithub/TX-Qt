@@ -167,8 +167,23 @@ struct HeadingStyle
 
     static Scaled defaultSize(int level, Scaled documentSize);
     static Alignment defaultAlignment(int level);
-    static std::optional<Scaled> defaultSpaceAbove(int level, Scaled documentSize);
-    static std::optional<Scaled> defaultSpaceBelow(int level, Scaled documentSize);
+
+    // The spaces TX chooses when the style and the paragraph say nothing, by the rule
+    // typographers use: a heading sits nearer the text it introduces than the text
+    // before it (the space above at least half as much again as the space below), and
+    // the heading with its spaces takes a whole number of the body's lines, so the
+    // text after it stays on the same baselines as text without headings (on the
+    // facing page, in the next column). `bodyLeading` is the document's line spacing.
+    //
+    // The space below is fixed for each level, in body lines. The space above makes
+    // up the rest: from `ideal` (also in body lines) it is moved to the nearest whole
+    // number of lines, `headingHeight` being the heading's own lines (its line
+    // spacing times how many lines it takes) and `below` the space below it, the
+    // automatic one or the style's own.
+    static Scaled autoSpaceBelow(int level, Scaled bodyLeading);
+    static Scaled autoSpaceAbove(int level, Scaled bodyLeading, Scaled headingHeight, Scaled below);
+    // A heading's line spacing: the body's, in proportion to its size.
+    static Scaled lineSpacing(Scaled size, Scaled documentSize, Scaled bodyLeading);
 
     // A document's styles, with any missing (an older file had headings 1 to 3 only).
     static QList<HeadingStyle> complete(const QList<HeadingStyle> &styles);

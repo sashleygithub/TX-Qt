@@ -16,9 +16,13 @@ the same lines, on the Mac, Linux and Windows.
 The math fonts carry an OpenType MATH table, which TX's formulas are set from
 (layout/MathFont.h). They aren't offered for text.
 
-TeX Gyre: Copyright (C) 2006-2018 Bogusław Jackowski and Janusz M. Nowacki.
-Latin Modern: Copyright (C) 2003-2009 Bogusław Jackowski and Janusz M. Nowacki.
-Both from GUST e-foundry, http://www.gust.org.pl/projects/e-foundry/
+TeX Gyre Termes, Pagella, Heros, Cursor: Copyright (C) 2006-2018 Bogusław Jackowski,
+Janusz M. Nowacki and others (Vietnamese characters in Pagella by Hàn Thế Thành).
+Latin Modern Roman: Copyright (C) 2003-2009 Bogusław Jackowski and Janusz M. Nowacki.
+Latin Modern Math, TeX Gyre Termes Math, TeX Gyre Pagella Math: Copyright (C) 2012-2014
+Bogusław Jackowski, Piotr Strzelczyk and Piotr Pianowski.
+All from the GUST e-foundry, http://www.gust.org.pl/projects/e-foundry/ (each font's
+own notice is in its name table).
 
 The GUST Font License (http://www.gust.org.pl/fonts/licenses/GUST-FONT-LICENSE.txt)
 is the LaTeX Project Public License applied to fonts: the files may be copied and

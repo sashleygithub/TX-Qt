@@ -2,6 +2,7 @@
 // selfTestCustomSize).
 
 #include "layout/Fonts.h"
+#include "layout/LineLength.h"
 #include "model/PaperSize.h"
 #include "ui/DialogParts.h"
 #include "ui/DocumentSettingsDialog.h"
@@ -14,6 +15,9 @@
 #include "ui/FootnoteDialog.h"
 #include "ui/HyphenationDialog.h"
 #include "ui/ShortcutsPanel.h"
+#include "ui/LicensesDialog.h"
+#include <QListWidget>
+#include <QTextBrowser>
 #include <QMenu>
 #include <QMenuBar>
 #include <QTabBar>
@@ -367,6 +371,65 @@ private slots:
         QLocale::setDefault(QLocale::system());
     }
 
+    // Best Line Length: margins for about 66 characters a line in the body font, in
+    // the proportion the margins had; a larger font, longer lines.
+    void bestLineLength()
+    {
+        QLocale::setDefault(QLocale("de_DE"));             // millimetres, A4
+        DocumentSettings standard = DocumentSettings::standard();
+        standard.marginLeft = Length::toSp(30, Unit::mm);  // 3 to 2
+        standard.marginRight = Length::toSp(20, Unit::mm);
+        DocumentSettingsDialog dialog(standard, "Words");
+        auto best = dialog.findChild<QPushButton *>("bestLineLength");
+        best->click();
+        const DocumentSettings &s = dialog.settings();
+        const Scaled average = LineLength::averageCharacter(s.fontName, s.fontSize);
+        QVERIFY(average > 4 * kSpPerPoint && average < 5 * kSpPerPoint);   // Termes 10pt: ~4.5pt
+        const double chars = LineLength::charactersPerLine(s.pageWidth - s.marginLeft - s.marginRight,
+                                                           s.columns, average);
+        QVERIFY2(std::abs(chars - 66) < 1, qPrintable(QString::number(chars)));
+        QVERIFY(std::abs(double(s.marginLeft) / s.marginRight - 1.5) < 0.02);
+        QCOMPARE(dialog.findChild<QLabel *>("lineLength")->text(), QString("About 66 characters a line"));
+        const Scaled tenPoint = s.marginLeft;
+
+        type(dialog.findChild<QComboBox *>("fontSize")->lineEdit(), "12");
+        best->click();
+        QVERIFY(dialog.settings().marginLeft < tenPoint);
+
+        // Page Settings: this page's own margins, for its own two columns.
+        DocumentSettings document = DocumentSettings::standard();
+        document.pageColumns = {PageColumns{1, Columns{2, 18 * kSpPerPoint}}};
+        PageSettingsDialog page(document, 1);
+        std::optional<Margins> margins;
+        connect(&page, &PageSettingsDialog::marginsChanged, this, [&](const std::optional<Margins> &m) { margins = m; });
+        page.findChild<QPushButton *>("bestLineLength")->click();
+        QVERIFY(margins);
+        QCOMPARE(margins->top, document.marginTop);
+        QCOMPARE(margins->left, margins->right);
+        const double perColumn = LineLength::charactersPerLine(document.pageWidth - margins->left - margins->right,
+                                                               Columns{2, 18 * kSpPerPoint}, average);
+        QVERIFY2(std::abs(perColumn - 45) < 1, qPrintable(QString::number(perColumn)));
+        QLocale::setDefault(QLocale::system());
+    }
+
+    // Help > About TX > Licenses: every entry shows its text, from the files built into TX.
+    void licenses()
+    {
+        LicensesDialog dialog;
+        auto *list = dialog.findChild<QListWidget *>("entries");
+        auto *text = dialog.findChild<QTextBrowser *>("text");
+        QVERIFY(list && text);
+        QVERIFY(list->count() >= 6);
+        QVERIFY(text->toPlainText().contains("Knuth"));               // the credits first
+        const QStringList expected = {"", "GNU GENERAL PUBLIC LICENSE", "GNU LESSER GENERAL PUBLIC LICENSE",
+                                      "HarfBuzz", "GUST Font License", "LaTeX Project Public License"};
+        for (int row = 1; row < list->count(); ++row) {
+            list->setCurrentRow(row);
+            QVERIFY2(text->toPlainText().contains(expected.value(row), Qt::CaseInsensitive),
+                     qPrintable(list->item(row)->text()));
+        }
+    }
+
     void headersAndFooters()
     {
         HeadersFooters start;
@@ -397,7 +460,7 @@ private slots:
     void headingStyle()
     {
         // A section (level 5): alignment, spaces, unnumbered.
-        HeadingStyleDialog dialog({}, 5, DocumentSettings::defaultFontName, 10 * kSpPerPoint);
+        HeadingStyleDialog dialog({}, 5, DocumentSettings::defaultFontName, 10 * kSpPerPoint, 12 * kSpPerPoint);
         auto box = [&](const char *name) { return dialog.findChild<QLineEdit *>(name); };
         QVERIFY(dialog.findChild<QLabel *>("type")->text().contains("Bold"));
         dialog.findChild<QComboBox *>("alignment")->setCurrentIndex(2);      // centered

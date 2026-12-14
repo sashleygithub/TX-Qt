@@ -84,6 +84,9 @@ void PageCanvas::drawInvisibles(QPainter &p, double k)
     m_braceHits.clear();
     m_indexHits.clear();
     m_hyphenHits.clear();
+    m_spaceHits.clear();
+    m_vboxEnds.clear();
+    m_hboxEnds.clear();
     if (!m_showInvisibles)
         return;
     p.save();
@@ -149,6 +152,31 @@ void PageCanvas::drawInvisibles(QPainter &p, double k)
         }
     }
 
+    // A hyphen that hyphenation put at a line's end (with the guides): a click on it
+    // opens Hyphenation for its word; under the pointer, a blue ring around it.
+    if (guidesShown()) {
+        for (const Typesetter::PlacedLine &placed : lines) {
+            if (placed.line.items.isEmpty())
+                continue;
+            const LineItem &item = placed.line.items.last();
+            if (item.kind != LineItem::Kind::Word || !item.text.endsWith('-') || item.length != item.text.size() - 1)
+                continue;
+            const LineBuilder &b = item.builder ? *item.builder : *placed.builder;
+            const QRectF page = pageRect(placed.page);
+            const double baseline = page.top() + spToBp(placed.baseline()) * k;
+            const double x0 = page.left() + spToBp(placed.left + item.x + b.offset(item.text, item.length)) * k;
+            const double x1 = page.left() + spToBp(placed.left + item.x + item.width) * k;
+            const double size = spToBp(b.spec().size) * k;
+            const QRectF rect(x0 - 1, baseline - size * 0.7, std::max(4.0, x1 - x0) + 2, size * 0.95);
+            if (rect == m_hoveredHyphen) {
+                p.setPen(QPen(QColor(0, 122, 255), 1.5));
+                p.setBrush(Qt::NoBrush);
+                p.drawRoundedRect(rect.adjusted(-1, -1, 1, 1), 2, 2);
+            }
+            m_hyphenHits.append({rect, placed.paragraphStart + item.start + item.length - 1});
+        }
+    }
+
     // The places where each word could be hyphenated: a small blue triangle just
     // under the baseline, pointing up at the place (a click opens the Hyphenation
     // dialog for the word).
@@ -161,7 +189,10 @@ void PageCanvas::drawInvisibles(QPainter &p, double k)
             const LineBuilder &b = item.builder ? *item.builder : *placed.builder;
             for (const LineItem::Hyphen &h : item.hyphens) {
                 const double x = page.left() + spToBp(placed.left + item.x + b.offset(item.text, h.offset)) * k;
-                const QPolygonF mark({QPointF(x, baseline + 1), QPointF(x + 3, baseline + 6), QPointF(x - 3, baseline + 6)});
+                // Larger under the pointer.
+                const double size = m_hoveredHyphen.contains(QPointF(x, baseline + 3)) ? 4.5 : 3;
+                const QPolygonF mark({QPointF(x, baseline + 1), QPointF(x + size, baseline + 1 + 2 * size),
+                                      QPointF(x - size, baseline + 1 + 2 * size)});
                 p.setPen(Qt::NoPen);
                 p.setBrush(QColor(0, 122, 255));
                 p.drawPolygon(mark);
@@ -216,15 +247,34 @@ void PageCanvas::drawInvisibles(QPainter &p, double k)
             } else if (style->boxWidth) {
                 for (int c = start; c < i; ++c) {
                     const QPointF left = screenPoint(c), right = screenPoint(c + 1);
-                    p.drawText(QPointF(left.x() - metrics.horizontalAdvance('['), left.y()), "[");
+                    const double w = metrics.horizontalAdvance('[');
+                    p.drawText(QPointF(left.x() - w, left.y()), "[");
                     p.drawText(QPointF(right.x(), right.y()), "]");
+                    m_hboxEnds.append({QRectF(left.x() - w - 2, left.y() - metrics.ascent(), w + 4, metrics.height()),
+                                       c, false});
+                    m_hboxEnds.append({QRectF(right.x() - 2, right.y() - metrics.ascent(), w + 4, metrics.height()),
+                                       c, true});
                 }
             } else if (!style->footnote && !style->marginNote) {
-                // "{" ends where the run begins; "}" starts where it ends.
+                // "{" ends where the run begins; "}" starts where it ends. Under the
+                // pointer, bold and a little larger.
                 const QPointF open = screenPoint(start), close = screenPoint(i);
                 const double w = metrics.horizontalAdvance('{');
-                p.drawText(QPointF(open.x() - w, open.y()), "{");
-                p.drawText(QPointF(close.x(), close.y()), "}");
+                if (m_hoveredBrace == std::pair<int, int>(start, i)) {
+                    QFont bold = thin;
+                    bold.setWeight(QFont::Bold);
+                    bold.setPixelSize(std::max(5, int(std::lround(size * 1.05))));
+                    p.setFont(bold);
+                    p.setPen(QColor(255, 0, 0));
+                    const double wb = QFontMetricsF(bold).horizontalAdvance('{');
+                    p.drawText(QPointF(open.x() - wb, open.y()), "{");
+                    p.drawText(QPointF(close.x(), close.y()), "}");
+                    p.setFont(thin);
+                    p.setPen(kRed);
+                } else {
+                    p.drawText(QPointF(open.x() - w, open.y()), "{");
+                    p.drawText(QPointF(close.x(), close.y()), "}");
+                }
                 m_braceHits.append({QRectF(open.x() - w, open.y() - metrics.ascent(), w, metrics.height()), start, i});
                 m_braceHits.append({QRectF(close.x(), close.y() - metrics.ascent(), w, metrics.height()), start, i});
             }
@@ -298,6 +348,12 @@ void PageCanvas::drawInvisibles(QPainter &p, double k)
         }
         if (bottom - top < 2)
             continue;
+        if (o.vboxBefore && *o.vboxBefore > 0) {
+            // Its ends, to drag; the line between them, to click for the dialog.
+            m_vboxEnds.append({QRectF(x - 8, top - 4, 16, 8), l.paragraph, true});
+            m_vboxEnds.append({QRectF(x - 8, bottom - 4, 16, 8), l.paragraph, false});
+            m_spaceHits.append({QRectF(x - 6, top + 4, 12, bottom - top - 8), l.paragraphStart});
+        }
         p.setPen(QPen(kRed, 1));
         p.drawLine(QPointF(x, top), QPointF(x, bottom));
         p.drawLine(QPointF(x - 5, top), QPointF(x + 5, top));
@@ -330,6 +386,16 @@ bool PageCanvas::invisiblesClick(const QPointF &point)
             return true;
         }
     }
+    if (startSpaceDrag(point))
+        return true;
+    for (const IndexHit &hit : std::as_const(m_spaceHits)) {
+        if (hit.rect.contains(point)) {
+            m_anchor = m_caret = hit.character;    // at the start of its paragraph
+            update();
+            insertVerticalSpace();
+            return true;
+        }
+    }
     for (const BraceHit &hit : std::as_const(m_braceHits)) {
         if (hit.rect.adjusted(-2, 0, 2, 0).contains(point)) {
             m_anchor = hit.from;
@@ -340,6 +406,76 @@ bool PageCanvas::invisiblesClick(const QPointF &point)
         }
     }
     return false;
+}
+
+// An end of a vertical space or a bracket of a horizontal space grabbed: dragging it
+// changes the space's size (a click alone changes nothing), as in the Swift TX.
+bool PageCanvas::startSpaceDrag(const QPointF &point)
+{
+    if (!m_document)
+        return false;
+    const TXFile &file = m_document->file();
+    for (const EndHit &hit : std::as_const(m_vboxEnds)) {
+        if (!hit.rect.contains(point) || hit.index >= file.paragraphs.size() || !file.paragraphs[hit.index]
+            || !file.paragraphs[hit.index]->vboxBefore)
+            continue;
+        m_document->endTyping();       // the whole drag is one step for Undo
+        m_spaceDrag = SpaceDrag{true, hit.index, hit.far, *file.paragraphs[hit.index]->vboxBefore, point};
+        return true;
+    }
+    for (const EndHit &hit : std::as_const(m_hboxEnds)) {
+        if (!hit.rect.contains(point) || hit.index >= file.styles.size() || !file.styles[hit.index]
+            || !file.styles[hit.index]->boxWidth)
+            continue;
+        m_document->endTyping();
+        m_spaceDrag = SpaceDrag{false, hit.index, hit.far, *file.styles[hit.index]->boxWidth, point};
+        return true;
+    }
+    return false;
+}
+
+void PageCanvas::dragSpace(const QPointF &point, bool fine)
+{
+    if (!m_spaceDrag || !m_document)
+        return;
+    const SpaceDrag &drag = *m_spaceDrag;
+    // How far the pointer moved the grabbed end outward, in big points: the top end
+    // up, the bottom end down, the right bracket right, the left bracket left.
+    double moved = drag.vertical ? drag.from.y() - point.y() : point.x() - drag.from.x();
+    if (!drag.far)
+        moved = -moved;
+    Scaled size = drag.size + Length::toSp(moved / scale(), Unit::bp);
+    if (!fine)
+        size = Scaled(std::llround(size / 32768.0) * 32768);    // to the nearest half point
+    size = std::max(size, kSpPerPoint);                           // 1pt at least
+    TXFile changed = m_document->file();
+    if (drag.vertical) {
+        if (drag.index >= changed.paragraphs.size() || !changed.paragraphs[drag.index])
+            return;
+        changed.paragraphs[drag.index]->vboxBefore = size;
+        m_dragLabel = tr("Height  %1 pt").arg(Length::format(size, Unit::pt));
+    } else {
+        if (drag.index >= changed.styles.size() || !changed.styles[drag.index])
+            return;
+        changed.styles[drag.index]->boxWidth = size;
+        m_dragLabel = tr("Width  %1 pt").arg(Length::format(size, Unit::pt));
+    }
+    m_dragPoint = point;
+    if (!(changed == m_document->file()))
+        m_document->change(drag.vertical ? tr("Change Vertical Space") : tr("Change Horizontal Space"), changed, true);
+    update();
+}
+
+bool PageCanvas::endSpaceDrag()
+{
+    if (!m_spaceDrag)
+        return false;
+    m_spaceDrag.reset();
+    m_dragLabel.clear();
+    if (m_document)
+        m_document->endTyping();
+    update();
+    return true;
 }
 
 // Change an index entry, or remove its marker.

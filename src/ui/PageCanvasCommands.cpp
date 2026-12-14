@@ -68,6 +68,9 @@ bool PageCanvas::askLength(const QString &title, const QString &message, const Q
     about->setMinimumWidth(360);
     auto *field = new QLineEdit;
     field->setPlaceholderText("72");
+    const bool changing = length > 0;              // a length already there, to change
+    if (changing)
+        field->setText(Length::format(length, Unit::pt));
     field->setAlignment(Qt::AlignRight);
     field->setMaximumWidth(100);
     QPalette palette = field->palette();        // a placeholder dark enough to read
@@ -80,7 +83,7 @@ bool PageCanvas::askLength(const QString &title, const QString &message, const Q
     row->addStretch();
     auto *check = new QCheckBox(tr("Underline"));
     auto *buttons = new QDialogButtonBox;
-    buttons->addButton(tr("Insert"), QDialogButtonBox::AcceptRole)->setDefault(true);
+    buttons->addButton(changing ? tr("Change") : tr("Insert"), QDialogButtonBox::AcceptRole)->setDefault(true);
     buttons->addButton(QDialogButtonBox::Cancel);
     connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
@@ -94,6 +97,7 @@ bool PageCanvas::askLength(const QString &title, const QString &message, const Q
         check->hide();
     layout->addWidget(buttons);
     field->setFocus();
+    field->selectAll();
     if (dialog.exec() != QDialog::Accepted)
         return false;
     const QString text = field->text().trimmed();
@@ -109,16 +113,27 @@ bool PageCanvas::askLength(const QString &title, const QString &message, const Q
 
 // Edit > Insert Vertical Space…: TeX's \vbox to <height>{} before the paragraph: a
 // fixed space that, being a box, stays at the top of a page, where glue would go.
+// At the start of a paragraph that has one, it shows its height, to change.
 void PageCanvas::insertVerticalSpace()
 {
     Scaled height = 0;
+    const int start = std::min(m_caret, m_anchor);
+    if (m_caret == m_anchor && (start == 0 || m_file.text[start - 1] == '\n')) {
+        const int paragraph = int(m_file.text.left(start).count('\n'));
+        const ParagraphStyle o = m_file.paragraphs.value(paragraph);
+        if (o && o->vboxBefore)
+            height = *o->vboxBefore;
+    }
     bool underline = false;
-    if (!askLength(tr("Insert Vertical Space"),
+    if (!askLength(height > 0 ? tr("Change Vertical Space") : tr("Insert Vertical Space"),
                    tr("An empty box of a fixed height before the paragraph, as TeX’s \\vbox to 1in{}. It stays "
                       "even at the top of a page. Delete at the start of the paragraph removes it."),
                    tr("Height:"), false, height, underline))
         return;
-    paragraphCommand(tr("Insert Vertical Space"), [height](ParagraphOverrides &o) { o.vboxBefore = height; });
+    paragraphCommand(tr("Vertical Space"), [height](ParagraphOverrides &o) {
+        o.vboxBefore = height;
+        o.vfillBefore.reset();                     // a space where a fill was takes its place
+    });
 }
 
 // Edit > Insert Horizontal Space…: TeX's \hbox to <width>{} at the insertion point,

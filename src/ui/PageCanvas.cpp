@@ -268,6 +268,7 @@ void PageCanvas::paintEvent(QPaintEvent *event)
     drawOverfullMarks(p, k);
     drawInvisibles(p, k);
     drawParagraphButtons(p);
+    drawCharacterButton(p);
     drawCaret(p, k);
     drawDragLabel(p);
 }
@@ -313,6 +314,32 @@ void PageCanvas::drawParagraphButtons(QPainter &p)
     p.setBrush(Qt::NoBrush);
 }
 
+QRectF PageCanvas::characterButtonRect() const
+{
+    if (!guidesShown() || !hasSelection() || m_typesetter.lines().isEmpty())
+        return {};
+    const Typesetter::PlacedLine &line = m_typesetter.lines()[lineOf(std::max(m_caret, m_anchor))];
+    const double k = scale(), size = 9;
+    const QRectF page = pageRect(line.page);
+    const double xHeight = spToBp(line.builder->shaper().xHeight()) * k;
+    // In the margin to the right of its line's column.
+    const QPointF center(page.left() + spToBp(line.left + line.measure) * k + 22,
+                         page.top() + spToBp(line.baseline()) * k - xHeight / 2);
+    return QRectF(center.x() - size / 2, center.y() - size / 2, size, size);
+}
+
+void PageCanvas::drawCharacterButton(QPainter &p)
+{
+    const QRectF button = characterButtonRect();
+    if (button.isEmpty())
+        return;
+    p.save();
+    p.setPen(QPen(QColor(230, 0, 0, 217), 1.5));
+    p.setBrush(Qt::NoBrush);
+    p.drawEllipse(button.adjusted(0.5, 0.5, -0.5, -0.5));
+    p.restore();
+}
+
 // Each page has a "Page N" button at its top right, shown with the margin guides,
 // that opens the page's own settings: outlined, or filled blue when the page has
 // margins or columns of its own.
@@ -339,17 +366,18 @@ void PageCanvas::drawPageButton(QPainter &p, int page)
     for (const PageColumns &own : m_file.settings.pageColumns)
         hasOwn = hasOwn || own.page == number;
     const QRectF shape = QRectF(button).adjusted(0.5, 0.5, -0.5, -0.5);
+    const bool hovered = page == m_hoveredPage;      // under the pointer: drawn darker
     p.save();                          // (save and restore the pen and brush, as CGContextSaveGState)
     if (hasOwn) {
         p.setPen(Qt::NoPen);
-        p.setBrush(QColor(0, 122, 255));
+        p.setBrush(QColor(0, 122, 255, hovered ? 255 : 204));
         p.drawRoundedRect(shape, 4, 4);
         p.setPen(Qt::white);
     } else {
-        p.setPen(QPen(QColor(120, 120, 120), 1));
+        p.setPen(QPen(hovered ? QColor(70, 70, 70) : QColor(120, 120, 120), hovered ? 1.5 : 1));
         p.setBrush(Qt::NoBrush);
         p.drawRoundedRect(shape, 4, 4);
-        p.setPen(QColor(60, 60, 60));
+        p.setPen(hovered ? QColor(30, 30, 30) : QColor(60, 60, 60));
     }
     p.setFont(font());
     p.drawText(button, Qt::AlignCenter, tr("Page %1").arg(number));

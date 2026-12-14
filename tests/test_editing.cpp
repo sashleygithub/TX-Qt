@@ -122,6 +122,25 @@ void TestEditing::paragraphs()
     QVERIFY(d.deleteBackward());
     QCOMPARE(file.text, QString("Firstparagraph"));
     QCOMPARE(file.paragraphs.size(), 1);
+
+    // A vertical space goes before the page break, and one before the document's first
+    // paragraph can be deleted too.
+    file.text = "First\nparagraph";
+    ParagraphOverrides spaced;
+    spaced.pageBreakBefore = PageBreak::LeaveSpace;
+    spaced.vboxBefore = 36 * kSpPerPoint;
+    ParagraphOverrides filled;
+    filled.vfillBefore = true;
+    file.paragraphs = {filled, spaced};
+    TextEditor v(file, 6, 6);
+    QVERIFY(v.deleteBackward());
+    QVERIFY(!file.paragraphs[1]->vboxBefore);
+    QVERIFY(file.paragraphs[1]->pageBreakBefore);
+    QCOMPARE(file.text, QString("First\nparagraph"));
+    TextEditor top(file, 0, 0);
+    QVERIFY(top.deleteBackward());
+    QVERIFY(!file.paragraphs[0]);                    // nothing else: no settings left
+    QVERIFY(!top.deleteBackward());                  // and then nothing to delete
 }
 
 void TestEditing::styles()

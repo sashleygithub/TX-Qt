@@ -45,6 +45,7 @@ public:
         Scaled lineSpacing = 0;
         Scaled spaceAbove = 0;          // the space above its paragraph
         Scaled boxAbove = 0;            // a \vbox above its paragraph (first line only)
+        bool keepsSpaceAbove = false;   // a heading's first line: its space above stays at a page's top
         bool isFirstOfParagraph = false;
         bool startsFullColumn = false;  // it starts a column because the one before was full
         QList<FootPiece> footnotes;     // footnote lines it puts at the foot of its column
@@ -180,7 +181,8 @@ private:
     bool hasVerticalFill(const PlacedLine &line) const;
 
     PagePlace place(const BuiltLine &line, const PagePlace &previous, bool startsParagraph, Scaled spacing,
-                    Scaled spaceAbove, Scaled boxAbove, bool startColumn, Scaled room = -1) const;
+                    Scaled spaceAbove, Scaled boxAbove, bool startColumn, Scaled room = -1,
+                    bool keepAbove = false) const;
     int penalty(const PlacedLine &before, const PlacedLine &after) const;
     int bestBreak(const QList<PlacedLine> &column, const PlacedLine &next) const;   // -1: none better
     void verticalFills(QList<PlacedLine> &all) const;

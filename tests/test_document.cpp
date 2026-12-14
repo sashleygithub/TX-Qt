@@ -24,6 +24,7 @@ private slots:
     void pageBreaksAndColumns();
     void headersAndFooters();
     void headings();
+    void headingSpaces();
     void changeAndChangeBack();
     void footnotes();
     void contentsAndIndex();
@@ -352,13 +353,68 @@ void TestDocument::headings()
     // The body text after it: the section's space below, not the usual \\parskip.
     const Typesetter::PlacedLine &body = lines[lines.size() - 2];
     QCOMPARE(body.paragraph, 2);
-    QCOMPARE(body.spaceAbove, *HeadingStyle::defaultSpaceBelow(5, file.settings.fontSize));
+    QCOMPARE(body.spaceAbove, HeadingStyle::autoSpaceBelow(5, file.settings.lineSpacing));
     QVERIFY(!body.builder->spec().bold);
 
     // A heading (not a section) has no number.
     QCOMPARE(lines.last().paragraph, 3);
     QVERIFY(lines.last().line.items.first().kind != LineItem::Kind::Label);
     QVERIFY(lines.last().builder->spec().bold);
+}
+
+// TX's automatic spaces around a heading: more above than below, the whole taking
+// whole lines of text, so that with no space between paragraphs the text after a
+// heading stays on the lines; and a heading that starts a page keeps its space above.
+void TestDocument::headingSpaces()
+{
+    TXFile file;
+    file.settings = DocumentSettings::standard();
+    file.settings.paragraphSpacing = 0;
+    file.text = "A Section At the Top\nBody text.\nMore body text.\nA Section\nBody again.";
+    ParagraphOverrides section;
+    section.heading = HeadingStyle::firstSection + 1;
+    file.paragraphs = {section, std::nullopt, std::nullopt, section, std::nullopt};
+    Typesetter t;
+    t.setFile(file);
+    const auto &lines = t.lines();
+    QCOMPARE(lines.size(), 5);
+    const Scaled lead = file.settings.lineSpacing;
+
+    // Every level, with headings of one and of two lines.
+    for (int level = 1; level <= HeadingStyle::levels; ++level) {
+        const Scaled size = HeadingStyle::defaultSize(level, file.settings.fontSize);
+        const Scaled own = HeadingStyle::lineSpacing(size, file.settings.fontSize, lead);
+        const Scaled below = HeadingStyle::autoSpaceBelow(level, lead);
+        for (int count = 1; count <= 2; ++count) {
+            const Scaled above = HeadingStyle::autoSpaceAbove(level, lead, count * own, below);
+            QVERIFY(above >= below);
+            QVERIFY(std::abs((above + count * own + below) % lead) <= 1);   // whole lines (to rounding)
+        }
+    }
+
+    // The section that ends the page's first lines: the body after it is on the lines.
+    const Scaled before = lines[2].depthOnPage, after = lines[4].depthOnPage;
+    QCOMPARE(lines[3].paragraph, 3);
+    QVERIFY(std::abs((after - before) % lead) <= 1);
+    QVERIFY(lines[3].depthOnPage - before > lines[4].depthOnPage - lines[3].depthOnPage);   // more above
+
+    // The section at the top of the page keeps its space above, and the body under it
+    // is on the lines too.
+    QVERIFY(lines[0].keepsSpaceAbove);
+    QCOMPARE(lines[0].depthOnPage, lines[0].spaceAbove + std::max(lines[0].lineSpacing, lines[0].line.height));
+    QVERIFY(std::abs((lines[1].depthOnPage - lead) % lead) <= 1);
+
+    // After a section, a paragraph's own space above wins over the section's space below.
+    file.paragraphs[4] = ParagraphOverrides();
+    file.paragraphs[4]->paragraphSpacing = 0;
+    t.setFile(file);
+    QCOMPARE(t.lines()[4].spaceAbove, 0);
+    file.paragraphs[4].reset();
+
+    // A space of the style's own wins.
+    file.settings.headings[4].spaceAbove = 3 * kSpPerPoint;
+    t.setFile(file);
+    QCOMPARE(t.lines()[3].spaceAbove, 3 * kSpPerPoint);
 }
 
 QTEST_MAIN(TestDocument)

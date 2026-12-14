@@ -210,6 +210,10 @@ private:
     void drawOverfullMarks(QPainter &p, double k);
     void drawCaret(QPainter &p, double k);
     void drawParagraphButtons(QPainter &p);
+    // While text is selected (with the guides): a small red circle in the right margin,
+    // level with the selection's last line, that opens Character Settings.
+    QRectF characterButtonRect() const;
+    void drawCharacterButton(QPainter &p);
 
     // Dragging the margin guides (PageCanvasMargins.cpp). A guide is grabbed by a side
     // (one margin) or a corner (two); it changes that page's margins, or with Shift the
@@ -220,7 +224,11 @@ private:
     bool startMarginDrag(const QPointF &point, bool everyPage);
     void dragMargins(const QPointF &point, bool fine);
     void endMarginDrag();
+    // The pointer moved with no button down: its shape, what it is over (drawn
+    // stronger) and a label saying what a click or drag there does.
     void updatePointer(const QPointF &point);
+    void leaveEvent(QEvent *event) override;
+    void drawLabel(QPainter &p, const QString &text, const QPointF &point);
     // Footnotes and marginal notes: the one at a point (its mark's place in the text;
     // -1 for none; with `aboveBaseline`, only on its letters), and changing or removing it.
     int noteAt(const QPointF &point, bool aboveBaseline = false) const;
@@ -241,6 +249,34 @@ private:
     QList<BraceHit> m_braceHits;
     QList<IndexHit> m_indexHits;
     QList<IndexHit> m_hyphenHits;                   // with the invisibles: the places a word may break
+    QList<IndexHit> m_spaceHits;                    // ... vertical spaces (`character`: their paragraph's start)
+    // With the invisibles: the ends of each vertical space (\vbox) and the brackets of
+    // each horizontal space (\hbox), which can be dragged to change its size.
+    struct EndHit {
+        QRectF rect;
+        int index;                                  // the vertical space's paragraph, or the box's character
+        bool far;                                   // the top end, or the right bracket
+    };
+    QList<EndHit> m_vboxEnds, m_hboxEnds;
+    // A space being dragged: which, by which end, its size when the drag began, and
+    // where the pointer was then.
+    struct SpaceDrag {
+        bool vertical;
+        int index;
+        bool far;
+        Scaled size;
+        QPointF from;
+    };
+    std::optional<SpaceDrag> m_spaceDrag;
+    bool startSpaceDrag(const QPointF &point);
+    void dragSpace(const QPointF &point, bool fine);
+    bool endSpaceDrag();
+    // What the pointer is over, for drawing it stronger, and the label beside it.
+    std::pair<int, int> m_hoveredBrace{-1, -1};     // the run of characters whose brace it is over
+    int m_hoveredPage = -1;                         // the page whose button it is over
+    QRectF m_hoveredHyphen;                         // the hyphen (at a line's end, or a mark) it is over
+    QString m_hoverLabel;
+    QPointF m_hoverPoint;
     bool m_showInvisibles = false;
     // Find: the last match it showed in a note, while its mark stays selected.
     std::optional<Find::Match> m_noteMatch;

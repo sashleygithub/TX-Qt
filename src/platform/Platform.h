@@ -44,4 +44,16 @@ bool addTitleBarLight(QWidget *window, std::function<void()> clicked);
 // The light's color and tool tip, once addTitleBarLight has made it.
 void setTitleBarLight(QWidget *window, const QColor &color, const QString &toolTip);
 
+// Documents as tabs of one window (the Mac's own window tabs, as in the Swift TX:
+// View > Show Tab Bar and Show All Tabs, and the tab commands AppKit adds to the
+// Window menu). Elsewhere each document has a window of its own and these do nothing.
+bool hasWindowTabs();
+// Before `window` is first shown: it can join TX's other documents as a tab.
+void prepareTabs(QWidget *window);
+// After `window` is shown: make it a tab of `front`'s window, if it isn't one already.
+void addAsTab(QWidget *window, QWidget *front);
+enum class TabCommand { ToggleTabBar, ShowAllTabs };
+void tabCommand(QWidget *window, TabCommand command);
+bool tabBarShown(QWidget *window);
+
 }  // namespace Platform

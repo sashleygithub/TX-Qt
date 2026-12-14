@@ -317,6 +317,16 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     QAction *overfull = add(view, QObject::tr("Hide Overfull Marks"), key(Qt::Key_F4), [window] {
         window->canvas()->setShowOverfullMarks(!window->canvas()->showOverfullMarks());
     });
+    // Tabs (the Mac's own; AppKit adds Show Previous Tab, Show Next Tab, Move Tab to New
+    // Window and Merge All Windows to the Window menu by itself).
+    QAction *tabBar = nullptr;
+    if (Platform::hasWindowTabs()) {
+        view->addSeparator();
+        tabBar = add(view, QObject::tr("Show Tab Bar"), {},
+                     [window] { Platform::tabCommand(window, Platform::TabCommand::ToggleTabBar); });
+        add(view, QObject::tr("Show All Tabs"), key(Cmd | Shift, Qt::Key_Backslash),
+            [window] { Platform::tabCommand(window, Platform::TabCommand::ShowAllTabs); });
+    }
     view->addSeparator();
     // Show Advanced Settings: checked or not. Qt idiom: the ApplicationSpecificRole
     // makes Qt move the item into the TX menu on the Mac (beside About and Settings);
@@ -328,7 +338,9 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     advanced->setCheckable(true);
     advanced->setChecked(Application::showsAdvancedSettings());
     advanced->setMenuRole(QAction::ApplicationSpecificRole);
-    QObject::connect(view, &QMenu::aboutToShow, [window, guides, invisibles, overfull] {
+    QObject::connect(view, &QMenu::aboutToShow, [window, guides, invisibles, overfull, tabBar] {
+        if (tabBar)
+            tabBar->setText(Platform::tabBarShown(window) ? QObject::tr("Hide Tab Bar") : QObject::tr("Show Tab Bar"));
         guides->setText(window->canvas()->showMarginGuides() ? QObject::tr("Hide Margin Guides")
                                                              : QObject::tr("Show Margin Guides"));
         invisibles->setText(window->canvas()->showInvisibles() ? QObject::tr("Hide Invisibles")

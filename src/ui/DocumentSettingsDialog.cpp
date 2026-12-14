@@ -1,6 +1,7 @@
 #include "ui/DocumentSettingsDialog.h"
 
 #include "layout/FontCatalog.h"
+#include "layout/LineLength.h"
 #include "model/PaperSize.h"
 #include "ui/DialogParts.h"
 
@@ -98,6 +99,16 @@ void DocumentSettingsDialog::build()
         m_units[f] = new QLabel;
     }
 
+    auto *best = new QPushButton(tr("Best Line Length"));
+    best->setObjectName("bestLineLength");
+    best->setAutoDefault(false);
+    best->setToolTip(tr("Sets the left and right margins for lines of about %1 characters in the "
+                        "body font and size (%2 in each of two or more columns), keeping their proportion")
+                         .arg(LineLength::kBestOneColumn).arg(LineLength::kBestPerColumn));
+    connect(best, &QPushButton::clicked, this, [this] { bestLineLength(); });
+    m_lineLength = new QLabel;
+    m_lineLength->setObjectName("lineLength");
+
     m_mirror = new QCheckBox(tr("Mirror on left pages (book: left = inner)"));
     m_mirror->setObjectName("mirror");
     connect(m_mirror, &QCheckBox::toggled, this, [this](bool on) { m_settings.mirrorMargins = on; });
@@ -110,6 +121,7 @@ void DocumentSettingsDialog::build()
     connect(m_columns, &QComboBox::activated, this, [this](int index) {
         m_settings.columns.count = index + 1;
         m_columnGap->setEnabled(m_settings.columns.count > 1);
+        showLineLength();
     });
     m_columnGap = numberBox("columnGap");
 
@@ -235,6 +247,11 @@ void DocumentSettingsDialog::build()
                                              tr("Bottom margin:"), tr("Left margin:"), tr("Right margin:")};
     for (int f = 0; f < FieldCount; ++f)
         addRow(page, row, fieldTitles[f], m_fields[f], m_units[f]);
+    auto *bestRow = new QHBoxLayout;
+    bestRow->addWidget(best);
+    bestRow->addWidget(m_lineLength);
+    bestRow->addStretch();
+    page->addLayout(bestRow, row++, 1, 1, 3);
     auto *hint = new QLabel(tr("Width, height and margins: type a number in the unit shown, or a number "
                                "with a unit such as 1.25in, 30mm, 2cm, 6pc or 1em. "
                                "Units: pt bp pc dd cc in cm mm sp em en ex."));
@@ -366,6 +383,35 @@ void DocumentSettingsDialog::refreshFields()
     m_error->clear();
     m_refreshing = false;
     checkIndents();
+    showLineLength();
+}
+
+Scaled DocumentSettingsDialog::averageCharacter()
+{
+    const QString font = QString("%1 %2").arg(m_settings.fontName).arg(m_settings.fontSize);
+    if (font != m_averagedFont) {
+        m_average = LineLength::averageCharacter(m_settings.fontName, m_settings.fontSize);
+        m_averagedFont = font;
+    }
+    return m_average;
+}
+
+void DocumentSettingsDialog::showLineLength()
+{
+    const Scaled width = m_settings.pageWidth - m_settings.marginLeft - m_settings.marginRight;
+    const long n = std::lround(LineLength::charactersPerLine(width, m_settings.columns, averageCharacter()));
+    m_lineLength->setText(width > 0 ? tr("About %1 characters a line").arg(n) : QString());
+}
+
+void DocumentSettingsDialog::bestLineLength()
+{
+    commitAllFields();                 // first keep a font size or margin being typed
+    const LineLength::Sides sides =
+        LineLength::bestMargins(m_settings.pageWidth, m_settings.marginLeft, m_settings.marginRight,
+                                m_settings.columns, averageCharacter(), m_settings.displayUnit());
+    m_settings.marginLeft = sides.left;
+    m_settings.marginRight = sides.right;
+    refreshFields();
 }
 
 Indents DocumentSettingsDialog::typedIndents() const

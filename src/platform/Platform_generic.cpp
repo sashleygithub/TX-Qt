@@ -32,4 +32,26 @@ Qt::KeyboardModifiers commandControl()
     return Qt::ControlModifier | Qt::AltModifier | Qt::ShiftModifier;
 }
 
+bool hasWindowTabs()
+{
+    return false;
+}
+
+void prepareTabs(QWidget *)
+{
+}
+
+void addAsTab(QWidget *, QWidget *)
+{
+}
+
+void tabCommand(QWidget *, TabCommand)
+{
+}
+
+bool tabBarShown(QWidget *)
+{
+    return false;
+}
+
 }  // namespace Platform

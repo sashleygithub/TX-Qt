@@ -19,6 +19,14 @@ using namespace DialogParts;
 
 namespace {
 
+QString automaticHint()
+{
+    return HeadingStyleDialog::tr(
+        "An empty box keeps TX's automatic space: about twice as much above as below, with the "
+        "heading and its spaces taking a whole number of lines of text, so the text after it stays "
+        "on its lines. A heading that starts a page or column keeps its space above.");
+}
+
 // The alignment menu's choices; the first (nothing) is the level's default.
 const QList<std::optional<Alignment>> kAlignments = {
     std::nullopt, Alignment::CenteredEqual, Alignment::Centered,
@@ -27,9 +35,9 @@ const QList<std::optional<Alignment>> kAlignments = {
 }  // namespace
 
 HeadingStyleDialog::HeadingStyleDialog(const QList<HeadingStyle> &headings, int level, const QString &fontName,
-                                       Scaled fontSize, QWidget *parent)
+                                       Scaled fontSize, Scaled lineSpacing, QWidget *parent)
     : QDialog(parent), m_headings(HeadingStyle::complete(headings)), m_i(level - 1),
-      m_documentFont(fontName), m_documentSize(fontSize)
+      m_documentFont(fontName), m_documentSize(fontSize), m_documentSpacing(lineSpacing)
 {
     const QString name = HeadingStyle::names().value(m_i);
     setWindowTitle(tr("%1 Style").arg(name));
@@ -47,13 +55,11 @@ HeadingStyleDialog::HeadingStyleDialog(const QList<HeadingStyle> &headings, int 
                                       tr("Flush left"), tr("Flush right"), tr("Justified")});
     m_above = numberBox("above");
     m_below = numberBox("below");
-    // Empty boxes show the default.
-    const std::optional<Scaled> above = HeadingStyle::defaultSpaceAbove(level, fontSize);
-    const std::optional<Scaled> below = HeadingStyle::defaultSpaceBelow(level, fontSize);
-    m_above->setPlaceholderText(above ? pt(*above) : tr("One line"));
-    m_below->setPlaceholderText(below ? pt(*below) : tr("As text"));
+    // Empty boxes show TX's spaces (showAutomatic); typing a space below changes the
+    // automatic space above, which keeps the text on its lines.
     readablePlaceholder(m_above);
     readablePlaceholder(m_below);
+    connect(m_below, &QLineEdit::textEdited, this, [this] { showAutomatic(); });
     m_numbered = new QCheckBox(tr("Numbered"));
     m_numbered->setObjectName("numbered");
     m_numbered->setVisible(section);
@@ -83,10 +89,9 @@ HeadingStyleDialog::HeadingStyleDialog(const QList<HeadingStyle> &headings, int 
     setBold(heading, true);
     auto *hint = new QLabel(section
         ? tr("For every %1 in the document. Sections are numbered as LaTeX numbers them (1, 1.1, 1.1.1, "
-             "the chapter first when there are chapters). An empty box keeps the default shown in it.")
-              .arg(name.toLower())
+             "the chapter first when there are chapters). %2").arg(name.toLower(), automaticHint())
         : tr("For every %1 in the document. Headings are display lines, such as a title, and are never "
-             "numbered. An empty box keeps the default shown in it.").arg(name.toLower()));
+             "numbered. %2").arg(name.toLower(), automaticHint()));
     hint->setWordWrap(true);
     hint->setMaximumWidth(360);
 
@@ -140,6 +145,20 @@ Scaled HeadingStyleDialog::fontSize() const
 void HeadingStyleDialog::showType()
 {
     m_type->setText(tr("%1, %2 points").arg(displayName(fontName()), pt(fontSize())));
+    showAutomatic();                   // they follow the size
+}
+
+// TX's spaces for a heading of one line in this level's size, with the space below
+// typed so far, if any.
+void HeadingStyleDialog::showAutomatic()
+{
+    const int level = m_i + 1;
+    const Scaled automaticBelow = HeadingStyle::autoSpaceBelow(level, m_documentSpacing);
+    const Scaled below = Length::parse(m_below->text().trimmed(), Unit::pt).value_or(automaticBelow);
+    const Scaled height = HeadingStyle::lineSpacing(fontSize(), m_documentSize, m_documentSpacing);
+    const Scaled above = HeadingStyle::autoSpaceAbove(level, m_documentSpacing, height, below);
+    m_above->setPlaceholderText(tr("Automatic: %1").arg(pt(above)));
+    m_below->setPlaceholderText(tr("Automatic: %1").arg(pt(automaticBelow)));
 }
 
 // Change the level's type; settings that say nothing are dropped.

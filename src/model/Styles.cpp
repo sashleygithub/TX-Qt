@@ -6,6 +6,8 @@
 #include <QJsonArray>
 #include <QTextBoundaryFinder>
 
+#include <algorithm>
+
 #include <cmath>
 
 // MARK: - Names in the file
@@ -398,11 +400,17 @@ const QStringList &HeadingStyle::names()
 }
 
 namespace {
-// TX's defaults, as multiples of the document's type size (see Headings.swift).
+// TX's default sizes, as multiples of the document's type size (see Headings.swift).
 const double sizeFactors[] = {2.0, 1.4142135623730951, 1, 2.0, 1.44, 1.2, 1};
-const double aboveFactors[] = {0, 0, 0, 5, 1.5, 1.4, 1.4};     // 0: none (nil in Swift)
-const double belowFactors[] = {0, 0, 0, 4, 1.0, 0.65, 0.65};
-}
+// The spaces, in lines of body text: below, the space itself; above, the ideal from
+// which it moves to the nearest whole line. The proportions are LaTeX's (its
+// \section has 3.5ex above and 2.3ex below; a \chapter, 50pt and 40pt).
+const double belowLines[] = {0.75, 0.5, 0.5, 3, 0.75, 0.5, 0.5};
+const double aboveLines[] = {1, 1, 1, 4, 1.25, 1.1, 1.1};
+// At least this times the space below goes above (a chapter's title, with the
+// page's top above it, needs less).
+const double leastRatio[] = {1.5, 1.5, 1.5, 1, 1.5, 1.5, 1.5};
+}  // namespace
 
 Scaled HeadingStyle::defaultSize(int level, Scaled documentSize)
 {
@@ -414,18 +422,30 @@ Alignment HeadingStyle::defaultAlignment(int level)
     return isSection(level) && level != firstSection ? Alignment::RaggedRight : Alignment::CenteredEqual;
 }
 
-std::optional<Scaled> HeadingStyle::defaultSpaceAbove(int level, Scaled documentSize)
+Scaled HeadingStyle::lineSpacing(Scaled size, Scaled documentSize, Scaled bodyLeading)
 {
-    if (aboveFactors[level - 1] == 0)
-        return std::nullopt;
-    return Scaled(std::llround(documentSize * aboveFactors[level - 1]));
+    if (documentSize <= 0)
+        return bodyLeading;
+    return Scaled(std::llround(double(bodyLeading) * size / documentSize));
 }
 
-std::optional<Scaled> HeadingStyle::defaultSpaceBelow(int level, Scaled documentSize)
+Scaled HeadingStyle::autoSpaceBelow(int level, Scaled bodyLeading)
 {
-    if (belowFactors[level - 1] == 0)
-        return std::nullopt;
-    return Scaled(std::llround(documentSize * belowFactors[level - 1]));
+    const int i = std::clamp(level, 1, levels) - 1;
+    return Scaled(std::llround(bodyLeading * belowLines[i]));
+}
+
+Scaled HeadingStyle::autoSpaceAbove(int level, Scaled bodyLeading, Scaled headingHeight, Scaled below)
+{
+    const int i = std::clamp(level, 1, levels) - 1;
+    if (bodyLeading <= 0)
+        return below;
+    // In doubles, so that nothing overflows; whole lines of body text.
+    const double rest = double(headingHeight) + below;
+    const double ideal = std::round((aboveLines[i] * bodyLeading + rest) / bodyLeading);
+    const double least = std::ceil((leastRatio[i] * below + rest) / bodyLeading - 1e-9);
+    const double lines = std::max(ideal, least);
+    return Scaled(std::llround(lines * bodyLeading - rest));
 }
 
 QList<HeadingStyle> HeadingStyle::complete(const QList<HeadingStyle> &styles)

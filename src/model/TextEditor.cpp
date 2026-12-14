@@ -235,11 +235,22 @@ bool TextEditor::deleteBackward()
 {
     if (deleteSelection())
         return true;
+    // At the start of a paragraph (the document's first too), what stands before it
+    // goes first, nearest first: a vertical space or fill, then a page break.
+    if (m_caret == 0 || at(m_caret - 1) == '\n') {
+        matchParagraphs();
+        ParagraphStyle &o = m_file.paragraphs[paragraphAt(m_caret)];
+        if (o && (o->vboxBefore || o->vfillBefore)) {
+            o->vboxBefore.reset();
+            o->vfillBefore.reset();
+            if (o->isEmpty())
+                o.reset();
+            return true;
+        }
+    }
     if (m_caret == 0)
         return false;
-    // At the start of a paragraph with a page break before it, the break goes first.
     if (at(m_caret - 1) == '\n') {
-        matchParagraphs();
         ParagraphStyle &o = m_file.paragraphs[paragraphAt(m_caret)];
         if (o && o->pageBreakBefore) {
             o->pageBreakBefore.reset();

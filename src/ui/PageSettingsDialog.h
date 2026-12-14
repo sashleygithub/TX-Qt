@@ -14,6 +14,7 @@
 
 class QCheckBox;
 class QComboBox;
+class QLabel;
 class QLineEdit;
 class QPushButton;
 
@@ -42,6 +43,10 @@ private:
     void refresh();
     void readBoxes();
     void setColumns(const std::optional<Columns> &columns);
+    void setMargins(const Margins &margins);
+    // Best Line Length: this page's left and right margins for about 66 characters a
+    // line in the document's body font.
+    void bestLineLength();
     Margins margins() const { return m_own.value_or(m_documentMargins); }
     Columns columns() const { return m_ownColumns.value_or(m_documentColumns); }
 
@@ -49,6 +54,7 @@ private:
     const Columns m_documentColumns;
     const Scaled m_pageWidth, m_pageHeight;
     const Unit m_unit;
+    const Scaled m_averageCharacter;   // in the document's body font (LineLength)
     std::optional<Margins> m_own;
     std::optional<Columns> m_ownColumns;
     bool m_plain;
@@ -60,6 +66,7 @@ private:
     QLineEdit *m_top = nullptr, *m_bottom = nullptr, *m_left = nullptr, *m_right = nullptr;
     QComboBox *m_columns = nullptr;
     QLineEdit *m_gap = nullptr;
+    QLabel *m_lineLength = nullptr;
     QCheckBox *m_plainBox = nullptr;
     QPushButton *m_reset = nullptr;
 };

@@ -2,6 +2,7 @@
 
 #include "layout/Fonts.h"
 #include "platform/Platform.h"
+#include "ui/LicensesDialog.h"
 #include "ui/DocumentWindow.h"
 #include "ui/Document.h"
 #include "model/PlainText.h"
@@ -15,6 +16,7 @@
 #include <QIcon>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QPushButton>
 #include <QSettings>
 
 Application::Application(int &argc, char **argv)
@@ -58,6 +60,7 @@ DocumentWindow *Application::makeWindow()
     // C++ idiom: `new` makes an object on the heap, as alloc/init does. Qt deletes the
     // window when it closes (WA_DeleteOnClose, set in DocumentWindow), so nobody calls delete.
     auto *window = new DocumentWindow();   // `auto`: the compiler works out the type
+    Platform::prepareTabs(window);         // on the Mac, it opens as a tab of the window in front
 
     // In the start window's place, if it is showing (filling the screen if it does);
     // the first document, when TX starts, fills the screen; another goes a little
@@ -74,7 +77,16 @@ DocumentWindow *Application::makeWindow()
 
 void Application::showWindow(DocumentWindow *window)
 {
+    // The document in front, if there is one: the new one becomes its tab (the Mac).
+    QWidget *front = qobject_cast<DocumentWindow *>(activeWindow());
+    if (!front) {
+        for (QWidget *widget : topLevelWidgets())
+            if (widget != window && widget->isVisible() && qobject_cast<DocumentWindow *>(widget))
+                front = widget;
+    }
     window->show();
+    if (front)
+        Platform::addAsTab(window, front);
     StartWindow::dismiss();     // after the document shows, so TX never has no window
 }
 
@@ -195,7 +207,25 @@ void Application::showAbout()
     const QString address = QString::fromUtf8(kContactAddress);
     if (!address.isEmpty())
         text += tr("<p>Write to the designer: <a href=\"mailto:%1\">%1</a></p>").arg(address.toHtmlEscaped());
-    QMessageBox::about(activeWindow(), tr("About TX"), text);
+    // The copyright, and what the GPL asks a program to show: that it is free software
+    // and comes with no warranty. The credits and license texts are behind Licenses….
+    text += tr("<p><small>Copyright © 2026 Stephen S. Ashley.<br>TX is free software under the GNU "
+               "General Public License, and comes with no warranty.</small></p>");
+    // As QMessageBox::about, with a second button. (A message box closes whichever
+    // button is pressed, so Licenses… opens its window after the box has gone.)
+    QMessageBox box(activeWindow());
+    box.setWindowTitle(tr("About TX"));
+    box.setTextFormat(Qt::RichText);
+    box.setText(text);
+    box.setIconPixmap(windowIcon().pixmap(64, 64));
+    QPushButton *licenses = box.addButton(tr("Licenses…"), QMessageBox::ActionRole);
+    box.addButton(QMessageBox::Ok);
+    box.exec();
+    if (box.clickedButton() == licenses) {
+        auto *dialog = new LicensesDialog(activeWindow());
+        dialog->setAttribute(Qt::WA_DeleteOnClose);
+        dialog->show();
+    }
 }
 
 bool Application::event(QEvent *e)

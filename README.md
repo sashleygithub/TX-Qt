@@ -102,7 +102,7 @@ Each layer uses only the layers above it in this list.
 
 ## License
 
-Copyright © 2026 Stephen Ashley.
+Copyright © 2026 Stephen S. Ashley.
 
 TX is free software: you can redistribute it and/or modify it under the terms of the
 GNU General Public License as published by the Free Software Foundation, either
@@ -123,4 +123,10 @@ TX includes work by others under their own licenses:
 - **TeX's algorithms.** TX's line breaking, hyphenation and math layout follow the
   algorithms in Donald Knuth's `tex.web`. TeX is a trademark of the American
   Mathematical Society; TX is not TeX.
-- **Qt** is used under the GNU LGPL version 3.
+- **Qt** is used under the GNU LGPL version 3
+  ([resources/licenses/LGPL-3.0.txt](resources/licenses/LGPL-3.0.txt)). The notices
+  of the software by others inside Qt are in
+  [resources/licenses/Qt-third-party.txt](resources/licenses/Qt-third-party.txt),
+  made from Qt's documentation by `tools/make-qt-notices.py`.
+
+TX shows all of these in Help > About TX > Licenses.
