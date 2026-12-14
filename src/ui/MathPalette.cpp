@@ -1,6 +1,7 @@
 #include "ui/MathPalette.h"
 
 #include <QApplication>
+#include <QCloseEvent>
 #include <QGridLayout>
 #include <QScreen>
 #include <QToolButton>
@@ -47,7 +48,22 @@ MathPalette::MathPalette()
     setStyleSheet(kStyle);
     setAttribute(Qt::WA_StyledBackground);
 
-    auto *layout = new QVBoxLayout(this);
+    // Two things, one shown at a time: the palette's contents, and the tab it shrinks to.
+    auto *outer = new QVBoxLayout(this);
+    outer->setContentsMargins(0, 0, 0, 0);
+    m_content = new QWidget;
+    outer->addWidget(m_content);
+    m_tab = new QToolButton;
+    m_tab->setText(QString::fromUtf8("Σ  ") + tr("Math Symbols"));
+    m_tab->setToolTip(tr("Show the math symbols again"));
+    m_tab->setFocusPolicy(Qt::NoFocus);
+    m_tab->setStyleSheet("QToolButton { font-size: 15px; font-weight: bold; border: none; padding: 6px 12px;"
+                         "  min-width: 0; min-height: 0; max-height: 999px; }");
+    connect(m_tab, &QToolButton::clicked, this, [this] { expand(); });
+    outer->addWidget(m_tab);
+    m_tab->hide();
+
+    auto *layout = new QVBoxLayout(m_content);
     layout->setContentsMargins(10, 8, 10, 10);
     layout->setSpacing(4);
     m_mode = new QLabel;
@@ -156,8 +172,55 @@ void MathPalette::add(QGridLayout *grid, int &row, int &column, const QString &l
 void MathPalette::showBeside(QWidget *window, bool display)
 {
     m_mode->setText(display ? tr("Displayed formula ($$…$$)") : tr("Formula in the line ($…$)"));
+    m_window = window;
     if (isVisible())
-        return;
+        return;                         // already up (whole, or as the tab)
+    // A new start of math mode shows the whole palette, even if it was left as the tab.
+    if (m_collapsed)
+        setCollapsed(false);
+    placeBeside(window);
+    show();
+}
+
+void MathPalette::closeEvent(QCloseEvent *event)
+{
+    // The red button: math mode goes on, so the palette shrinks to its tab rather than
+    // going away. (hide(), when math mode ends, doesn't come here.)
+    event->ignore();
+    collapse();
+}
+
+void MathPalette::setCollapsed(bool collapsed)
+{
+    m_collapsed = collapsed;
+    m_content->setVisible(!collapsed);
+    m_tab->setVisible(collapsed);
+    // The tab has no title bar. Changing a window's flags hides it, so the caller
+    // shows it again.
+    setWindowFlag(Qt::FramelessWindowHint, collapsed);
+    adjustSize();
+}
+
+void MathPalette::collapse()
+{
+    setCollapsed(true);
+    // In the bottom-right corner of the screen the document is on.
+    QScreen *screen = m_window ? m_window->screen() : this->screen();
+    const QRect area = screen->availableGeometry();
+    move(area.right() - width() - 12, area.bottom() - height() - 12);
+    show();
+}
+
+void MathPalette::expand()
+{
+    setCollapsed(false);
+    if (m_window)
+        placeBeside(m_window);
+    show();
+}
+
+void MathPalette::placeBeside(QWidget *window)
+{
     adjustSize();
     // To the right of the window if there is room; otherwise at the screen's right edge.
     const QRect frame = window->frameGeometry();
@@ -167,5 +230,4 @@ void MathPalette::showBeside(QWidget *window, bool display)
         at.setX(screen.right() - width() - 8);
     at.setY(std::clamp(at.y(), screen.top(), std::max(screen.top(), screen.bottom() - height())));
     move(at);
-    show();
 }
