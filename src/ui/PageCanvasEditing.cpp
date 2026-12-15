@@ -13,6 +13,7 @@
 
 #include <QApplication>
 #include <QClipboard>
+#include <QMimeData>
 #include <QContextMenuEvent>
 #include <QMenu>
 #include <QInputMethodEvent>
@@ -264,12 +265,14 @@ void PageCanvas::edit(const QString &title, bool typing, const std::function<boo
     TextEditor editor(changed, m_caret, m_anchor);
     if (m_typingStyle)
         editor.setTypingStyle(*m_typingStyle);
+    editor.setSpaceTyped(typing && m_spaceTyped);
     if (!change(editor)) {
         QApplication::beep();                  // nothing to do (Delete at the very start)
         return;
     }
     m_caret = editor.caret();
     m_anchor = editor.anchor();
+    m_spaceTyped = editor.spaceTyped();
     m_outsideBrace = false;                    // what was typed outside the brace is before the caret now
     m_goalX = -1;
     m_document->change(title, changed, typing);    // lays out again (see setDocument)
@@ -281,6 +284,7 @@ void PageCanvas::moveCaret(int position, bool extend)
     m_caret = std::clamp(position, 0, int(m_file.text.size()));
     m_typingStyle.reset();                     // the typing takes the settings of where it goes
     m_outsideBrace = false;
+    m_spaceTyped = false;
     if (!extend)
         m_anchor = m_caret;
     if (m_document)
@@ -391,7 +395,22 @@ void PageCanvas::keyPressEvent(QKeyEvent *event)
     // At the end of a run with settings of its own, the insertion point has two places:
     // inside its closing brace and outside it. Right steps out before going on; Left
     // steps back in, and coming to the brace from the right, stops outside it first.
-    if (event->matches(QKeySequence::MoveToPreviousChar)) {
+    //
+    // Home and End go to the start or end of the line on every system (the Mac's own
+    // programs scroll to the top or bottom of the document instead); with Command
+    // (Ctrl on Linux and Windows), to the start or end of the document. Shift selects.
+    const int homeEnd = event->key() == Qt::Key_Home ? -1 : event->key() == Qt::Key_End ? 1 : 0;
+    Qt::KeyboardModifiers mods = event->modifiers();
+    mods.setFlag(Qt::KeypadModifier, false);     // the Mac marks Home and End as keypad keys
+    const Qt::KeyboardModifiers allowed = Qt::ShiftModifier | Qt::ControlModifier;
+    if (homeEnd != 0 && (mods | allowed) == allowed) {
+        int target = m_caret;
+        if (mods & Qt::ControlModifier)
+            target = homeEnd < 0 ? 0 : int(text.size());
+        else if (line)
+            target = line->paragraphStart + (homeEnd < 0 ? line->line.start : line->line.end);
+        moveCaret(target, mods & Qt::ShiftModifier);
+    } else if (event->matches(QKeySequence::MoveToPreviousChar)) {
         if (!hasSelection() && m_outsideBrace) {
             stepOutsideBrace(false);
         } else {
@@ -633,6 +652,7 @@ void PageCanvas::contextMenuEvent(QContextMenuEvent *event)
     QAction *cutAction = menu.addAction(tr("Cut"), this, &PageCanvas::cut);
     QAction *copyAction = menu.addAction(tr("Copy"), this, &PageCanvas::copy);
     menu.addAction(tr("Paste"), this, &PageCanvas::paste);
+    menu.addAction(tr("Paste and Match Style"), this, &PageCanvas::pasteAndMatchStyle);
     cutAction->setEnabled(m_anchor != m_caret);
     copyAction->setEnabled(m_anchor != m_caret);
     menu.exec(event->globalPos());
@@ -698,7 +718,14 @@ void PageCanvas::copy()
     if (!hasSelection())
         return;
     TXFile file = m_file;
-    QApplication::clipboard()->setText(TextEditor(file, m_caret, m_anchor).selectedText());
+    const TextEditor e(file, m_caret, m_anchor);
+    // Two forms of the selection: plain text for other programs, and TX's clipping,
+    // with the settings, for TX. Qt idiom: the clipboard takes ownership of the
+    // QMimeData made with new (and deletes it), as a retained object passed on in Objective-C.
+    auto *data = new QMimeData;
+    data->setText(e.selectedText());
+    data->setData(TextEditor::Clipping::mimeType(), e.selectedClipping().toBytes());
+    QApplication::clipboard()->setMimeData(data);
 }
 
 void PageCanvas::cut()
@@ -711,10 +738,35 @@ void PageCanvas::cut()
 
 void PageCanvas::paste()
 {
+    pasteClipboard(false);
+}
+
+void PageCanvas::pasteAndMatchStyle()
+{
+    pasteClipboard(true);
+}
+
+void PageCanvas::pasteClipboard(bool matchStyle)
+{
+    const QString title = matchStyle ? tr("Paste and Match Style") : tr("Paste");
+    // Copied in TX (this document or another): the clipping, with its settings.
+    const QMimeData *data = QApplication::clipboard()->mimeData();
+    if (data && data->hasFormat(TextEditor::Clipping::mimeType())) {
+        const std::optional<TextEditor::Clipping> clipping =
+            TextEditor::Clipping::fromBytes(data->data(TextEditor::Clipping::mimeType()));
+        if (clipping) {
+            edit(title, false, [c = *clipping, matchStyle](TextEditor &e) {
+                e.pasteClipping(c, matchStyle);
+                return true;
+            });
+            return;
+        }
+    }
+    // From another program: plain text, in the settings of the text pasted into.
     const QString text = QApplication::clipboard()->text();
     if (text.isEmpty())
         return;
-    edit(tr("Paste"), false, [text](TextEditor &e) {
+    edit(title, false, [text](TextEditor &e) {
         e.paste(text);
         return true;
     });

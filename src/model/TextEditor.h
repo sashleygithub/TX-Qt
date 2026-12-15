@@ -41,6 +41,14 @@ public:
         m_typing = style;
         m_hasTyping = true;
     }
+    // TeX reads two spaces as one, so TX never keeps a second space in a row. A space
+    // typed just before a space (at the end of a word) steps over that space instead,
+    // and this is true until something else is done: the next letter typed then gets
+    // a space of its own before it, so typing " new" there gives "word new next", and
+    // Delete steps back. The caller keeps it between keystrokes, as the editor is made
+    // anew for each.
+    bool spaceTyped() const { return m_spaceTyped; }
+    void setSpaceTyped(bool on) { m_spaceTyped = on; }
     // True when the insertion point (with nothing selected) is at the end of a run of
     // characters with settings of their own: at its closing brace, where the insertion
     // point has a second place, outside the brace, for typing without those settings.
@@ -95,6 +103,29 @@ public:
     // Pasted plain text: Return or line feeds between paragraphs, TeX's quotes curly.
     void paste(const QString &text);
 
+    // What Copy and Cut put on the clipboard for TX itself (beside the plain text other
+    // programs get), so that pasting into TX keeps the settings: the selected text,
+    // each character's settings (a footnote's text and a formula among them), and the
+    // settings of each paragraph the selection touches.
+    struct Clipping
+    {
+        TXFile piece;                    // its document settings are not used
+        bool startsParagraph = false;    // the selection began at the start of a paragraph
+
+        // The clipboard's form of it: JSON, as a .tx file is.
+        QByteArray toBytes() const;
+        static std::optional<Clipping> fromBytes(const QByteArray &bytes);
+        static QString mimeType() { return QStringLiteral("application/x-tx-clipping"); }
+    };
+    Clipping selectedClipping() const;
+    // Edit > Paste with a clipping from TX: the characters keep their settings, and
+    // the whole paragraphs pasted keep theirs (the paragraph pasted into keeps its own,
+    // unless the paste starts it). With `matchStyle` (Edit > Paste and Match Style):
+    // the characters take the settings of the text they go into, as if typed there,
+    // and paragraphs those of the paragraph pasted into, as Return gives; but footnotes,
+    // marginal notes, index entries, formulas and boxes are kept, being text, not looks.
+    void pasteClipping(const Clipping &clipping, bool matchStyle);
+
     // The selection as plain text (TX's special characters turned into their nearest
     // plain equivalents).
     QString selectedText() const;
@@ -124,6 +155,7 @@ private:
     TXFile &m_file;
     CharStyle m_typing;
     bool m_hasTyping = false;
+    bool m_spaceTyped = false;
     int m_caret;
     int m_anchor;
 };

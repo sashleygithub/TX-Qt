@@ -31,6 +31,16 @@ QString withMouse(Qt::KeyboardModifiers modifiers, const QString &action)
     return mods.endsWith('+') ? mods + action : mods + "-" + action;
 }
 
+// The keys for a move, with Home and End (with `modifiers`) added where the system's
+// own keys for it are others (on the Mac: Command-Left and Command-Right for the line).
+QString withHomeEnd(const QString &keys, Qt::KeyboardModifiers modifiers)
+{
+    const QString home = keyText(modifiers, Qt::Key_Home), end = keyText(modifiers, Qt::Key_End);
+    if (keys.contains(home))
+        return keys;
+    return keys + QStringLiteral(" / ") + home + QStringLiteral(" / ") + end;
+}
+
 }  // namespace
 
 QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl, Qt::KeyboardModifiers option)
@@ -62,14 +72,14 @@ QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl, Qt::KeyboardModifie
         {QKeySequence(QKeySequence::MoveToPreviousWord).toString(QKeySequence::NativeText) + orSep
              + QKeySequence(QKeySequence::MoveToNextWord).toString(QKeySequence::NativeText),
          tr("Word left or right")},
-        {QKeySequence(QKeySequence::MoveToStartOfLine).toString(QKeySequence::NativeText) + orSep
-             + QKeySequence(QKeySequence::MoveToEndOfLine).toString(QKeySequence::NativeText),
+        {withHomeEnd(QKeySequence(QKeySequence::MoveToStartOfLine).toString(QKeySequence::NativeText) + orSep
+                         + QKeySequence(QKeySequence::MoveToEndOfLine).toString(QKeySequence::NativeText), {}),
          tr("Start or end of the line")},
         {QKeySequence(QKeySequence::MoveToStartOfBlock).toString(QKeySequence::NativeText) + orSep
              + QKeySequence(QKeySequence::MoveToEndOfBlock).toString(QKeySequence::NativeText),
          tr("Start or end of the paragraph")},
-        {QKeySequence(QKeySequence::MoveToStartOfDocument).toString(QKeySequence::NativeText) + orSep
-             + QKeySequence(QKeySequence::MoveToEndOfDocument).toString(QKeySequence::NativeText),
+        {withHomeEnd(QKeySequence(QKeySequence::MoveToStartOfDocument).toString(QKeySequence::NativeText) + orSep
+                         + QKeySequence(QKeySequence::MoveToEndOfDocument).toString(QKeySequence::NativeText), Cmd),
          tr("Start or end of the document")},
         {modifierText(Shift) + tr(" + any move"), tr("Select as you move")},
         {QKeySequence(QKeySequence::DeleteStartOfWord).toString(QKeySequence::NativeText) + orSep

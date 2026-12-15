@@ -157,6 +157,9 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     add(edit, QObject::tr("Cut"), QKeySequence::Cut, [window] { window->canvas()->cut(); });
     add(edit, QObject::tr("Copy"), QKeySequence::Copy, [window] { window->canvas()->copy(); });
     add(edit, QObject::tr("Paste"), QKeySequence::Paste, [window] { window->canvas()->paste(); });
+    // Option-Shift-Command-V, as in the Mac's own programs (Ctrl+Alt+Shift+V elsewhere).
+    add(edit, QObject::tr("Paste and Match Style"), key(Cmd | Opt | Shift, Qt::Key_V),
+        [window] { window->canvas()->pasteAndMatchStyle(); });
     add(edit, QObject::tr("Select All"), QKeySequence::SelectAll, [window] { window->canvas()->selectAll(); });
     edit->addSeparator();
     QMenu *find = edit->addMenu(QObject::tr("Find"));

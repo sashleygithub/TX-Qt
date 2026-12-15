@@ -5,6 +5,7 @@
 #include "ui/RecentFiles.h"
 
 #include <QFileInfo>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMenuBar>
@@ -101,10 +102,23 @@ void StartWindow::rebuild()
     const QStringList recent = RecentFiles::paths().mid(0, 6);
     if (!recent.isEmpty()) {
         column->addSpacing(22);
-        auto *heading = new QLabel(tr("Recent"));
+        // The heading is a label, not a name: small capitals, spaced out and dimmer,
+        // with a rule under it, so it can't be read as one of the files.
+        auto *heading = new QLabel(tr("Recent Documents"));
         heading->setAlignment(Qt::AlignCenter);
-        heading->setStyleSheet("color: rgba(255, 255, 255, 0.7); font-weight: bold;");
+        QFont small = heading->font();
+        small.setCapitalization(QFont::AllUppercase);
+        small.setLetterSpacing(QFont::AbsoluteSpacing, 1.5);
+        small.setPointSizeF(small.pointSizeF() * 0.85);
+        heading->setFont(small);
+        heading->setStyleSheet("color: rgba(255, 255, 255, 0.6);");
         column->addWidget(heading);
+        auto *rule = new QFrame;
+        rule->setFixedSize(220, 1);
+        rule->setStyleSheet("background: rgba(255, 255, 255, 0.35);");
+        column->addSpacing(2);
+        column->addWidget(rule, 0, Qt::AlignHCenter);
+        column->addSpacing(6);
         for (const QString &path : recent) {
             // A link-like button: the file's name, its full path as the tooltip.
             auto *link = new QPushButton(QFileInfo(path).completeBaseName());

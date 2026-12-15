@@ -11,12 +11,14 @@ class TestEditing : public QObject
 private slots:
     void typing();
     void spaces();
+    void spaceBeforeSpace();
     void dashesAndQuotes();
     void deleting();
     void paragraphs();
     void closingBrace();
     void styles();
     void paste();
+    void pasteClipping();
     void headings();
     void characterSettings();
     void contents();
@@ -68,6 +70,37 @@ void TestEditing::spaces()
     TextEditor d(file, 4, 6);
     d.deleteSelection();
     QCOMPARE(file.text, QString("one three"));
+}
+
+void TestEditing::spaceBeforeSpace()
+{
+    // " new word" typed at the end of "one", a keystroke at a time (the canvas keeps
+    // spaceTyped between them, as here).
+    TXFile file;
+    file.text = "one two";
+    int caret = 3;
+    bool spaceTyped = false;
+    for (QChar c : QString(" new word")) {
+        TextEditor e(file, caret, caret);
+        e.setSpaceTyped(spaceTyped);
+        e.type(QString(c));
+        caret = e.caret();
+        spaceTyped = e.spaceTyped();
+    }
+    QCOMPARE(file.text, QString("one new word two"));
+    QCOMPARE(caret, 12);
+
+    // A space there and Delete: nothing changed, the insertion point back after "one".
+    TXFile back;
+    back.text = "one two";
+    TextEditor e(back, 3, 3);
+    e.type(" ");
+    QCOMPARE(e.caret(), 4);
+    QVERIFY(e.deleteBackward());
+    QCOMPARE(back.text, QString("one two"));
+    QCOMPARE(e.caret(), 3);
+    e.type("x");
+    QCOMPARE(back.text, QString("onex two"));
 }
 
 void TestEditing::dashesAndQuotes()
@@ -198,6 +231,75 @@ void TestEditing::paste()
     QCOMPARE(e.caret(), int(file.text.size()) - 1);
     TextEditor s(file, 1, 4);
     QCOMPARE(s.selectedText(), QString("one"));
+}
+
+void TestEditing::pasteClipping()
+{
+    // A heading, then a paragraph with an italic word and a footnote.
+    TXFile source;
+    source.text = QString("Head\nan word") + QChar(0xE005) + " end";
+    source.paragraphs = {ParagraphOverrides{}, std::nullopt};
+    source.paragraphs[0]->heading = 4;
+    source.styles.resize(source.text.size());
+    CharacterOverrides italic;
+    italic.italic = true;
+    for (int k = 8; k < 12; ++k)                      // "word"
+        source.styles[k] = italic;
+    CharacterOverrides note;
+    note.footnote = std::make_shared<const Footnote>();
+    source.styles[12] = note;
+
+    // Copied whole, the heading and the next paragraph through the footnote.
+    const TextEditor copier(source, 0, 13);
+    const TextEditor::Clipping clipping = copier.selectedClipping();
+    QVERIFY(clipping.startsParagraph);
+    const std::optional<TextEditor::Clipping> read = TextEditor::Clipping::fromBytes(clipping.toBytes());
+    QVERIFY(read);
+    QCOMPARE(read->piece.text, source.text.left(13));
+
+    // Pasted at the start of a body paragraph: the heading stays a heading, the italic
+    // italic and the footnote a footnote; the paragraph pasted into keeps its settings.
+    TXFile target;
+    target.text = "Body";
+    target.paragraphs = {ParagraphOverrides{}};
+    target.paragraphs[0]->alignment = Alignment::Centered;
+    TextEditor e(target, 0, 0);
+    e.pasteClipping(*read, false);
+    QCOMPARE(target.text, QString("Head\nan word") + QChar(0xE005) + "Body");
+    QCOMPARE(target.paragraphs.size(), 2);
+    QCOMPARE(target.paragraphs[0]->heading, 4);
+    QVERIFY(target.paragraphs[1]->alignment == Alignment::Centered);
+    QVERIFY(target.styles[8] && target.styles[8]->italic == true);
+    QVERIFY(target.styles[12] && target.styles[12]->footnote);
+    QVERIFY(!target.styles[13]);                       // "Body" as it was
+
+    // Part of a paragraph pasted into the middle of another: the words keep their
+    // settings, the paragraph its own.
+    TXFile middle;
+    middle.text = "one two";
+    TextEditor part(source, 8, 13);                    // "word" and the footnote
+    TextEditor m(middle, 4, 4);
+    m.pasteClipping(part.selectedClipping(), false);
+    QCOMPARE(middle.text, QString("one word") + QChar(0xE005) + "two");
+    QVERIFY(middle.paragraphs.isEmpty() || !middle.paragraphs[0]);
+    QVERIFY(middle.styles[4]->italic == true && middle.styles[8]->footnote);
+
+    // Matching the style: the words in the settings around them, the footnote kept,
+    // and no heading made.
+    TXFile bold;
+    bold.text = "AB";
+    CharacterOverrides b;
+    b.bold = true;
+    bold.styles = {b, b};
+    TextEditor match(bold, 1, 1);
+    match.pasteClipping(*read, true);
+    QCOMPARE(bold.text, QString("AHead\nan word") + QChar(0xE005) + "B");
+    QVERIFY(!bold.paragraphs[0] && !bold.paragraphs[1]);
+    QVERIFY(bold.styles[9]->bold == true && !bold.styles[9]->italic);
+    QVERIFY(bold.styles[13]->bold == true && bold.styles[13]->footnote);
+
+    // Not TX's: no clipping.
+    QVERIFY(!TextEditor::Clipping::fromBytes("plain words"));
 }
 
 void TestEditing::headings()

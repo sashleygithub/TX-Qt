@@ -589,16 +589,13 @@ void DocumentWindow::setViewSize(int size)
 
 void DocumentWindow::keepingPlace(const std::function<void()> &change)
 {
-    // Switching keeps the same spot of the page in the middle of the window, rather
-    // than going back to the first page. Through a run of steps (dragging the slider,
-    // pressing F3 again), each goes back to the spot the run began at, until the user
-    // scrolls (see the scroll bars' signals in the constructor).
+    // Switching puts the insertion point in the middle of the window (or as near as the
+    // first and last pages let it come), rather than going back to the first page.
+    // Through a run of steps (dragging the slider, pressing F3 again), each goes back
+    // to the spot the run began at, until the user scrolls (see the scroll bars'
+    // signals in the constructor).
     if (!m_haveZoomSpot) {
-        QScrollBar *down = m_scroll->verticalScrollBar();
-        QScrollBar *across = m_scroll->horizontalScrollBar();
-        const QPointF middle(across->value() + m_scroll->viewport()->width() / 2.0,
-                             down->value() + m_scroll->viewport()->height() / 2.0);
-        m_zoomSpot = m_canvas->pagePoint(middle);
+        m_zoomSpot = m_canvas->pagePoint(QRectF(m_canvas->caretRectInCanvas()).center());
         m_haveZoomSpot = true;
     }
     m_movingToSpot = true;

@@ -1,5 +1,7 @@
 #include "model/TextEditor.h"
 
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QTextBoundaryFinder>
 
 namespace {
@@ -75,6 +77,7 @@ bool TextEditor::atClosingBrace() const
 
 void TextEditor::replace(int from, int to, const QString &text, const CharStyle &style)
 {
+    m_spaceTyped = false;                // any change but typing ends it (type() sets it again)
     matchParagraphs();
     const int p = paragraphAt(from);
     // Paragraphs joined: the first keeps its settings, as Delete does.
@@ -179,12 +182,25 @@ void TextEditor::type(const QString &typed)
                 continue;                // no second space in a row
             const QChar after = at(m_caret);
             if (isSpace(after)) {
-                if (after == ' ' && c != ' ')
+                if (after == ' ' && c != ' ') {
                     removeAfter();
-                else
+                } else {
+                    // A space typed before a space steps over it, so that what is
+                    // typed next goes between two spaces (see spaceTyped).
+                    m_caret += 1;
+                    m_anchor = m_caret;
+                    m_spaceTyped = true;
                     continue;
+                }
             }
+        } else if (m_spaceTyped && isSpace(at(m_caret - 1))) {
+            // The first letter after a space stepped over: it gets a space of its own
+            // before it, and the stepped-over space stays after it ("word new next").
+            m_caret -= 1;
+            m_anchor = m_caret;
+            insertCharacter(' ', style);
         }
+        m_spaceTyped = false;
         insertCharacter(c, style);
         if (c == '-')
             makeDash();
@@ -252,6 +268,14 @@ bool TextEditor::deleteBackward()
 {
     if (deleteSelection())
         return true;
+    // Delete just after a space typed before a space (which stepped over it): back
+    // before it, as if the typed space were taken out.
+    if (m_spaceTyped && isSpace(at(m_caret - 1))) {
+        m_caret -= 1;
+        m_anchor = m_caret;
+        m_spaceTyped = false;
+        return true;
+    }
     // At the start of a paragraph (the document's first too), what stands before it
     // goes first, nearest first: a vertical space or fill, then a page break.
     if (m_caret == 0 || at(m_caret - 1) == '\n') {
@@ -343,6 +367,144 @@ QString TextEditor::plainText(const QString &text)
 QString TextEditor::selectedText() const
 {
     return plainText(m_file.text.mid(selectionStart(), selectionEnd() - selectionStart()));
+}
+
+// MARK: - Clippings
+
+QByteArray TextEditor::Clipping::toBytes() const
+{
+    // The piece as a .tx file writes it, inside an object that adds the one flag.
+    QJsonObject o;
+    o.insert("piece", QJsonDocument::fromJson(piece.toBytes()).object());
+    o.insert("startsParagraph", startsParagraph);
+    return QJsonDocument(o).toJson(QJsonDocument::Compact);
+}
+
+std::optional<TextEditor::Clipping> TextEditor::Clipping::fromBytes(const QByteArray &bytes)
+{
+    const QJsonObject o = QJsonDocument::fromJson(bytes).object();
+    const std::optional<TXFile> piece = TXFile::fromBytes(QJsonDocument(o.value("piece").toObject()).toJson());
+    if (!piece)
+        return std::nullopt;             // not TX's, or damaged: the plain text is pasted instead
+    Clipping clipping;
+    clipping.piece = *piece;
+    clipping.startsParagraph = o.value("startsParagraph").toBool();
+    return clipping;
+}
+
+TextEditor::Clipping TextEditor::selectedClipping() const
+{
+    Clipping clipping;
+    const int from = selectionStart(), to = selectionEnd();
+    TXFile &piece = clipping.piece;
+    piece.text = m_file.text.mid(from, to - from);
+    if (!m_file.styles.isEmpty()) {
+        piece.styles = m_file.styles.mid(from, to - from);
+        piece.styles.resize(piece.text.size());
+    }
+    const int first = paragraphAt(from);
+    const int count = int(piece.text.count('\n')) + 1;
+    for (int p = first; p < first + count; ++p)
+        piece.paragraphs.append(p < m_file.paragraphs.size() ? m_file.paragraphs[p] : std::nullopt);
+    clipping.startsParagraph = from == 0 || at(from - 1) == '\n';
+    return clipping;
+}
+
+namespace {
+
+// Paste and Match Style: the settings of the text pasted into, with what the pasted
+// character holds (its footnote, formula, index entry or box) kept.
+CharStyle matched(const CharStyle &typing, const CharStyle &own)
+{
+    const std::optional<CharacterOverrides> content = own ? own->contentOnly() : std::nullopt;
+    if (!content)
+        return typing;
+    CharacterOverrides o = typing ? *typing : CharacterOverrides();
+    o.boxWidth = content->boxWidth;
+    o.indexEntry = content->indexEntry;
+    o.footnote = content->footnote;
+    o.marginNote = content->marginNote;
+    o.math = content->math;
+    return o;
+}
+
+}  // namespace
+
+void TextEditor::pasteClipping(const Clipping &clipping, bool matchStyle)
+{
+    QString t = clipping.piece.text;
+    CharStyles styles = clipping.piece.styles;
+    styles.resize(t.size());             // none, if the piece had no settings
+    const CharStyle typing = typingStyle();
+    if (matchStyle) {
+        for (CharStyle &s : styles)
+            s = matched(typing, s);
+    }
+    deleteSelection(false);
+    openBeforeContents();
+
+    // Where the piece meets the text around it: no space at the start of a paragraph,
+    // and none after another.
+    const bool atStart = m_caret == 0 || at(m_caret - 1) == '\n';
+    if (!t.isEmpty() && isSpace(t[0]) && (atStart || isSpace(at(m_caret - 1)))) {
+        t.remove(0, 1);
+        styles.removeFirst();
+    }
+    if (!t.isEmpty() && isSpace(t.back()) && isSpace(at(m_caret))) {
+        t.chop(1);
+        styles.removeLast();
+    }
+    if (t.isEmpty()) {
+        tidySpaces();
+        return;
+    }
+
+    matchParagraphs();
+    const int p = paragraphAt(m_caret);
+    const ParagraphStyle here = m_file.paragraphs[p];
+    const bool emptyHere = atStart && (m_caret >= m_file.text.size() || at(m_caret) == '\n');
+    const int from = m_caret;
+    replace(from, from, t, std::nullopt);       // the paragraphs split; their settings below
+
+    // The characters' settings.
+    bool any = false;
+    for (const CharStyle &s : styles)
+        any = any || s.has_value();
+    if (any && m_file.styles.isEmpty())
+        m_file.styles.resize(m_file.text.size());
+    if (!m_file.styles.isEmpty()) {
+        for (int k = 0; k < t.size(); ++k)
+            m_file.styles[from + k] = t[k] == '\n' ? std::nullopt : styles[k];
+    }
+
+    // The paragraphs' settings. Matching the style, the new paragraphs keep what
+    // replace() gave them: those of the paragraph pasted into, as Return gives.
+    const int breaks = int(t.count('\n'));
+    if (!matchStyle && breaks > 0) {
+        const QList<ParagraphStyle> &pasted = clipping.piece.paragraphs;
+        // C++ idiom: a lambda, a small function written where it is used (a block in
+        // Objective-C). A chapter's paragraph copied in a book window is the book's own here.
+        auto pastedAt = [&pasted](int i) -> ParagraphStyle {
+            return i < pasted.size() && pasted[i] ? pasted[i]->withoutInclusion() : std::nullopt;
+        };
+        for (int i = 1; i < breaks; ++i)
+            m_file.paragraphs[p + i] = pastedAt(i);
+        // The last new paragraph holds the rest of the one pasted into, after any of
+        // the last copied paragraph: that one's settings only if some of it came.
+        if (!t.endsWith('\n'))
+            m_file.paragraphs[p + breaks] = pastedAt(breaks);
+    }
+    // Pasted at the start of a paragraph, a copied paragraph that starts there brings
+    // its settings too (a heading moved stays a heading), and the paragraph pasted
+    // into, now after it, keeps its own.
+    if (!matchStyle && atStart && clipping.startsParagraph && (breaks > 0 || emptyHere)) {
+        const QList<ParagraphStyle> &pasted = clipping.piece.paragraphs;
+        m_file.paragraphs[p] = !pasted.isEmpty() && pasted[0] ? pasted[0]->withoutInclusion() : std::nullopt;
+        if (breaks > 0)
+            m_file.paragraphs[p + breaks] = here;
+    }
+    m_anchor = m_caret;
+    tidySpaces();
 }
 
 QString TextEditor::setHeading(int level)

@@ -234,8 +234,10 @@ void PageCanvas::insertLogo(const QString &logo)
     else
         letters += {{'T', 0, -em * 1667 / 10000, std::nullopt}, {'E', -ex / 2, -em * 125 / 1000, std::nullopt},
                     {'X', 0, 0, std::nullopt}};
+    CharStyle before;                                // the settings typing had before the logo
     edit(tr("Insert Logo"), false, [&](TextEditor &e) {
-        const CharacterOverrides base = e.typingStyle().value_or(CharacterOverrides());
+        before = e.typingStyle();
+        const CharacterOverrides base = before.value_or(CharacterOverrides());
         for (const Letter &letter : letters) {
             CharacterOverrides style = base;
             style.raise = letter.raise ? std::optional<Scaled>(letter.raise) : std::nullopt;
@@ -247,6 +249,13 @@ void PageCanvas::insertLogo(const QString &logo)
         }
         return true;
     });
+    // What is typed next is not part of the logo: it has the settings typing had
+    // before it, not its last letter's (the TX logo's X is lowered, and the text after
+    // would be too). The insertion point stands outside the logo's closing brace.
+    if (atClosingBrace()) {
+        m_outsideBrace = true;
+        m_typingStyle.emplace(before);           // set, even to "no settings"
+    }
 }
 
 // Edit > Include Chapter File: the files' names as lines of a book's list.

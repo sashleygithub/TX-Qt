@@ -71,11 +71,12 @@ public:
     // The document shown and edited. The canvas lays it out again each time it changes.
     void setDocument(Document *document);
 
-    // Edit menu: Cut, Copy, Paste, Select All; F11 and F12's sample text, at the
-    // insertion point.
+    // Edit menu: Cut, Copy, Paste, Paste and Match Style, Select All; F11 and F12's
+    // sample text, at the insertion point.
     void cut();
     void copy();
     void paste();
+    void pasteAndMatchStyle();
     void selectAll();
     void insertParagraphs(const QStringList &paragraphs, const QString &title);
     // Edit > Find (PageCanvasFind.cpp): the canvas the Find panel works on (the one
@@ -338,6 +339,7 @@ private:
     // C++ idiom: std::function is a callable (here, a lambda) passed in; it gets the
     // editor to work with, as a block would.
     void edit(const QString &title, bool typing, const std::function<bool(class TextEditor &)> &edit);
+    void pasteClipboard(bool matchStyle);         // Paste, or Paste and Match Style
     void moveCaret(int position, bool extend);
     void showCaret();                                // scrolled into view, and not blinking for a moment
     int lineMove(int position, int lines);           // up or down a line, keeping the column
@@ -367,6 +369,7 @@ private:
     // The insertion point is outside a closing brace (see TextEditor::atClosingBrace):
     // drawn after the brace, and what is typed has no settings of its own.
     bool m_outsideBrace = false;
+    bool m_spaceTyped = false;                  // see TextEditor::spaceTyped
     bool atClosingBrace() const;
     void stepOutsideBrace(bool outside);
     QList<Edge> m_dragEdges;                    // being dragged (none: no drag)
