@@ -192,9 +192,11 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     add(edit, QObject::tr("Insert Index Entry…"), key(Qt::Key_F6), [window] { window->canvas()->insertIndexEntry(); });
     add(edit, QObject::tr("Insert Index"), QKeySequence(), [window] { window->canvas()->insertContents(true); });
     QMenu *logo = edit->addMenu(QObject::tr("Insert Logo"));
-    add(logo, QObject::tr("TeX"), {}, [window] { window->canvas()->insertLogo("TeX"); });
-    add(logo, QObject::tr("LaTeX"), {}, [window] { window->canvas()->insertLogo("LaTeX"); });
-    add(logo, QObject::tr("TX"), {}, [window] { window->canvas()->insertLogo("TX"); });
+    // Command-Control T, L and X (Ctrl+Alt+Shift on Linux and Windows).
+    const Qt::KeyboardModifiers logoKeys = Platform::commandControl();
+    add(logo, QObject::tr("TeX"), key(logoKeys, Qt::Key_T), [window] { window->canvas()->insertLogo("TeX"); });
+    add(logo, QObject::tr("LaTeX"), key(logoKeys, Qt::Key_L), [window] { window->canvas()->insertLogo("LaTeX"); });
+    add(logo, QObject::tr("TX"), key(logoKeys, Qt::Key_X), [window] { window->canvas()->insertLogo("TX"); });
     QAction *footnote = add(edit, QObject::tr("Insert Footnote…"), key(Qt::Key_F7), [window] { window->canvas()->insertNote(false); });
     footnote->setShortcuts({key(Qt::Key_F7), key(Cmd | Opt, Qt::Key_F)});   // and Word's key
     add(edit, QObject::tr("Insert Marginal Note…"), key(Qt::Key_F8), [window] { window->canvas()->insertNote(true); });

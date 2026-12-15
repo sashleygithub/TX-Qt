@@ -364,6 +364,11 @@ private:
     QTimer m_blink;
     QString m_preedit;                          // what the input method is composing
     std::optional<CharStyle> m_typingStyle;     // Bold etc. chosen with nothing selected
+    // The insertion point is outside a closing brace (see TextEditor::atClosingBrace):
+    // drawn after the brace, and what is typed has no settings of its own.
+    bool m_outsideBrace = false;
+    bool atClosingBrace() const;
+    void stepOutsideBrace(bool outside);
     QList<Edge> m_dragEdges;                    // being dragged (none: no drag)
     int m_grabbedPage = 0;
     std::optional<int> m_dragPage;              // the page whose margins change; none: every page

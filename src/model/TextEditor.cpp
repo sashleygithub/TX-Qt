@@ -56,6 +56,23 @@ CharStyle TextEditor::typingStyle() const
     return std::nullopt;
 }
 
+bool TextEditor::atClosingBrace() const
+{
+    if (hasSelection() || m_caret <= 0 || at(m_caret - 1) == '\n')
+        return false;
+    const CharStyles &styles = m_file.styles;
+    const CharStyle before = m_caret - 1 < styles.size() && styles[m_caret - 1]
+                                 ? styles[m_caret - 1]->withoutContent() : std::nullopt;
+    if (!before || before->isEmpty())
+        return false;                  // no settings of its own: no brace
+    // The run ends here: at the paragraph's end, or where the next character's differ.
+    if (m_caret >= m_file.text.size() || at(m_caret) == '\n')
+        return true;
+    const CharStyle after = m_caret < styles.size() && styles[m_caret] ? styles[m_caret]->withoutContent()
+                                                                       : std::nullopt;
+    return after != before;
+}
+
 void TextEditor::replace(int from, int to, const QString &text, const CharStyle &style)
 {
     matchParagraphs();

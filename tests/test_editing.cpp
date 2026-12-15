@@ -14,6 +14,7 @@ private slots:
     void dashesAndQuotes();
     void deleting();
     void paragraphs();
+    void closingBrace();
     void styles();
     void paste();
     void headings();
@@ -141,6 +142,32 @@ void TestEditing::paragraphs()
     QVERIFY(top.deleteBackward());
     QVERIFY(!file.paragraphs[0]);                    // nothing else: no settings left
     QVERIFY(!top.deleteBackward());                  // and then nothing to delete
+}
+
+// The end of an italic run has a closing brace: inside it, typing is italic; outside
+// it (Right arrow, which sets no typing settings), typing is roman.
+void TestEditing::closingBrace()
+{
+    TXFile file;
+    file.text = "one two\nnext";
+    CharacterOverrides italic;
+    italic.italic = true;
+    file.styles = {std::nullopt, std::nullopt, std::nullopt, std::nullopt, italic, italic, italic,
+                   std::nullopt, std::nullopt, std::nullopt, std::nullopt, std::nullopt};
+    QVERIFY(TextEditor(file, 7, 7).atClosingBrace());     // after "two", at the paragraph's end
+    QVERIFY(!TextEditor(file, 6, 6).atClosingBrace());    // inside the run
+    QVERIFY(!TextEditor(file, 3, 3).atClosingBrace());    // before it: no settings before
+    QVERIFY(!TextEditor(file, 4, 7).atClosingBrace());    // something selected
+    TextEditor inside(file, 7, 7);
+    inside.type("s");
+    QVERIFY(file.styles[7] && file.styles[7]->italic == true);
+    TextEditor outside(file, 8, 8);
+    outside.setTypingStyle(std::nullopt);
+    outside.type(" three");
+    QCOMPARE(file.text, QString("one twos three\nnext"));
+    for (int c = 8; c < 14; ++c)
+        QVERIFY(!file.styles[c]);
+    QVERIFY(!TextEditor(file, 14, 14).atClosingBrace());   // roman before: no brace
 }
 
 void TestEditing::styles()

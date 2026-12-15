@@ -41,6 +41,10 @@ public:
         m_typing = style;
         m_hasTyping = true;
     }
+    // True when the insertion point (with nothing selected) is at the end of a run of
+    // characters with settings of their own: at its closing brace, where the insertion
+    // point has a second place, outside the brace, for typing without those settings.
+    bool atClosingBrace() const;
 
     // Change the settings of every selected character (not the ends of paragraphs):
     // `change` gets each one's settings (empty for none) and its position. False if

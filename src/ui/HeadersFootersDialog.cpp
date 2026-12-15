@@ -66,7 +66,8 @@ HeadersFootersDialog::HeadersFootersDialog(const HeadersFooters &headers, const 
     auto *sideRow = new QHBoxLayout;
     sideRow->setSpacing(0);
     const QStringList sideTitles = {tr("Right Pages (odd)"), tr("Left Pages (even)")};
-    for (int side = 0; side < 2; ++side) {
+    // Left before right, as the two pages lie in an open book (side 1, then side 0).
+    for (int side : {1, 0}) {
         auto *button = new QPushButton(sideTitles[side]);
         button->setCheckable(true);
         button->setAutoDefault(false);

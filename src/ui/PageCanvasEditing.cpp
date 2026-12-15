@@ -189,6 +189,16 @@ QRectF PageCanvas::caretRect() const
     const Scaled x = xOf(m_caret - l.paragraphStart, l);
     QRectF r = lineRect(l, x, x, scale());
     r.setWidth(std::max(1.0, std::round(scale())));   // a hairline, a pixel or two wide
+    // Outside a closing brace: after the brace, as the invisibles draw it (a light
+    // "}" at nine tenths of the size of the letters before it).
+    if (m_outsideBrace && m_caret > 0) {
+        const LineBuilder *b = builderAt(m_caret - 1);
+        QFont thin = font();
+        thin.setPixelSize(std::max(5, int(std::lround(spToBp(b ? b->spec().size : l.builder->spec().size)
+                                                       * scale() * 0.9))));
+        thin.setWeight(QFont::Light);
+        r.translate(QFontMetricsF(thin).horizontalAdvance('}'), 0);
+    }
     return r;
 }
 
@@ -260,6 +270,7 @@ void PageCanvas::edit(const QString &title, bool typing, const std::function<boo
     }
     m_caret = editor.caret();
     m_anchor = editor.anchor();
+    m_outsideBrace = false;                    // what was typed outside the brace is before the caret now
     m_goalX = -1;
     m_document->change(title, changed, typing);    // lays out again (see setDocument)
     showCaret();
@@ -269,12 +280,33 @@ void PageCanvas::moveCaret(int position, bool extend)
 {
     m_caret = std::clamp(position, 0, int(m_file.text.size()));
     m_typingStyle.reset();                     // the typing takes the settings of where it goes
+    m_outsideBrace = false;
     if (!extend)
         m_anchor = m_caret;
     if (m_document)
         m_document->endTyping();               // typing after this is a new change for Undo
     showCaret();
     update();
+}
+
+bool PageCanvas::atClosingBrace() const
+{
+    TXFile copy = m_file;                      // (TextEditor works on a file it may change)
+    return TextEditor(copy, m_caret, m_anchor).atClosingBrace();
+}
+
+// Outside a closing brace, typing has no settings of its own (roman, in the paragraph's
+// font); back inside, it takes the run's again.
+void PageCanvas::stepOutsideBrace(bool outside)
+{
+    m_outsideBrace = outside;
+    if (outside)
+        m_typingStyle = CharStyle();
+    else
+        m_typingStyle.reset();
+    if (m_document)
+        m_document->endTyping();
+    showCaret();
 }
 
 void PageCanvas::showCaret()
@@ -356,10 +388,23 @@ void PageCanvas::keyPressEvent(QKeyEvent *event)
     // a standard action, so these are the Mac's keys on the Mac (Command-Left for the
     // start of the line, Option-Left for the word) and Windows' and Linux's elsewhere.
     // Moving: an arrow with a selection goes to that end of it.
-    if (event->matches(QKeySequence::MoveToPreviousChar))
-        moveCaret(hasSelection() ? from : TextEditor::previousCharacter(text, m_caret), false);
-    else if (event->matches(QKeySequence::MoveToNextChar))
-        moveCaret(hasSelection() ? to : TextEditor::nextCharacter(text, m_caret), false);
+    // At the end of a run with settings of its own, the insertion point has two places:
+    // inside its closing brace and outside it. Right steps out before going on; Left
+    // steps back in, and coming to the brace from the right, stops outside it first.
+    if (event->matches(QKeySequence::MoveToPreviousChar)) {
+        if (!hasSelection() && m_outsideBrace) {
+            stepOutsideBrace(false);
+        } else {
+            moveCaret(hasSelection() ? from : TextEditor::previousCharacter(text, m_caret), false);
+            if (atClosingBrace())
+                stepOutsideBrace(true);
+        }
+    } else if (event->matches(QKeySequence::MoveToNextChar)) {
+        if (!hasSelection() && !m_outsideBrace && atClosingBrace())
+            stepOutsideBrace(true);
+        else
+            moveCaret(hasSelection() ? to : TextEditor::nextCharacter(text, m_caret), false);
+    }
     else if (event->matches(QKeySequence::SelectPreviousChar))
         moveCaret(TextEditor::previousCharacter(text, m_caret), true);
     else if (event->matches(QKeySequence::SelectNextChar))
