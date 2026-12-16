@@ -144,6 +144,16 @@ void Application::setShowsAdvancedSettings(bool on)
     QSettings().setValue("advancedSettings", on);
 }
 
+bool Application::typesTeXCommands()
+{
+    return QSettings().value("texCommands", true).toBool();
+}
+
+void Application::setTypesTeXCommands(bool on)
+{
+    QSettings().setValue("texCommands", on);
+}
+
 bool Application::hasDocumentWindow(const QWidget *except) const
 {
     for (QWidget *widget : topLevelWidgets())

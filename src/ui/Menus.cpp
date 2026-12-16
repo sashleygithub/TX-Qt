@@ -161,6 +161,15 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     add(edit, QObject::tr("Paste and Match Style"), key(Cmd | Opt | Shift, Qt::Key_V),
         [window] { window->canvas()->pasteAndMatchStyle(); });
     add(edit, QObject::tr("Select All"), QKeySequence::SelectAll, [window] { window->canvas()->selectAll(); });
+    // Type TeX Commands: checked or not, for every window (each window's menus show
+    // the setting as it is when opened).
+    QAction *texCommands = add(edit, QObject::tr("Type TeX Commands"), {}, [] {
+        Application::setTypesTeXCommands(!Application::typesTeXCommands());
+    });
+    texCommands->setCheckable(true);
+    texCommands->setChecked(Application::typesTeXCommands());
+    QObject::connect(edit, &QMenu::aboutToShow, texCommands,
+                     [texCommands] { texCommands->setChecked(Application::typesTeXCommands()); });
     edit->addSeparator();
     QMenu *find = edit->addMenu(QObject::tr("Find"));
     add(find, QObject::tr("Find…"), key(Cmd, Qt::Key_F), [] { FindPanel::shared()->showPanel(false); });

@@ -10,6 +10,7 @@
 #include <QFileInfo>
 #include <QTemporaryDir>
 #include "model/TXFile.h"
+#include "model/TeXCommands.h"
 
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -21,6 +22,7 @@ class TestModel : public QObject
 
 private slots:
     void paperSizes();
+    void texCommands();
     void settingsRoundTrip();
     void olderFiles();
     void notTX();
@@ -354,6 +356,31 @@ void TestModel::book()
     // B opened on its own goes on from A's one chapter.
     QCOMPARE(Book::chaptersBefore(QDir(dir.path()).filePath("b.tx")), std::optional<int>(1));
     QCOMPARE(Book::chaptersBefore(QDir(dir.path()).filePath("a.tx")), std::optional<int>(0));
+}
+
+void TestModel::texCommands()
+{
+    using namespace TeXCommands;
+    // Names as TeX has them, letters only or one other character.
+    QVERIFY(named("newpage") && named("newpage")->kind == Kind::PageBreak);
+    QVERIFY(named("%") && named("%")->text == "%");
+    QVERIFY(named("\\") && named("\\")->text == QString(QChar(0xE001)));   // \\: a line break
+    QCOMPARE(named("textbackslash")->text, QString("\\"));
+    QVERIFY(named("Large") && named("large") && named("Large") != named("large"));   // case counts
+    QVERIFY(!named("sub"));
+    QVERIFY(isPrefix("newp"));
+    QVERIFY(!isPrefix("newpx"));
+    // No name twice.
+    QStringList names;
+    for (const Command &c : all()) {
+        QVERIFY2(!names.contains(c.name), qPrintable(c.name));
+        names << c.name;
+    }
+    // LaTeX's sizes: its own tables at 10, 11 and 12pt, in proportion elsewhere.
+    QCOMPARE(size(4, 10 * kSpPerPoint), 10 * kSpPerPoint);
+    QCOMPARE(size(5, 10 * kSpPerPoint), 12 * kSpPerPoint);
+    QCOMPARE(size(0, 12 * kSpPerPoint), 6 * kSpPerPoint);
+    QCOMPARE(size(9, 20 * kSpPerPoint), Scaled(std::lround(24.88 * 2 * kSpPerPoint)));
 }
 
 QTEST_GUILESS_MAIN(TestModel)

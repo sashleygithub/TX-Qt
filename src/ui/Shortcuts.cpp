@@ -113,6 +113,26 @@ QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl, Qt::KeyboardModifie
         {"& / \\\\", tr("In a matrix (\\pmatrix, \\bmatrix): the next cell (a new column after the last); a new row")},
         {keyText({}, Qt::Key_Escape) + orSep + keyText({}, Qt::Key_Return), tr("End the formula")},
     }});
+    sections.append({tr("TeX Commands"), {
+        {"\\" + tr("name") + " " + tr("then a space"),
+         tr("A TeX command in the text, the name ended as in TeX (Edit > Type TeX Commands turns this off)")},
+        {keyText({}, Qt::Key_Backspace) + orSep + keyText({}, Qt::Key_Escape),
+         tr("Take back a letter of the name, or forget it (a name TX doesn't know shows in red)")},
+        {"\\newpage \\clearpage / \\pagebreak / \\columnbreak", tr("Page break; page break filling the page; column break")},
+        {"\\\\ \\newline / \\linebreak / \\hfill / \\vfill / \\par",
+         tr("Line break; stretched line break; fill; vertical fill; new paragraph")},
+        {"\\smallskip \\medskip \\bigskip / \\quad \\qquad",
+         tr("3, 6 or 12 points before the paragraph; a space 1 or 2 ems wide")},
+        {"\\bfseries \\mdseries \\itshape \\upshape \\scshape \\normalfont \\em",
+         tr("Bold, not bold, italic, upright, small caps, roman, emphasis (also \\bf \\it \\sc \\rm)")},
+        {"\\tiny \\small \\normalsize \\large \\Large … \\Huge", tr("LaTeX’s sizes, for the selection or what is typed next")},
+        {"\\centering \\raggedright \\raggedleft \\justifying", tr("The paragraph’s alignment")},
+        {"\\tableofcontents \\printindex \\mainmatter", tr("Table of contents; index; main matter starts here")},
+        {"\\TeX \\LaTeX \\TX \\today", tr("The logos; today’s date")},
+        {"\\% \\$ \\& \\# \\_ \\{ \\} \\textbackslash", tr("The character itself")},
+        {"\\ldots \\textendash \\textemdash \\S \\P \\dag \\copyright", tr("… – — § ¶ † ©")},
+        {"\\" + keyText({}, Qt::Key_Space), tr("Control space: a space a period doesn’t widen")},
+    }});
     sections.append({tr("Dialogs"), {
         {keyText(Cmd, Qt::Key_Return), tr("Footnote or marginal note: Insert (%1 alone starts a new paragraph)")
                                            .arg(keyText({}, Qt::Key_Return))},

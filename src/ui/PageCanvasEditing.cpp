@@ -7,6 +7,7 @@
 
 #include "model/TextEditor.h"
 #include "platform/Platform.h"
+#include "ui/Application.h"
 #include "ui/Document.h"
 #include "ui/FootnoteDialog.h"
 #include "ui/IndexEntryDialog.h"
@@ -285,6 +286,7 @@ void PageCanvas::moveCaret(int position, bool extend)
     m_typingStyle.reset();                     // the typing takes the settings of where it goes
     m_outsideBrace = false;
     m_spaceTyped = false;
+    m_texCommand.clear();                      // a command half typed is forgotten
     if (!extend)
         m_anchor = m_caret;
     if (m_document)
@@ -375,6 +377,9 @@ void PageCanvas::keyPressEvent(QKeyEvent *event)
             QWidget::keyPressEvent(event);
         return;
     }
+    // A TeX command being typed (PageCanvasTeX.cpp) takes the keys it needs.
+    if (texKeyPress(event))
+        return;
     if (event->text() == "$" && !(event->modifiers() & (Qt::ControlModifier | Qt::MetaModifier))) {
         toggleMathMode();
         return;
@@ -680,6 +685,16 @@ void PageCanvas::inputMethodEvent(QInputMethodEvent *event)
         m_preedit.clear();
         if (!commit.isEmpty())
             mathTyped(commit);
+        return;
+    }
+    // A TeX command's name being typed, or a backslash starting one: the letters go to
+    // the name (on the Mac, letters with an accent menu, such as s and L, come here
+    // rather than to keyPressEvent).
+    if (!m_texCommand.isEmpty() || (commit.contains('\\') && Application::typesTeXCommands())) {
+        m_preedit.clear();
+        if (!commit.isEmpty())
+            texTyped(commit);
+        update();
         return;
     }
     // The Mac's accent menu (holding a letter down) replaces the letter just typed.

@@ -270,6 +270,7 @@ void PageCanvas::paintEvent(QPaintEvent *event)
     drawParagraphButtons(p);
     drawCharacterButton(p);
     drawCaret(p, k);
+    drawTeXCommand(p);
     drawDragLabel(p);
 }
 

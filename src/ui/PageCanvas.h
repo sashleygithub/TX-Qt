@@ -9,6 +9,7 @@
 
 #include "layout/Typesetter.h"
 #include "model/Find.h"
+#include "model/TeXCommands.h"
 #include "ui/CharacterSettingsDialog.h"
 
 #include <QTimer>
@@ -318,6 +319,15 @@ private:
     QRectF mathCaretRect() const;
     void drawMathBox(QPainter &p, const MathBox &box, const QPointF &origin, double k, bool screen, bool editing) const;
     void drawMathEditing(QPainter &p, double k);
+
+    // TeX commands typed in the text (PageCanvasTeX.cpp): \newpage, \bfseries, \%.
+    // The name being typed ("\newp"), shown above the insertion point; empty if none.
+    QString m_texCommand;
+    bool texKeyPress(QKeyEvent *event);          // false: not for a command being typed
+    void texTyped(const QString &text);
+    bool finishTeXCommand();                     // false: no such command (the name stays)
+    void runTeXCommand(const TeXCommands::Command &command);
+    void drawTeXCommand(QPainter &p);
 
     // Each paragraph's round button, level with its first line in the left margin.
     struct ParagraphButton {

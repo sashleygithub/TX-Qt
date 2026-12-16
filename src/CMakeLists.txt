@@ -38,6 +38,7 @@ qt_add_library(txcore STATIC
     model/TXFile.cpp         model/TXFile.h
     model/TeXQuotes.cpp      model/TeXQuotes.h
     model/TextEditor.cpp     model/TextEditor.h
+    model/TeXCommands.cpp    model/TeXCommands.h
     model/Find.cpp           model/Find.h
     model/PlainText.cpp      model/PlainText.h
     model/Book.cpp           model/Book.h
@@ -126,6 +127,7 @@ qt_add_executable(TX
     ui/PageCanvasCommands.cpp
     ui/PageCanvasPrint.cpp
     ui/PageCanvasMath.cpp
+    ui/PageCanvasTeX.cpp
     ui/MathPalette.cpp       ui/MathPalette.h
     ui/FindPanel.cpp         ui/FindPanel.h
     ui/SingleInstance.cpp    ui/SingleInstance.h

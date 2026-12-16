@@ -31,6 +31,9 @@ public:
     // appear only while it is on. Remembered from one launch to the next.
     static bool showsAdvancedSettings();
     static void setShowsAdvancedSettings(bool on);
+    // Edit > Type TeX Commands: a backslash starts a TeX command (\newpage) in the text.
+    static bool typesTeXCommands();
+    static void setTypesTeXCommands(bool on);
 
     // Slots are ordinary methods that signals (a menu item chosen, a button
     // clicked) can be connected to, like an action method in Cocoa.
