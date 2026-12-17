@@ -6,9 +6,14 @@ TeX line-breaking algorithm, hyphenates with TeX's patterns, and sets mathematic
 with TeX's rules. What you see on the screen is what prints, and the same document
 breaks into the same lines on the Mac, Linux and Windows.
 
-This is the cross-platform TX, in C++20 and Qt 6. It is a port of the original TX
-for the Mac, written in Swift ([sashleygithub/TX](https://github.com/sashleygithub/TX)),
-and reads and writes the same `.tx` files.
+You get TeX's typesetting without learning TeX or LaTeX: every command is in a menu,
+a dialog or a key. If you know the commands, you can type them too.
+
+**[Download TX 1.0 for the Mac](https://github.com/sashleygithub/TX-Qt/releases/latest)**
+· [The TX Manual (PDF)](https://github.com/sashleygithub/TX-Qt/releases/latest)
+
+This is the cross-platform TX, in C++20 and Qt 6. It began as a port of the first TX,
+written in Swift for the Mac ([sashleygithub/TX](https://github.com/sashleygithub/TX)).
 
 ![A TX window: a collection of formulas, with its table of contents](docs/screenshots/window.png)
 
@@ -33,6 +38,11 @@ and reads and writes the same `.tx` files.
   every system. Fonts installed on your computer work too.
 - **Printing and PDF.** Print, or export a document or a whole book as PDF. With F1
   off, the screen shows the page exactly as it will print.
+- **TeX commands, if you want them.** Type `\section`, `\bfseries`, `\large`,
+  `\newpage` and dozens more in the text, and TX does what each one asks.
+- **Export as LaTeX.** Export a document or a whole book as a `.tex` file for
+  LuaLaTeX, to finish in TeX or send to a journal or Overleaf.
+- **Spelling.** Misspelled words are underlined as you type.
 - **Keyboard first.** Every command has a key, and the Shortcuts panel (F5) lists
   and searches them all.
 
@@ -62,11 +72,32 @@ Alt for ⌥.
 
 ![The Shortcuts panel](docs/screenshots/shortcuts.png)
 
-## Download
+## Download and install
 
-Ready-to-run versions for the Mac, Linux and Windows will be on the
-[Releases](https://github.com/sashleygithub/TX-Qt/releases) page. Until then, build
-TX from source as below.
+### Mac
+
+TX 1.0 runs on macOS 14.4 (Sonoma) and later, on Apple silicon and Intel Macs.
+
+1. Download `TX-1.0.0-mac.dmg` from the
+   [latest release](https://github.com/sashleygithub/TX-Qt/releases/latest).
+2. Open it and drag TX onto Applications.
+3. Open TX. Apple hasn't notarized TX, so the first time macOS says it can't check TX
+   for malware. Click **Done**. Then open **System Settings > Privacy & Security**,
+   scroll down to the note that TX was blocked, click **Open Anyway** and confirm.
+   From then on TX opens like any other app.
+
+If you use the Terminal, this command does the same as step 3:
+
+    xattr -dr com.apple.quarantine /Applications/TX.app
+
+### Linux and Windows
+
+Ready-to-run versions are on the way. Until then, build TX from source as below.
+
+### The manual
+
+*The TX Manual* (PDF) is on the release page. It covers every command, and its
+source in [docs/manual](docs/manual) is a book written in TX.
 
 ## Building
 
