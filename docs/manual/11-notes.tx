@@ -1,0 +1,411 @@
+{
+ "format": "TX",
+ "version": 1,
+ "settings": {
+  "alignment": "justified",
+  "baselineSkip": 943718,
+  "brokenPenalty": 100,
+  "clubPenalty": 150,
+  "columns": {
+   "count": 1,
+   "gap": 1179648
+  },
+  "firstLineIndent": 786432,
+  "fontName": "Optima-Regular",
+  "fontSize": 786432,
+  "frenchSpacing": false,
+  "hangingIndent": 0,
+  "hangingPunctuation": false,
+  "headers": {
+   "firstNumber": 2,
+   "firstPage": 2,
+   "footerCenter": "",
+   "footerLeft": "",
+   "footerRight": "",
+   "headerCenter": "",
+   "headerLeft": "\\leftmark",
+   "headerRight": "\\thepage",
+   "leftParts": [
+    "\\thepage",
+    "",
+    "The TX Manual",
+    "",
+    "",
+    ""
+   ],
+   "leftStyles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "mainMatterNumber": 1,
+   "roman": false,
+   "styles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "twoSided": true
+  },
+  "headings": [
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "hfuzz": 6554,
+  "leftIndent": 0,
+  "marginBottom": 4736287,
+  "marginLeft": 5020478,
+  "marginRight": 5020478,
+  "marginTop": 4736287,
+  "mirrorMargins": true,
+  "openAnyPage": false,
+  "pageColumns": [],
+  "pageHeight": 46619270,
+  "pageMargins": [],
+  "pageWidth": 32817731,
+  "paperName": "Custom",
+  "parSkip": 0,
+  "plainPages": [],
+  "rightIndent": 0,
+  "widowPenalty": 150
+ },
+ "text": "Footnotes and Marginal Notes\nFootnotes\nPut the insertion point where the note’s number should go and press F7, or Option-Command-F as in Word. Type the note in the dialog that opens. Return starts a new paragraph in the note; Command-Return inserts it. Command-B and Command-I make words bold and italic. The TeX, LaTeX, and TX buttons, or Command-Control-T, L, and X, put in a logo.\nTX numbers the notes, puts each number in the text as a raised figure, and sets the note at the foot of the page that holds its number, below a short rule, in smaller type. In a document with chapters the numbers start at 1 in each chapter, as in a LATEX book; without chapters they run straight through, as in an article. Add or delete a note and the others number themselves anew.\nTo change a note, click it at the foot of the page. The dialog opens with its text, and its Remove Footnote button takes the note out. You may also delete the number in the text as you would a letter.\nA long note that won’t fit on its page runs on to the foot of the next.\nMarginal Notes\nA marginal note sits in the margin beside the line where you put it, LATEX’s \\marginpar. Press F8 and type it as you would a footnote. TX sets it in footnote type, its first line level with the line its mark sits on, in the right margin, or in a book in the outer margin. A note that would run into the one above it moves down.\nClick a marginal note to change or remove it. Give the page a wide enough margin for its notes: an inch or more.",
+ "paragraphs": [
+  {
+   "heading": 4
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  null,
+  null,
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null
+ ],
+ "styles": [
+  {
+   "length": 141
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Word"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "footnotes"
+    ]
+   }
+  },
+  {
+   "length": 167
+  },
+  {
+   "length": 3,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 5,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 2,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 56
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "logos",
+     "in notes"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 247
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 222
+  },
+  {
+   "length": 15,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 165
+  },
+  {
+   "length": 1,
+   "style": {
+    "footnote": {
+     "text": "Like this one, if it falls near the foot of a page. TX breaks a footnote between pages as TEX does.",
+     "styles": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+       "kern": -10924
+      },
+      {
+       "raise": -15663
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      {
+       "kern": -10924
+      },
+      {
+       "kern": -8192,
+       "raise": -15663
+      },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+     ]
+    }
+   }
+  },
+  {
+   "length": 85
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 10,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "marginal notes"
+    ]
+   }
+  },
+  {
+   "length": 47
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 303
+  }
+ ]
+}

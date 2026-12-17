@@ -1,0 +1,649 @@
+{
+ "format": "TX",
+ "version": 1,
+ "settings": {
+  "alignment": "justified",
+  "baselineSkip": 943718,
+  "brokenPenalty": 100,
+  "clubPenalty": 150,
+  "columns": {
+   "count": 1,
+   "gap": 1179648
+  },
+  "firstLineIndent": 786432,
+  "fontName": "Optima-Regular",
+  "fontSize": 786432,
+  "frenchSpacing": false,
+  "hangingIndent": 0,
+  "hangingPunctuation": false,
+  "headers": {
+   "firstNumber": 2,
+   "firstPage": 2,
+   "footerCenter": "",
+   "footerLeft": "",
+   "footerRight": "",
+   "headerCenter": "",
+   "headerLeft": "\\leftmark",
+   "headerRight": "\\thepage",
+   "leftParts": [
+    "\\thepage",
+    "",
+    "The TX Manual",
+    "",
+    "",
+    ""
+   ],
+   "leftStyles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "mainMatterNumber": 1,
+   "roman": false,
+   "styles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "twoSided": true
+  },
+  "headings": [
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "hfuzz": 6554,
+  "leftIndent": 0,
+  "marginBottom": 4736287,
+  "marginLeft": 5020478,
+  "marginRight": 5020478,
+  "marginTop": 4736287,
+  "mirrorMargins": true,
+  "openAnyPage": false,
+  "pageColumns": [],
+  "pageHeight": 46619270,
+  "pageMargins": [],
+  "pageWidth": 32817731,
+  "paperName": "Custom",
+  "parSkip": 0,
+  "plainPages": [],
+  "rightIndent": 0,
+  "widowPenalty": 150
+ },
+ "text": "The Page on the Screen\nA TX window shows pages, one under the next, as they will print. You type straight onto them. This chapter shows how to look at the pages: how big, how many at once, and what marks TX can add to help you work.\nSize\nThe View menu holds four sizes.\nFit Page (Command-1) shrinks or grows the page until the whole page fits in the window.\nFit Width (Command-2) makes the page as wide as the window. You scroll to see its foot.\nActual Size (Command-0) shows the page at the size it will print.\nMagnification (Command-3) opens a list of sizes. Pick one, or type your own.\nF3 steps through Fit Page, Fit Width, and Actual Size in turn. Page Up and Page Down move a page at a time.\nWhen you resize the window, a page set to Fit Page or Fit Width keeps its fit.\nInvisibles\nPress F1 (or Command-8, as in Word) to show the invisibles. TX then draws what the page holds but won’t print:\nParagraph marks (¶) at the end of each paragraph.\nBraces in red around letters that carry settings of their own, such as a raised letter or a word in another font. Click a brace to open the settings of the letters inside it.\nParagraph buttons beside each paragraph. Click one to open that paragraph’s settings (chapter 6).\nA Page button (“Page 3”) beside each page. Click it to give that page margins or columns of its own (chapter 7).\nHyphen marks where TX broke a word at the end of a line. Click one to change how TX hyphenates the word (chapter 15).\nIndex notes in red under each column: one note for each index entry on the column, numbered. Click a note to change the entry or take it out (chapter 12).\nSpaces and fills: the marks for page breaks, vertical space, and fills (chapter 9). Drag a vertical space to change its height, or click it to type the height.\nPress F1 again to hide them. With the invisibles hidden, the screen shows the page as the printer will print it.\nMargin Guides\nF2 shows and hides the margin guides: thin lines that mark where the text stops on each side. Drag a guide to move that page’s margin. Hold Shift while you drag to move the margin on every page. TX shows the new margin as you drag and sets the text anew when you let go.\nOverfull Lines\nNow and then TX can’t break a paragraph without one line running past the margin, as when a long word won’t hyphenate. TEX calls such a line overfull. TX marks it with a red bar in the margin. Point at the bar and TX tells you how far the line runs over: “Overfull line: 2.4pt too wide.”\nF4 hides and shows these marks. They never print.\nTo mend an overfull line, rewrite a few words, tell TX where the word may break (chapter 15), or give the paragraph more room to stretch (chapter 4).\nTabs on the Mac\nOn the Mac, TX can hold documents as tabs in one window. Choose View > Show Tab Bar to see the tabs, and View > Show All Tabs (Shift-Command-backslash) to see them all as small pages. The Window menu moves a tab to its own window or merges windows into tabs.\nAdvanced Settings\nSome settings few people need: TX hides them until you choose View > Show Advanced Settings (on the Mac, the item sits in the TX menu). The check mark holds for every window and stays when you quit. Kerning (chapter 5) is one such setting.",
+ "paragraphs": [
+  {
+   "heading": 4
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  null,
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  }
+ ],
+ "styles": [
+  {
+   "length": 25
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 177
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 63
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "view",
+     "sizes"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 20,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 68
+  },
+  {
+   "length": 21,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 67
+  },
+  {
+   "length": 23,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 43
+  },
+  {
+   "length": 25,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 51
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "magnification"
+    ]
+   }
+  },
+  {
+   "length": 233
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Word"
+    ]
+   }
+  },
+  {
+   "length": 25
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "invisibles"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 49
+  },
+  {
+   "length": 15,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 35
+  },
+  {
+   "length": 6,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 168
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "braces"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 17,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 80
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "paragraph buttons"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 13,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 99
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Page Settings"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 12,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 7
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 60
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 35
+  },
+  {
+   "length": 11,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 144
+  },
+  {
+   "length": 16,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 308
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "margin guides"
+    ]
+   }
+  },
+  {
+   "length": 158
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 102
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 104
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 20
+  },
+  {
+   "length": 8,
+   "style": {
+    "italic": true
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "overfull lines"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 61
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 174
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 122
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Mac"
+    ]
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 42
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "tabs"
+    ]
+   }
+  },
+  {
+   "length": 252
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 58
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "advanced settings"
+    ]
+   }
+  },
+  {
+   "length": 12
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Mac"
+    ]
+   }
+  },
+  {
+   "length": 23
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 111
+  }
+ ]
+}

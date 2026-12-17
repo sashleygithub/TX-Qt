@@ -1,0 +1,561 @@
+{
+ "format": "TX",
+ "version": 1,
+ "settings": {
+  "alignment": "justified",
+  "baselineSkip": 943718,
+  "brokenPenalty": 100,
+  "clubPenalty": 150,
+  "columns": {
+   "count": 1,
+   "gap": 1179648
+  },
+  "firstLineIndent": 786432,
+  "fontName": "Optima-Regular",
+  "fontSize": 786432,
+  "frenchSpacing": false,
+  "hangingIndent": 0,
+  "hangingPunctuation": false,
+  "headers": {
+   "firstNumber": 2,
+   "firstPage": 2,
+   "footerCenter": "",
+   "footerLeft": "",
+   "footerRight": "",
+   "headerCenter": "",
+   "headerLeft": "\\leftmark",
+   "headerRight": "\\thepage",
+   "leftParts": [
+    "\\thepage",
+    "",
+    "The TX Manual",
+    "",
+    "",
+    ""
+   ],
+   "leftStyles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "mainMatterNumber": 1,
+   "roman": false,
+   "styles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "twoSided": true
+  },
+  "headings": [
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "hfuzz": 6554,
+  "leftIndent": 0,
+  "marginBottom": 4736287,
+  "marginLeft": 5020478,
+  "marginRight": 5020478,
+  "marginTop": 4736287,
+  "mirrorMargins": true,
+  "openAnyPage": false,
+  "pageColumns": [],
+  "pageHeight": 46619270,
+  "pageMargins": [],
+  "pageWidth": 32817731,
+  "paperName": "Custom",
+  "parSkip": 0,
+  "plainPages": [],
+  "rightIndent": 0,
+  "widowPenalty": 150
+ },
+ "text": "Headers and Footers\nA header runs across the top of each page, above the text; a footer runs across the foot. In LATEX you shape them with the fancyhdr package and a dozen commands. In TX you fill in six boxes.\nThe Dialog\nChoose Document > Headers and Footers. The dialog shows a header row and a footer row, each with three boxes: Left, Center, and Right. Type what each part should say. A part you leave empty prints nothing.\nClick Format… under a box to set the font, size, style, capitals, and underline of that part. A running head often looks best in small capitals or italic, a size smaller than the text.\nPage Numbers and Running Heads\nThree words, typed in any box, stand for what changes from page to page:\n\\thepage: the page number.\n\\leftmark: the chapter, as “Chapter 2. Methods,” or the section if the document has no chapters. An unnumbered chapter puts its bare title here: “Preface.”\n\\rightmark: the section, as “2.3. Sampling,” or the subsection if the document has no chapters.\nYou don’t need to remember them: the Insert menu in the dialog types each one for you. You may mix them with words, as in “Page \\thepage.”\nLeft and Right Pages\nUnder Pages, choose The same on every page for an article or report, or Different on left and right pages for a book. With the second, the dialog shows two tabs, Right Pages (odd) and Left Pages (even), each with its own six boxes. A book puts the page number at the outer edge: right on right pages, left on left pages.\nThis book puts the chapter and page number on right pages, and the page number and the book’s title on left pages.\nNumbering the Pages\nStart on page: the first page that shows a header and footer. Type 2 to leave a title page bare. (1 is the first page.)\nNumber that page: the number that page shows. The pages after it count on from there.\nNumbers: Arabic (1, 2, 3) or Roman (i, ii, iii).\nArabic from page: where the main matter starts. From that page the numbers run 1, 2, 3 in arabic, and the pages before keep roman numbers. Leave it empty for no main matter. Edit > Start Main Matter Here does the same from the text (chapter 12).\nThe two boxes beside the rows set how far the header sits above the text, and the footer below it, measured to their baselines. Empty boxes put each one halfway into the margin.\nChapter Pages and Bare Pages\nA chapter’s first page shows no header, only its page number, centered in the footer, as LATEX’s plain page style does. To strip a page of its header and footer, click in a paragraph that starts on it and choose Edit > No Header or Footer on This Page, LATEX’s \\thispagestyle{empty}. The page stays bare wherever the paragraph moves, as this book’s colophon does.",
+ "paragraphs": [
+  {
+   "heading": 4
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  }
+ ],
+ "styles": [
+  {
+   "length": 113
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 26
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 30
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "fancyhdr"
+    ]
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 73
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Headers and Footers"
+    ]
+   }
+  },
+  {
+   "length": 72
+  },
+  {
+   "length": 4,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 6,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 5,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 79
+  },
+  {
+   "length": 7,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 275
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "running heads"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 18
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "\\thepage"
+    ],
+    "indexSortAs": "thepage"
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 9,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 146
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "\\leftmark"
+    ],
+    "indexSortAs": "leftmark"
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 10,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 85
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "\\rightmark"
+    ],
+    "indexSortAs": "rightmark"
+   }
+  },
+  {
+   "length": 38
+  },
+  {
+   "length": 6,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 123
+  },
+  {
+   "length": 5,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 9
+  },
+  {
+   "length": 22,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 30
+  },
+  {
+   "length": 33,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 12
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "two-sided documents"
+    ]
+   }
+  },
+  {
+   "length": 45
+  },
+  {
+   "length": 17,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 17,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 255
+  },
+  {
+   "length": 13,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 107
+  },
+  {
+   "length": 16,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 70
+  },
+  {
+   "length": 7,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 41
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "page numbers",
+     "roman"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 16,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 229
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "main matter"
+    ]
+   }
+  },
+  {
+   "length": 297
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 26
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "chapter pages"
+    ]
+   }
+  },
+  {
+   "length": 134
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 21,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "bare pages"
+    ]
+   }
+  },
+  {
+   "length": 80
+  }
+ ]
+}

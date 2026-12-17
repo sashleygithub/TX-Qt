@@ -1,0 +1,84 @@
+{
+ "format": "TX",
+ "version": 1,
+ "settings": {
+  "alignment": "justified",
+  "baselineSkip": 943718,
+  "brokenPenalty": 100,
+  "clubPenalty": 150,
+  "columns": {
+   "count": 1,
+   "gap": 1179648
+  },
+  "firstLineIndent": 786432,
+  "fontName": "Optima-Regular",
+  "fontSize": 786432,
+  "frenchSpacing": false,
+  "hangingIndent": 0,
+  "hangingPunctuation": false,
+  "headers": {
+   "firstNumber": 2,
+   "firstPage": 2,
+   "footerCenter": "",
+   "footerLeft": "",
+   "footerRight": "",
+   "headerCenter": "",
+   "headerLeft": "\\leftmark",
+   "headerRight": "\\thepage",
+   "leftParts": [
+    "\\thepage",
+    "",
+    "The TX Manual",
+    "",
+    "",
+    ""
+   ],
+   "leftStyles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "mainMatterNumber": 1,
+   "roman": false,
+   "styles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "twoSided": true
+  },
+  "headings": [
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "hfuzz": 6554,
+  "leftIndent": 0,
+  "marginBottom": 4736287,
+  "marginLeft": 5020478,
+  "marginRight": 5020478,
+  "marginTop": 4736287,
+  "mirrorMargins": true,
+  "openAnyPage": false,
+  "pageColumns": [],
+  "pageHeight": 46619270,
+  "pageMargins": [],
+  "pageWidth": 32817731,
+  "paperName": "Custom",
+  "parSkip": 0,
+  "plainPages": [],
+  "rightIndent": 0,
+  "widowPenalty": 150
+ },
+ "text": "title\n\\tableofcontents\npreface\n01-start\n02-screen\n03-typing\n04-typesetting\n05-characters\n06-paragraphs\n07-document\n08-headings\n09-breaks\n10-headers\n11-notes\n12-contents\n13-math\n14-texcommands\n15-hyphenation\n16-books\n17-printing\n18-files\nappendix-a\nappendix-b\nappendix-c\n\\printindex\ncolophon"
+}

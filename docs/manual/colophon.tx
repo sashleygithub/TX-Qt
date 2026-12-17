@@ -1,0 +1,269 @@
+{
+ "format": "TX",
+ "paragraphs": [
+  {
+   "vfillBefore": true,
+   "plainPage": true,
+   "fontSize": 655360,
+   "lineSpacing": 786432,
+   "firstLineIndent": 0
+  },
+  {
+   "fontSize": 655360,
+   "lineSpacing": 786432,
+   "firstLineIndent": 0,
+   "paragraphSpacing": 393216
+  },
+  {
+   "fontSize": 655360,
+   "lineSpacing": 786432,
+   "firstLineIndent": 0,
+   "paragraphSpacing": 393216
+  }
+ ],
+ "settings": {
+  "alignment": "justified",
+  "baselineSkip": 943718,
+  "brokenPenalty": 100,
+  "clubPenalty": 150,
+  "columns": {
+   "count": 1,
+   "gap": 1179648
+  },
+  "firstLineIndent": 786432,
+  "fontName": "Optima-Regular",
+  "fontSize": 786432,
+  "frenchSpacing": false,
+  "hangingIndent": 0,
+  "hangingPunctuation": false,
+  "headers": {
+   "firstNumber": 2,
+   "firstPage": 2,
+   "footerCenter": "",
+   "footerLeft": "",
+   "footerRight": "",
+   "headerCenter": "",
+   "headerLeft": "\\leftmark",
+   "headerRight": "\\thepage",
+   "leftParts": [
+    "\\thepage",
+    "",
+    "The TX Manual",
+    "",
+    "",
+    ""
+   ],
+   "leftStyles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "mainMatterNumber": 1,
+   "roman": false,
+   "styles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "twoSided": true
+  },
+  "headings": [
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "hfuzz": 6554,
+  "leftIndent": 0,
+  "marginBottom": 4736287,
+  "marginLeft": 5020478,
+  "marginRight": 5020478,
+  "marginTop": 4736287,
+  "mirrorMargins": true,
+  "openAnyPage": false,
+  "pageColumns": [],
+  "pageHeight": 46619270,
+  "pageMargins": [
+   {
+    "margins": {
+     "bottom": 4736287,
+     "left": 5209915,
+     "right": 5020478,
+     "top": 4736287
+    },
+    "page": 1
+   }
+  ],
+  "pageWidth": 32817731,
+  "paperName": "Custom",
+  "parSkip": 0,
+  "plainPages": [],
+  "rightIndent": 0,
+  "widowPenalty": 150
+ },
+ "styles": [
+  {
+   "length": 4,
+   "style": {
+    "italic": true
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "italic": true,
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "italic": true,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 7,
+   "style": {
+    "italic": true
+   }
+  },
+  {
+   "length": 24
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "TX Manual, The"
+    ],
+    "indexSortAs": "TX Manual"
+   }
+  },
+  {
+   "length": 53
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 116
+  },
+  {
+   "length": 7,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 34
+  },
+  {
+   "length": 11,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 19
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "GitHub"
+    ]
+   }
+  },
+  {
+   "length": 30,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 15
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 81
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 69
+  }
+ ],
+ "text": "The TX Manual was written and set in TX. Its text is in Optima at 12 points, its commands in TEX Gyre Cursor, and its formulas in Latin Modern Math.\nYou can download the book’s files, one for each chapter and a book.tx that binds them, from the folder docs/manual of TX’s page on GitHub:github.com/sashleygithub/TX-Qt. Open them in TX to see how each page was made.\nOptima comes with the Mac. On Linux and Windows, TX sets the files in another font, and the lines break in other places.",
+ "version": 1
+}

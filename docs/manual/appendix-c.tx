@@ -1,0 +1,1873 @@
+{
+ "format": "TX",
+ "version": 1,
+ "settings": {
+  "alignment": "justified",
+  "baselineSkip": 943718,
+  "brokenPenalty": 100,
+  "clubPenalty": 150,
+  "columns": {
+   "count": 1,
+   "gap": 1179648
+  },
+  "firstLineIndent": 786432,
+  "fontName": "Optima-Regular",
+  "fontSize": 786432,
+  "frenchSpacing": false,
+  "hangingIndent": 0,
+  "hangingPunctuation": false,
+  "headers": {
+   "firstNumber": 2,
+   "firstPage": 2,
+   "footerCenter": "",
+   "footerLeft": "",
+   "footerRight": "",
+   "headerCenter": "",
+   "headerLeft": "\\leftmark",
+   "headerRight": "\\thepage",
+   "leftParts": [
+    "\\thepage",
+    "",
+    "The TX Manual",
+    "",
+    "",
+    ""
+   ],
+   "leftStyles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "mainMatterNumber": 1,
+   "roman": false,
+   "styles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "twoSided": true
+  },
+  "headings": [
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "hfuzz": 6554,
+  "leftIndent": 0,
+  "marginBottom": 4736287,
+  "marginLeft": 5020478,
+  "marginRight": 5020478,
+  "marginTop": 4736287,
+  "mirrorMargins": true,
+  "openAnyPage": false,
+  "pageColumns": [],
+  "pageHeight": 46619270,
+  "pageMargins": [],
+  "pageWidth": 32817731,
+  "paperName": "Custom",
+  "parSkip": 0,
+  "plainPages": [],
+  "rightIndent": 0,
+  "widowPenalty": 150
+ },
+ "text": "Appendix C: What TX Doesn’t Do Yet\nTX can’t do all that TEX and LATEX can. It sets most of what writers write: letters, papers, reports, and books like this one. This appendix lists what it lacks, and how to get by until it comes. Each item is on TX’s list of work to do. The last sections tell you where to turn when you need more.\nTables\nLATEX sets tables with its tabular environment: rows and columns, with rules between them if you want. TX has no tables. For a short list in two columns, such as names and numbers, type the first item, insert a fill (Option-Tab), and type the second: the fill pushes it to the right margin. For columns at set places, use Insert Horizontal Space to put boxes of a fixed width between them (chapter 9).\nCross-References\nIn LATEX you mark a place with \\label and point to it with \\ref or \\pageref, and LATEX fills in “chapter 12” or “page 39” and keeps it right as the book grows. TX has no such marks. Type the numbers yourself, and check them before you print. The table of contents and the index keep up with the pages, so they show where each part has moved.\nPictures\nLATEX places a picture or a drawing with \\includegraphics; TX can’t yet hold one. To leave room for one, use Insert Vertical Space for a space of the picture’s height (chapter 9), and add the picture to the PDF or the printed page by other means.\nLists\nLATEX makes bulleted and numbered lists with itemize and enumerate; TX has neither. Make one with Paragraph Settings: a hanging indent and a first line indent of 0, with a bullet or a number you type (chapter 6). The numbers don’t count themselves, so check them when you add or take out an item.\nCitations\nTX has no \\cite and no bibliography drawn from a file, as BibTeX makes. Type each citation, and set the bibliography as a list with a hanging indent.\nEquation Numbers\nLATEX numbers displayed formulas, (1), (2), and lets you point to them. TX doesn’t number them. You can type a number into the formula itself, after \\qquad.\nAppendices\nLATEX’s \\appendix letters the chapters after it A, B, C, and their sections A.1, A.2. TX has no such switch. This book makes each appendix an unnumbered chapter and writes “Appendix A” in its title.\nOther Languages\nTX hyphenates with Knuth’s patterns for English, and only English. In a text in another language, fix the words TX breaks wrong one at a time with Format > Hyphenation (chapter 15), or turn hyphenation off for a word.\nLong Formulas in a Line\nTEX can break a formula in a line of text after an equals sign or a plus sign. TX keeps such a formula whole, so a long one may run past the margin. Set a long formula on a line of its own, in an empty paragraph.\nBinding Offset\nBinding takes up a strip of paper at the spine, so a book needs more room on the inner side of each page than on the outer. LATEX’s geometry package adds that room with its bindingoffset. TX has no such setting. For now, turn on Mirror on left pages in Document Settings, so the left margin is the inner one, and make it wider than the right by the width the binding takes (chapter 7). Best Line Length then counts that width as margin, so set the margins after you click it.\nSaving as You Go\nTX doesn’t save your work as you type. Press Command-S often.\nWhen You Need TEX Itself\nWhen a document needs what TX can’t give, use TEX and LATEX themselves, the real McCoy. They’re free. Install them on your computer: MacTeX on the Mac, TEX Live on Linux, and TEX Live or MiKTeX on Windows. Or skip the install and work in your browser at overleaf.com.\nTaking a Document to LATEX\nYou needn’t start over. Choose File > Export as LaTeX, and TX writes your document as a .tex file: its paper and margins, fonts, headings, footnotes, formulas, index entries, and headers and footers, each in LATEX’s own commands. For a book, open its book.tx and choose File > Export Book as LaTeX. You get one .tex file for the whole book.\nTypeset the file with LuaLATEX, a LATEX that uses the fonts on your computer, as TX does. XeLATEX works too. MacTeX, TEX Live, and MiKTeX each bring both. TeXShop, which comes with MacTeX, reads a line at the top of the file and picks LuaLATEX on its own. At Overleaf, upload the file and set the project’s compiler to LuaLATEX. Run it twice, so the contents and the index catch up.\nThe pages won’t match TX’s. LATEX breaks lines and pages its own way, sets chapter titles in its own style, and may let a few lines run a hair past the margin. A font LATEX can’t find, such as Optima at Overleaf, gives way to a TEX Gyre font of the same kind. This book, exported from its book.tx, sets in 85 pages with LuaLATEX, as many as in TX, but its pages break in other places.\nThen add what TX lacks, a table or a \\label, in the .tex file. From there on the document lives in LATEX: TX can’t read a .tex file back.\nYou no longer need to learn TEX’s commands to write TEX. Tell Claude, or another AI, what you want on the page, such as “a table of three columns with a rule under the header” or “a labeled arrow between two matrices.” It writes the LATEX code. Copy it into your .tex file and run it. If LATEX stops with an error, paste the error back, and the AI tells you what went wrong and how to fix it.\nThe preface tells how it went in the 1980s: long hours with TEX’s manual, runs that failed with messages few could read, a .dvi file turned into PostScript and then a PDF, and only then a look at the page, often to start again. Those who mastered it were wizards. Now you ask in plain words, and TX shows the page as you type.",
+ "paragraphs": [
+  {
+   "unnumbered": true,
+   "heading": 4
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "unnumbered": true,
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "unnumbered": true,
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "unnumbered": true,
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "unnumbered": true,
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "unnumbered": true,
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "unnumbered": true,
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "unnumbered": true,
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "unnumbered": true,
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "unnumbered": true,
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "unnumbered": true,
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "unnumbered": true,
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "unnumbered": true,
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "unnumbered": true,
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "styles": [
+  {
+   "length": 17
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 16
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 19
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 179
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 83
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "TX",
+     "what it lacks"
+    ]
+   }
+  },
+  {
+   "length": 8
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 23
+  },
+  {
+   "length": 7,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 68
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "tables"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 317
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 24
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 22
+  },
+  {
+   "length": 4,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 74
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "cross-references"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 189
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 37
+  },
+  {
+   "length": 16,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 20
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "pictures"
+    ]
+   }
+  },
+  {
+   "length": 172
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 41
+  },
+  {
+   "length": 7,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 9,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 13
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "lists"
+    ]
+   }
+  },
+  {
+   "length": 224
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 8
+  },
+  {
+   "length": 5,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 49
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "BibTeX"
+    ]
+   }
+  },
+  {
+   "length": 7
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "citations"
+    ]
+   }
+  },
+  {
+   "length": 96
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 67
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "equation numbers"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 75
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 13
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 9,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 68
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "appendices"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 127
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 24
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Knuth, Donald E."
+    ]
+   }
+  },
+  {
+   "length": 40
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "hyphenation",
+     "other languages"
+    ]
+   }
+  },
+  {
+   "length": 46
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 128
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 77
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 67
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "formulas",
+     "long"
+    ]
+   }
+  },
+  {
+   "length": 204
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 33
+  },
+  {
+   "length": 13,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "binding offset"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 303
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 59
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "saving"
+    ]
+   }
+  },
+  {
+   "length": 15
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 36
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 17
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 29
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "TEX",
+     "when you need it"
+    ]
+   }
+  },
+  {
+   "length": 52
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "MacTeX"
+    ]
+   }
+  },
+  {
+   "length": 13
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "TeX Live"
+    ]
+   }
+  },
+  {
+   "length": 15
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 16
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "MiKTeX"
+    ]
+   }
+  },
+  {
+   "length": 74
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Overleaf"
+    ]
+   }
+  },
+  {
+   "length": 22
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 56
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Export as LaTeX"
+    ]
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 27
+  },
+  {
+   "length": 4,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 116
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 39
+  },
+  {
+   "length": 7,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 53
+  },
+  {
+   "length": 4,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 51
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "LuaLaTeX"
+    ]
+   }
+  },
+  {
+   "length": 3
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 43
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 9
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "XeLaTeX"
+    ]
+   }
+  },
+  {
+   "length": 20
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 44
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "TeXShop"
+    ]
+   }
+  },
+  {
+   "length": 75
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 80
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 79
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 135
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 57
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 59
+  },
+  {
+   "length": 7,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 27
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 17
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 53
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 21
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 9
+  },
+  {
+   "length": 4,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 43
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 3
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 14
+  },
+  {
+   "length": 4,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 40
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 22
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 15
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Claude"
+    ]
+   }
+  },
+  {
+   "length": 164
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 26
+  },
+  {
+   "length": 4,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 21
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 100
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "AI, writing TeX code with"
+    ]
+   }
+  },
+  {
+   "length": 61
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 61
+  },
+  {
+   "length": 4,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 169
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 28
+  }
+ ]
+}

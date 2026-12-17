@@ -1,0 +1,397 @@
+{
+    "format": "TX",
+    "paragraphs": [
+        {
+            "heading": 4
+        },
+        {
+            "heading": 5
+        },
+        {
+            "firstLineIndent": 0
+        },
+        null,
+        {
+            "heading": 5
+        },
+        {
+            "firstLineIndent": 0
+        },
+        {
+            "heading": 5
+        },
+        {
+            "firstLineIndent": 0
+        },
+        {
+            "heading": 5
+        },
+        {
+            "firstLineIndent": 0
+        }
+    ],
+    "settings": {
+        "alignment": "justified",
+        "baselineSkip": 943718,
+        "brokenPenalty": 100,
+        "clubPenalty": 150,
+        "columns": {
+            "count": 1,
+            "gap": 1179648
+        },
+        "firstLineIndent": 786432,
+        "fontName": "Optima-Regular",
+        "fontSize": 786432,
+        "frenchSpacing": false,
+        "hangingIndent": 0,
+        "hangingPunctuation": false,
+        "headers": {
+            "firstNumber": 2,
+            "firstPage": 2,
+            "footerCenter": "",
+            "footerLeft": "",
+            "footerRight": "",
+            "headerCenter": "",
+            "headerLeft": "\\leftmark",
+            "headerRight": "\\thepage",
+            "leftParts": [
+                "\\thepage",
+                "",
+                "The TX Manual",
+                "",
+                "",
+                ""
+            ],
+            "leftStyles": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+            ],
+            "mainMatterNumber": 1,
+            "roman": false,
+            "styles": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+            ],
+            "twoSided": true
+        },
+        "headings": [
+            {
+            },
+            {
+            },
+            {
+            },
+            {
+            },
+            {
+            },
+            {
+            },
+            {
+            }
+        ],
+        "hfuzz": 6554,
+        "leftIndent": 0,
+        "marginBottom": 4736287,
+        "marginLeft": 5020478,
+        "marginRight": 5020478,
+        "marginTop": 4736287,
+        "mirrorMargins": true,
+        "openAnyPage": false,
+        "pageColumns": [
+        ],
+        "pageHeight": 46619270,
+        "pageMargins": [
+        ],
+        "pageWidth": 32817731,
+        "paperName": "Custom",
+        "parSkip": 0,
+        "plainPages": [
+        ],
+        "rightIndent": 0,
+        "widowPenalty": 150
+    },
+    "styles": [
+        {
+            "length": 6
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 13
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 39
+        },
+        {
+            "length": 3,
+            "style": {
+                "fontName": "TeXGyreCursor-Regular"
+            }
+        },
+        {
+            "length": 1
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    ".tx files"
+                ],
+                "indexSortAs": "tx files"
+            }
+        },
+        {
+            "length": 203
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -23592
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -14042,
+                "raise": 19408,
+                "relativeSize": 45875
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 25
+        },
+        {
+            "length": 3,
+            "style": {
+                "fontName": "TeXGyreCursor-Regular"
+            }
+        },
+        {
+            "length": 66
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 9
+        },
+        {
+            "length": 3,
+            "style": {
+                "fontName": "TeXGyreCursor-Regular"
+            }
+        },
+        {
+            "length": 29
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Mac"
+                ]
+            }
+        },
+        {
+            "length": 10
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Linux"
+                ]
+            }
+        },
+        {
+            "length": 16
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Windows"
+                ]
+            }
+        },
+        {
+            "length": 57
+        },
+        {
+            "length": 4,
+            "style": {
+                "fontName": "TeXGyreCursor-Regular"
+            }
+        },
+        {
+            "length": 2
+        },
+        {
+            "length": 5,
+            "style": {
+                "fontName": "TeXGyreCursor-Regular"
+            }
+        },
+        {
+            "length": 5
+        },
+        {
+            "length": 3,
+            "style": {
+                "fontName": "TeXGyreCursor-Regular"
+            }
+        },
+        {
+            "length": 11
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 10
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Import Text"
+                ]
+            }
+        },
+        {
+            "length": 44
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 52
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Courier"
+                ]
+            }
+        },
+        {
+            "length": 304
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Open Recent"
+                ]
+            }
+        },
+        {
+            "length": 17
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 65
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 76
+        }
+    ],
+    "text": "Files\nTX Documents\nA TX document is a file whose name ends in .tx. Inside it is plain text in JSON, the form web programs use to trade data: the document’s settings, its words, each paragraph’s own settings, and the settings of each run of letters. A formula keeps its LATEX source. You can open a .tx file in a text editor and read it, though you’ll seldom need to.\nTX opens a .tx file the same way on the Mac, on Linux, and on Windows.\nPlain Text\nFile > Import Text opens a plain text file (.txt, .text, or .md) as a new TX document. Each line of the file becomes a paragraph. TX sets the text as a text editor shows it: in Courier at 12 points, flush left, with no space between paragraphs. Choose Select All and change the font and alignment to make it a book page.\nFinding Documents\nFile > Open Recent lists the documents you used last. Its Clear Menu empties the list. The start window shows the same list when no document is open.\nQuotes in Files\nTX reads the grave accent and the straight apostrophe in a file as TEX does: two grave accents as an opening double quote, and so on (chapter 3).",
+    "version": 1
+}

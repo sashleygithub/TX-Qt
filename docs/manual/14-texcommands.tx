@@ -1,0 +1,1330 @@
+{
+ "format": "TX",
+ "version": 1,
+ "settings": {
+  "alignment": "justified",
+  "baselineSkip": 943718,
+  "brokenPenalty": 100,
+  "clubPenalty": 150,
+  "columns": {
+   "count": 1,
+   "gap": 1179648
+  },
+  "firstLineIndent": 786432,
+  "fontName": "Optima-Regular",
+  "fontSize": 786432,
+  "frenchSpacing": false,
+  "hangingIndent": 0,
+  "hangingPunctuation": false,
+  "headers": {
+   "firstNumber": 2,
+   "firstPage": 2,
+   "footerCenter": "",
+   "footerLeft": "",
+   "footerRight": "",
+   "headerCenter": "",
+   "headerLeft": "\\leftmark",
+   "headerRight": "\\thepage",
+   "leftParts": [
+    "\\thepage",
+    "",
+    "The TX Manual",
+    "",
+    "",
+    ""
+   ],
+   "leftStyles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "mainMatterNumber": 1,
+   "roman": false,
+   "styles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "twoSided": true
+  },
+  "headings": [
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "hfuzz": 6554,
+  "leftIndent": 0,
+  "marginBottom": 4736287,
+  "marginLeft": 5020478,
+  "marginRight": 5020478,
+  "marginTop": 4736287,
+  "mirrorMargins": true,
+  "openAnyPage": false,
+  "pageColumns": [],
+  "pageHeight": 46619270,
+  "pageMargins": [],
+  "pageWidth": 32817731,
+  "paperName": "Custom",
+  "parSkip": 0,
+  "plainPages": [],
+  "rightIndent": 0,
+  "widowPenalty": 150
+ },
+ "text": "TEX Commands in the Text\nYou never need a TEX command in TX. But if your fingers know them, TX lets you type them. Type a backslash and the name, and TX does what the command asks, at once, as if you had chosen the TX command that matches it.\nHow It Works\nType \\ and a name, then a space. The name shows above the insertion point as you type it, yellow on navy. When you type the space, TX carries out the command and the name goes away; the space goes with it. A name ends as it ends in TEX: at the first mark that isn’t a letter. So \\newpage followed by a period breaks the page and then types the period.\nA name TX doesn’t know turns red. Backspace takes back a letter of the name, and Escape forgets it. Each command counts as one step for Undo, which names it: Undo \\newpage.\nEdit > Type TEX Commands turns this on and off for every window. With it off, a backslash is only a backslash.\nThe Commands\nBreaks and fills:\n\\newpage, \\clearpage: page break (Command-Return).\n\\pagebreak: page break, filling the page (Option-Command-Return).\n\\columnbreak: column break (Shift-Command-Return).\n\\\\, \\newline: line break (Shift-Return).\n\\linebreak: line break, stretched (Shift-Option-Return).\n\\hfill: fill (Option-Tab). \\vfill: vertical fill (Option-Shift-Tab).\n\\par: a new paragraph (Return).\nSpace:\n\\smallskip, \\medskip, \\bigskip: a space of 3, 6, or 12 points above the paragraph.\n\\quad, \\qquad: a space 1 or 2 ems wide.\n\\ and a space: control space (Option-Shift-Space).\nType:\n\\bfseries, \\mdseries: bold on, bold off.\n\\itshape, \\upshape: italic on, italic off.\n\\scshape: small caps. \\normalfont: plain type.\n\\em: emphasis: italic, or upright inside italic.\n\\bf, \\it, \\sc, \\rm: plain TEX’s older forms of the same.\n\\tiny, \\scriptsize, \\footnotesize, \\small, \\normalsize, \\large, \\Large, \\LARGE, \\huge, \\Huge: LATEX’s sizes, scaled to the size of the document as LATEX’s 10, 11, and 12 point tables scale them.\nA type command changes the words you’ve picked, or else what you type next.\nParagraphs:\n\\centering, \\raggedright, \\raggedleft, \\justifying: the paragraph’s alignment.\nBook parts:\n\\tableofcontents, \\printindex, \\mainmatter: the table of contents, the index, and the start of the main matter (chapter 12).\nLogos and dates:\n\\TeX, \\LaTeX, \\TX: the logos. \\today: today’s date, as LATEX writes it.\nMarks:\n\\%, \\$, \\&, \\#, \\_, \\{, \\}: the mark itself. \\textbackslash: a backslash.\n\\ldots or \\dots (…), \\textendash (–), \\textemdash (—), \\S (§), \\P (¶), \\dag (†), \\ddag (‡), \\copyright (©), and \\pounds (£).\nWhat TX Doesn’t Take\nTX reads commands one at a time, as you type them. It doesn’t take commands with arguments in braces, such as \\textbf{word}, nor environments such as \\begin{itemize}, nor a whole LATEX file pasted in. For those, use TX’s menus: they do the same work, and you see the result.\nIn math mode, a backslash types a math symbol by its name instead (chapter 13).",
+ "paragraphs": [
+  {
+   "heading": 4
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  null,
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432,
+   "alignment": "raggedRight"
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null
+ ],
+ "styles": [
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 40
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 13
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 33
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 56
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 63
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 25
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "TeX commands"
+    ]
+   }
+  },
+  {
+   "length": 19
+  },
+  {
+   "length": 1,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 125
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 99
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 45
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 72
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 176
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 50
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Type TeX Commands"
+    ]
+   }
+  },
+  {
+   "length": 78
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 10,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "\\newpage"
+    ],
+    "indexSortAs": "newpage"
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "\\clearpage"
+    ],
+    "indexSortAs": "clearpage"
+   }
+  },
+  {
+   "length": 31
+  },
+  {
+   "length": 10,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "\\pagebreak"
+    ],
+    "indexSortAs": "pagebreak"
+   }
+  },
+  {
+   "length": 56
+  },
+  {
+   "length": 12,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 39
+  },
+  {
+   "length": 2,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 29
+  },
+  {
+   "length": 10,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 47
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 21
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 36
+  },
+  {
+   "length": 4,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 35
+  },
+  {
+   "length": 10,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "\\bigskip"
+    ],
+    "indexSortAs": "bigskip"
+   }
+  },
+  {
+   "length": 53
+  },
+  {
+   "length": 5,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "\\quad"
+    ],
+    "indexSortAs": "quad"
+   }
+  },
+  {
+   "length": 27
+  },
+  {
+   "length": 1,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 56
+  },
+  {
+   "length": 9,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 9,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 20
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "\\bfseries"
+    ],
+    "indexSortAs": "bfseries"
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 25
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 14
+  },
+  {
+   "length": 11,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 14
+  },
+  {
+   "length": 3,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 45
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "\\em"
+    ],
+    "indexSortAs": "em"
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 3,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 3,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 3,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 3,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 8
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 29
+  },
+  {
+   "length": 5,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 11,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 13,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 11,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 5,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 5,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 49
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 43
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "sizes"
+    ]
+   }
+  },
+  {
+   "length": 89
+  },
+  {
+   "length": 10,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 12,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 11,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 11,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 28
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "\\centering"
+    ],
+    "indexSortAs": "centering"
+   }
+  },
+  {
+   "length": 13
+  },
+  {
+   "length": 16,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 11,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 11,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 100
+  },
+  {
+   "length": 4,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 3,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 13
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 19
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 12
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "\\today"
+    ],
+    "indexSortAs": "today"
+   }
+  },
+  {
+   "length": 8
+  },
+  {
+   "length": 2,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 2,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 2,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 2,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 2,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 2,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 2,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 19
+  },
+  {
+   "length": 14,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 15
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 5,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 11,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 11,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 2,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 2,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 4,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 5,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 10,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 10
+  },
+  {
+   "length": 7,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 11
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 14
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 108
+  },
+  {
+   "length": 13,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 27
+  },
+  {
+   "length": 15,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 14
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 33
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 136
+  }
+ ]
+}

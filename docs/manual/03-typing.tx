@@ -1,0 +1,1129 @@
+{
+ "format": "TX",
+ "version": 1,
+ "settings": {
+  "alignment": "justified",
+  "baselineSkip": 943718,
+  "brokenPenalty": 100,
+  "clubPenalty": 150,
+  "columns": {
+   "count": 1,
+   "gap": 1179648
+  },
+  "firstLineIndent": 786432,
+  "fontName": "Optima-Regular",
+  "fontSize": 786432,
+  "frenchSpacing": false,
+  "hangingIndent": 0,
+  "hangingPunctuation": false,
+  "headers": {
+   "firstNumber": 2,
+   "firstPage": 2,
+   "footerCenter": "",
+   "footerLeft": "",
+   "footerRight": "",
+   "headerCenter": "",
+   "headerLeft": "\\leftmark",
+   "headerRight": "\\thepage",
+   "leftParts": [
+    "\\thepage",
+    "",
+    "The TX Manual",
+    "",
+    "",
+    ""
+   ],
+   "leftStyles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "mainMatterNumber": 1,
+   "roman": false,
+   "styles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "twoSided": true
+  },
+  "headings": [
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "hfuzz": 6554,
+  "leftIndent": 0,
+  "marginBottom": 4736287,
+  "marginLeft": 5020478,
+  "marginRight": 5020478,
+  "marginTop": 4736287,
+  "mirrorMargins": true,
+  "openAnyPage": false,
+  "pageColumns": [],
+  "pageHeight": 46619270,
+  "pageMargins": [],
+  "pageWidth": 32817731,
+  "paperName": "Custom",
+  "parSkip": 0,
+  "plainPages": [],
+  "rightIndent": 0,
+  "widowPenalty": 150
+ },
+ "text": "Typing\nYou type in TX as in any word processor. This chapter covers what differs: the keys for TEX’s dashes, quotes, and spaces, and the keys that move and pick text.\nParagraphs and Lines\nReturn ends a paragraph and starts a new one. Don’t press Return at the end of a line: TX breaks the lines for you, and breaks them again each time you change a word.\nTo end a line without ending the paragraph, press Shift-Return. TX puts the next word on a new line and leaves the line you ended short, as LATEX’s \\\\ does. Shift-Option-Return ends the line too, but stretches its spaces to fill the measure, like LATEX’s \\linebreak.\nDashes\nType one hyphen for a hyphen, two for an en dash, and three for an em dash, as in TEX:\n- a hyphen, as in well-known.\n-- an en dash (–), for ranges: pages 3–7.\n--- an em dash (—), to break off a thought—like this.\nQuotes\nTX turns the keys for quotes into curly quotes, the way TEX does. Press the grave-accent key (to the left of the 1) once for an opening single quote (‘) and twice for an opening double quote (“). Press the apostrophe key once for a closing single quote or an apostrophe (’) and twice for a closing double quote (”).\nSpaces\nA space between words stretches and shrinks so the line fills the measure. After a period that ends a sentence, TX gives the space a bit more room, as TEX does, unless you turn on French spacing (chapter 4).\nTwo kinds of space need their own keys:\nTie (Option-Space). A space that never breaks, TEX’s ~. Use it where a line break would strand a word: Mr. Smith, page 12, Figure 3.\nControl space (Option-Shift-Space). TEX’s \\ , a plain space that a period doesn’t widen. Use it after a period that doesn’t end a sentence, as in “Prof. Knuth” or “etc.”\nThe Dollar Sign\nThe dollar key starts a formula (chapter 13). For a plain dollar sign, press Command-4: on most keyboards the 4 key carries the $.\nLogos\nEdit > Insert Logo sets the TEX, LATEX, and TX logos with their letters raised, lowered, and kerned as LATEX’s macros set them. Their keys: Command-Control-T for TEX, Command-Control-L for LATEX, Command-Control-X for TX. The logo takes the font and size of the text around it, and keeps its shape in the table of contents and the running heads. The small A of LATEX stays at 70% of the letters beside it when you make them bigger or smaller.\nMoving, Picking, and Pasting Text\nThe arrow keys, Page Up, and Page Down work as they do in other programs. These keys move farther:\nOption-Left, Option-Right (Ctrl+Left, Ctrl+Right elsewhere): a word left or right.\nCommand-Left, Command-Right, Home, End: the start or end of the line.\nOption-Up, Option-Down (on the Mac): the start or end of the paragraph. The Shortcuts panel (F5) shows the keys your system uses.\nCommand-Up or Command-Home: the start of the document.\nCommand-Down or Command-End: the end of the document.\nHold Shift with any of these to pick the text as you move. Option-Backspace deletes the word before the insertion point, and Option-Delete the word after it. On the Mac, Command-Backspace deletes back to the start of the line.\nWith the mouse, double-click to pick a word and triple-click to pick a paragraph. Shift-click picks from the insertion point to where you click. Right-click a word for a menu that holds Hyphenation, Cut, Copy, and Paste.\nCommand-A picks the whole document.\nCommand-X cuts, Command-C copies, and Command-V pastes. Text you paste brings its own settings with it: its fonts, its bold and italic, its footnotes. Edit > Paste and Match Style (Option-Shift-Command-V) pastes the words in the settings of the text where you paste them, but keeps any footnotes, formulas, and index entries in them.\nFind and Replace\nCommand-F opens the Find panel. Type what to look for and press Return; TX picks the next match. The Ignore case box finds “TeX” when you type “tex.”\nShift-Command-H (Ctrl+H on Linux and Windows, as in Word) opens the panel with a Replace field. Replace swaps the match TX has picked. Replace & Find swaps it and finds the next one. Replace All swaps every match in the document and tells you how many.\nWith the panel closed, Command-G finds the next match and Shift-Command-G the one before. Command-E puts the words you’ve picked in the Find field, so Command-E then Command-G finds the next place you used them.\nSpelling\nChoose Edit > Check Spelling While Typing, and TX draws a red wavy line under each word it can’t find in the dictionary. The line shows on the screen only; it never prints. The word you’re typing gets none until you leave it. Right-click a marked word for the checker’s guesses, and click one to put it in the word’s place. Learn Spelling adds the word to your dictionary, so no document marks it again; Ignore Spelling leaves it alone until you quit TX. TX uses your system’s own checker on the Mac and on Windows, and Hunspell on Linux, where you need a dictionary for your language. It doesn’t yet check footnotes or marginal notes.\nFiller Text\nF12 types a few paragraphs of lorem ipsum. Use it to try a font or a page layout before you write the words.",
+ "paragraphs": [
+  {
+   "heading": 4
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  null,
+  null,
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  null,
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  }
+ ],
+ "styles": [
+  {
+   "length": 19
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 74
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 136
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "paragraphs",
+     "new"
+    ]
+   }
+  },
+  {
+   "length": 42
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 142
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 74
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 2,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "line break"
+    ]
+   }
+  },
+  {
+   "length": 91
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 10,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 91
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "dashes"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 17
+  },
+  {
+   "length": 10,
+   "style": {
+    "italic": true
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 2,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 40
+  },
+  {
+   "length": 3,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 58
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 54
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 7
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "quotes"
+    ]
+   }
+  },
+  {
+   "length": 370
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 37
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 95
+  },
+  {
+   "length": 19,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 28
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 1,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 78
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "tie"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 35,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 2,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 114
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Knuth, Donald E."
+    ]
+   }
+  },
+  {
+   "length": 11
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "control space"
+    ]
+   }
+  },
+  {
+   "length": 104
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "dollar sign"
+    ]
+   }
+  },
+  {
+   "length": 78
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 3
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 7
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 57
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 20
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "logos"
+    ]
+   }
+  },
+  {
+   "length": 35
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 25
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 25
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 141
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 185
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "moving the insertion point"
+    ]
+   }
+  },
+  {
+   "length": 26
+  },
+  {
+   "length": 25,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 58
+  },
+  {
+   "length": 38,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 32
+  },
+  {
+   "length": 22,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 12
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Mac"
+    ]
+   }
+  },
+  {
+   "length": 96
+  },
+  {
+   "length": 10,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 12,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 29
+  },
+  {
+   "length": 12,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 11,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 85
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "selecting text"
+    ]
+   }
+  },
+  {
+   "length": 110
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Mac"
+    ]
+   }
+  },
+  {
+   "length": 371
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "pasting"
+    ]
+   }
+  },
+  {
+   "length": 278
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Paste and Match Style"
+    ]
+   }
+  },
+  {
+   "length": 49
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Find"
+    ]
+   }
+  },
+  {
+   "length": 41
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 108
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Linux"
+    ]
+   }
+  },
+  {
+   "length": 12
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Windows"
+    ]
+   }
+  },
+  {
+   "length": 12
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Word"
+    ]
+   }
+  },
+  {
+   "length": 39
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Replace"
+    ]
+   }
+  },
+  {
+   "length": 25
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 399
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 71
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "spelling"
+    ]
+   }
+  },
+  {
+   "length": 204
+  },
+  {
+   "length": 14,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 66
+  },
+  {
+   "length": 15,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 32
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 71
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Hunspell"
+    ]
+   }
+  },
+  {
+   "length": 150
+  },
+  {
+   "length": 11,
+   "style": {
+    "italic": true
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "lorem ipsum"
+    ]
+   }
+  },
+  {
+   "length": 66
+  }
+ ]
+}

@@ -1,0 +1,2125 @@
+{
+ "format": "TX",
+ "version": 1,
+ "settings": {
+  "alignment": "justified",
+  "baselineSkip": 943718,
+  "brokenPenalty": 100,
+  "clubPenalty": 150,
+  "columns": {
+   "count": 1,
+   "gap": 1179648
+  },
+  "firstLineIndent": 786432,
+  "fontName": "Optima-Regular",
+  "fontSize": 786432,
+  "frenchSpacing": false,
+  "hangingIndent": 0,
+  "hangingPunctuation": false,
+  "headers": {
+   "firstNumber": 2,
+   "firstPage": 2,
+   "footerCenter": "",
+   "footerLeft": "",
+   "footerRight": "",
+   "headerCenter": "",
+   "headerLeft": "\\leftmark",
+   "headerRight": "\\thepage",
+   "leftParts": [
+    "\\thepage",
+    "",
+    "The TX Manual",
+    "",
+    "",
+    ""
+   ],
+   "leftStyles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "mainMatterNumber": 1,
+   "roman": false,
+   "styles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "twoSided": true
+  },
+  "headings": [
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "hfuzz": 6554,
+  "leftIndent": 0,
+  "marginBottom": 4736287,
+  "marginLeft": 5020478,
+  "marginRight": 5020478,
+  "marginTop": 4736287,
+  "mirrorMargins": true,
+  "openAnyPage": false,
+  "pageColumns": [],
+  "pageHeight": 46619270,
+  "pageMargins": [],
+  "pageWidth": 32817731,
+  "paperName": "Custom",
+  "parSkip": 0,
+  "plainPages": [],
+  "rightIndent": 0,
+  "widowPenalty": 150
+ },
+ "text": "Mathematics\nTEX sets mathematics better than any other program, and math is where TEX’s commands run thickest. TX keeps TEX’s way of writing a formula, since mathematicians know it by heart, but draws the formula as you type, so you see each mistake at once.\nMath Mode\nPress the dollar key to start math mode. The light at the top of the window turns blue, and a palette of symbols opens beside the window. Type the formula. Press the dollar key again, Escape, or Return to end it.\nIn a paragraph with words, the formula sits in the line, as in TEX’s $...$: the sides of a right triangle obey .\nIn an empty paragraph, the formula stands on a line of its own, centered, as in TEX’s $$...$$:\n\nClick a formula, or press the dollar key beside it, to change it. To type a plain dollar sign, press Command-4.\nA Formula Step by Step\nYou don’t need to know a single TEX command to set a formula: the palette holds them all. Here is the quadratic formula built with the mouse and a few keys.\n\n1. Put the insertion point in an empty paragraph and press the dollar key. The light at the top of the window turns blue, and the palette opens beside the window. Since the paragraph is empty, the formula will stand on its own line.\n2. Type x=. The x comes out in italic and the equals sign gets TEX’s space on each side.\n3. In the Structures row of the palette, click Fraction. A fraction with two empty boxes appears, and the insertion point waits in the top one, the numerator.\n4. Type -b. TX turns the hyphen into a minus sign. Then click ± under Operations.\n5. Click Square root under Structures. The insertion point moves under the root sign.\n6. Type b, then press the caret key (Shift-6) for a superscript, or click Superscript in the palette. Type 2, and press Right to step out of the superscript, back under the root.\n7. Type -4ac. The root sign grows to cover it.\n8. Press Tab. The insertion point jumps to the next empty box, the denominator. Type 2a.\n9. Press Escape or Return, or press the dollar key again. Math mode ends, the palette closes, and the formula stands on the page.\nTo change the formula later, click it.\nPoint at any symbol in the palette and TX shows its TEX name. After a while you’ll find you know the names you use most, and you can type them: \\frac, \\pm, \\sqrt. You never have to. In the file the formula keeps its LATEX form, x=\\frac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}, which you could paste into a LATEX document as it stands.\nTyping a Formula\nLetters come out in italic, as TEX sets them, and numbers and signs come out upright, with TEX’s space around =, +, and the rest.\n^ starts a superscript and _ a subscript: x^2 gives , and a_n gives .\nA backslash and a name types a symbol by its TEX name: \\alpha gives , \\le gives , \\infty gives , \\sum gives .\n\\frac makes a fraction. Type the numerator, then press Down or Tab for the denominator: .\n\\sqrt makes a root: type what goes under the sign, or press Up first for a degree: , .\nTab moves to the next empty box. Up and Down move between a numerator and its denominator, a superscript and its subscript, and a root and its degree.\n\\pmatrix makes a matrix in parentheses and \\bmatrix one in brackets. Type & for the next cell (a new column after the last) and \\\\ for a new row.\n\nA big operator such as \\sum or \\int takes limits: type the lower one, press Right, and type the upper one. Or leave the boxes empty.\n\nRow Reduction\nLinear algebra writes a system of equations as an augmented matrix: the numbers of each equation in a row, with a bar before the column of constants. Row reduction turns the matrix into one whose answer you can read off. To set one, click Augmented matrix in the Structures row of the palette. Type the numbers of the first row, with & between cells, and \\\\ to start the next row. The bar falls before the last column. Type \\longrightarrow for the arrow, then the second matrix:\n\nSo , , and . In the file the matrix keeps its LATEX form, \\begin{array}{ccc|c}, and LATEX reads it the same.\nA Gallery\nThese formulas show what TX sets. Each went in as you would type it for TEX, and none needed a TEX run to see.\nThe quadratic formula, with a root over a sum:\n\nThe binomial theorem, with a big operator and its limits:\n\nThe number , with parentheses that grow to hold a fraction:\n\nEuler’s formula, and Stirling’s for :\n\n\nThe Gaussian integral, and the Fourier transform:\n\n\nCauchy’s integral formula, with a contour integral:\n\nThe Riemann zeta function, as a sum and as a product over the primes:\n\nThe normal curve, with a fraction in an exponent:\n\nPlanck’s law:\n\nMaxwell’s equations, with vectors and partial derivatives:\n\n\nSchrödinger’s equation, and Einstein’s field equations:\n\n\nThe Navier–Stokes equation:\n\nThe Gauss–Bonnet theorem:\n\nThe Math Palette\nThe palette shows every symbol TX knows, in groups: Structures (roots, fractions, scripts, matrices), Big operators, Relations, Operations, Greek, and Other symbols, and the keys that type symbols on their own. Click a symbol to put it in the formula. Point at one to learn its TEX name, so next time you can type it. The palette’s close button shrinks it to a tab in the corner of the screen; click the tab to bring it back.\nMath Fonts\nTX sets formulas with the math fonts TEX users know: TEX Gyre Termes Math with Termes or Times text, TEX Gyre Pagella Math with Pagella or Palatino text, and Latin Modern Math with any other font. These fonts hold the measures TEX needs, such as how high a superscript rides and how thick to draw a fraction’s bar.\nIn the File\nA TX file stores each formula as LATEX source, so a formula you write in TX reads the same to LATEX.",
+ "paragraphs": [
+  {
+   "heading": 4
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  null,
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  null,
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  null,
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  null,
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  null,
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  null,
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  null,
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  null,
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  }
+ ],
+ "styles": [
+  {
+   "length": 12
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 68
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 27
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 7
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 187
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "math mode"
+    ]
+   }
+  },
+  {
+   "length": 236
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 5,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 37
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "a^2+b^2=c^2"
+    }
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "formulas",
+     "in the line"
+    ]
+   }
+  },
+  {
+   "length": 81
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 7,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "formulas",
+     "displayed"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "\\int_0^1 x^2\\,dx=\\frac{1}{3}",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 168
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 122
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "formulas",
+     "step by step"
+    ]
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "quadratic formula"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "x=\\frac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 2,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 231
+  },
+  {
+   "length": 2,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 2,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 53
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 24
+  },
+  {
+   "length": 2,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 45
+  },
+  {
+   "length": 8,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 104
+  },
+  {
+   "length": 2,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 2,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 48
+  },
+  {
+   "length": 1,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 19
+  },
+  {
+   "length": 2,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 7
+  },
+  {
+   "length": 11,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 66
+  },
+  {
+   "length": 2,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 1,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 65
+  },
+  {
+   "length": 11,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 22
+  },
+  {
+   "length": 1,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 71
+  },
+  {
+   "length": 2,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 4,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 35
+  },
+  {
+   "length": 2,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 83
+  },
+  {
+   "length": 2,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 2,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 206
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 11
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 90
+  },
+  {
+   "length": 5,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 3,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 5,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 55
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 8
+  },
+  {
+   "length": 34,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 31
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 73
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 58
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 17
+  },
+  {
+   "length": 1,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 15
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "formulas",
+     "typing"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 26
+  },
+  {
+   "length": 1,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 14
+  },
+  {
+   "length": 3,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 7
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "x^2"
+    }
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 3,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 7
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "a_n"
+    }
+   }
+  },
+  {
+   "length": 47
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 8
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 7
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "\\alpha"
+    }
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 3,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 7
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "\\le"
+    }
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 7
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "\\infty"
+    }
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 4,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 7
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "\\sum"
+    }
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "symbols"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 5,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 83
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "\\frac{a+b}{2}"
+    }
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "fractions"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 5,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 78
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "\\sqrt{2}"
+    }
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "\\sqrt[3]{x}"
+    }
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "roots"
+    ]
+   }
+  },
+  {
+   "length": 152
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 35
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 23
+  },
+  {
+   "length": 1,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 53
+  },
+  {
+   "length": 2,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 15
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "matrices"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "A=\\begin{pmatrix}a&b\\\\c&d\\end{pmatrix}",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 24
+  },
+  {
+   "length": 4,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 4,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 97
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "big operators"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "\\sum_{k=1}^{n}k=\\frac{n(n+1)}{2}",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 235
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "row reduction"
+    ]
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "matrices",
+     "augmented"
+    ]
+   }
+  },
+  {
+   "length": 19
+  },
+  {
+   "length": 16,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 79
+  },
+  {
+   "length": 1,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 20
+  },
+  {
+   "length": 2,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 67
+  },
+  {
+   "length": 15,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 40
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "\\left[\\begin{array}{ccc|c}2&1&-1&8\\\\-3&-1&2&-11\\\\-2&1&2&-3\\end{array}\\right]\\longrightarrow\\left[\\begin{array}{ccc|c}1&0&0&2\\\\0&1&0&3\\\\0&0&1&-1\\end{array}\\right]",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "x=2"
+    }
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "y=3"
+    }
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "z=-1"
+    }
+   }
+  },
+  {
+   "length": 35
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 8
+  },
+  {
+   "length": 20,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 56
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 45
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 21
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 13
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "formulas",
+     "examples"
+    ]
+   }
+  },
+  {
+   "length": 48
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "x=\\frac{-b\\pm\\sqrt{b^{2}-4ac}}{2a}",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 59
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "(a+b)^{n}=\\sum_{k=0}^{n}\\frac{n!}{k!\\,(n-k)!}a^{k}b^{n-k}",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 12
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "e"
+    }
+   }
+  },
+  {
+   "length": 49
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "e=\\lim_{n\\to\\infty}\\left(1+\\frac{1}{n}\\right)^{n}=\\sum_{n=0}^{\\infty}\\frac{1}{n!}",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 8
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Euler, Leonhard"
+    ]
+   }
+  },
+  {
+   "length": 24
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Stirling, James"
+    ]
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "n!"
+    }
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "e^{i\\theta}=\\cos\\theta+i\\sin\\theta,\\qquad e^{i\\pi}+1=0",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "n!\\sim\\sqrt{2\\pi n}\\left(\\frac{n}{e}\\right)^{n}",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 13
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Gauss, Carl Friedrich"
+    ]
+   }
+  },
+  {
+   "length": 26
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Fourier, Joseph"
+    ]
+   }
+  },
+  {
+   "length": 12
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "\\int_{-\\infty}^{\\infty}e^{-x^{2}}\\,dx=\\sqrt{\\pi}",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "\\hat{f}(\\xi)=\\int_{-\\infty}^{\\infty}f(x)\\,e^{-2\\pi ix\\xi}\\,dx",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 9
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Cauchy, Augustin-Louis"
+    ]
+   }
+  },
+  {
+   "length": 44
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "f(a)=\\frac{1}{2\\pi i}\\oint_{\\gamma}\\frac{f(z)}{z-a}\\,dz",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 12
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Riemann, Bernhard"
+    ]
+   }
+  },
+  {
+   "length": 59
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "\\zeta(s)=\\sum_{n=1}^{\\infty}\\frac{1}{n^{s}}=\\prod_{p}\\frac{1}{1-p^{-s}}",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 51
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "f(x)=\\frac{1}{\\sigma\\sqrt{2\\pi}}e^{-\\frac{(x-\\mu)^{2}}{2\\sigma^{2}}}",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 9
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Planck, Max"
+    ]
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "B_{\\nu}(T)=\\frac{2h\\nu^{3}}{c^{2}}\\,\\frac{1}{e^{\\frac{h\\nu}{k_{B}T}}-1}",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 10
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Maxwell, James Clerk"
+    ]
+   }
+  },
+  {
+   "length": 50
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "\\nabla\\cdot\\vec{E}=\\frac{\\rho}{\\varepsilon_{0}},\\qquad\\nabla\\cdot\\vec{B}=0",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "\\nabla\\times\\vec{E}=-\\frac{\\partial\\vec{B}}{\\partial t},\\qquad\\nabla\\times\\vec{B}=\\mu_{0}\\vec{J}+\\mu_{0}\\varepsilon_{0}\\frac{\\partial\\vec{E}}{\\partial t}",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 14
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Schrödinger, Erwin"
+    ],
+    "indexSortAs": "Schrodinger, Erwin"
+   }
+  },
+  {
+   "length": 25
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Einstein, Albert"
+    ]
+   }
+  },
+  {
+   "length": 18
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "i\\hbar\\frac{\\partial}{\\partial t}\\Psi=\\hat{H}\\Psi",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "G_{\\mu\\nu}+\\Lambda g_{\\mu\\nu}=\\frac{8\\pi G}{c^{4}}T_{\\mu\\nu}",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 11
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Navier, Claude-Louis"
+    ]
+   }
+  },
+  {
+   "length": 7
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Stokes, George Gabriel"
+    ]
+   }
+  },
+  {
+   "length": 11
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "\\rho\\left(\\frac{\\partial\\vec{u}}{\\partial t}+\\vec{u}\\cdot\\nabla\\vec{u}\\right)=-\\nabla p+\\mu\\nabla^{2}\\vec{u}+\\vec{f}",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 10
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Gauss, Carl Friedrich"
+    ]
+   }
+  },
+  {
+   "length": 7
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Bonnet, Pierre Ossian"
+    ]
+   }
+  },
+  {
+   "length": 10
+  },
+  {
+   "length": 1,
+   "style": {
+    "math": {
+     "tex": "\\int_{M}K\\,dA+\\int_{\\partial M}k_{g}\\,ds=2\\pi\\chi(M)",
+     "display": true
+    }
+   }
+  },
+  {
+   "length": 49
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 177
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Math palette"
+    ]
+   }
+  },
+  {
+   "length": 68
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 157
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 35
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 14
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 18
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "TeX Gyre Termes",
+     "Math"
+    ]
+   }
+  },
+  {
+   "length": 21
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Times"
+    ]
+   }
+  },
+  {
+   "length": 7
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 19
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "TeX Gyre Pagella",
+     "Math"
+    ]
+   }
+  },
+  {
+   "length": 25
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Palatino"
+    ]
+   }
+  },
+  {
+   "length": 28
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Latin Modern",
+     "Math"
+    ]
+   }
+  },
+  {
+   "length": 21
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "fonts",
+     "math"
+    ]
+   }
+  },
+  {
+   "length": 31
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 100
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 29
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 36
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 19
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 2
+  }
+ ]
+}

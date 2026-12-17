@@ -1,0 +1,169 @@
+{
+    "format": "TX",
+    "paragraphs": [
+        {
+            "heading": 1,
+            "vboxBefore": 9437184
+        },
+        {
+            "alignment": "centered",
+            "firstLineIndent": 0
+        },
+        {
+            "alignment": "centered",
+            "firstLineIndent": 0,
+            "vfillBefore": true
+        },
+        {
+            "alignment": "centered",
+            "firstLineIndent": 0,
+            "pageBreakBefore": "leaveSpace",
+            "vboxBefore": 12320768
+        }
+    ],
+    "settings": {
+        "alignment": "justified",
+        "baselineSkip": 943718,
+        "brokenPenalty": 100,
+        "clubPenalty": 150,
+        "columns": {
+            "count": 1,
+            "gap": 1179648
+        },
+        "firstLineIndent": 786432,
+        "fontName": "Optima-Regular",
+        "fontSize": 786432,
+        "frenchSpacing": false,
+        "hangingIndent": 0,
+        "hangingPunctuation": false,
+        "headers": {
+            "firstNumber": 2,
+            "firstPage": 2,
+            "footerCenter": "",
+            "footerLeft": "",
+            "footerRight": "",
+            "headerCenter": "",
+            "headerLeft": "\\leftmark",
+            "headerRight": "\\thepage",
+            "leftParts": [
+                "\\thepage",
+                "",
+                "The TX Manual",
+                "",
+                "",
+                ""
+            ],
+            "leftStyles": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+            ],
+            "mainMatterNumber": 1,
+            "roman": false,
+            "styles": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+            ],
+            "twoSided": true
+        },
+        "headings": [
+            {
+            },
+            {
+            },
+            {
+            },
+            {
+            },
+            {
+            },
+            {
+            },
+            {
+            }
+        ],
+        "hfuzz": 6554,
+        "leftIndent": 0,
+        "marginBottom": 4736287,
+        "marginLeft": 5020478,
+        "marginRight": 5020478,
+        "marginTop": 4736287,
+        "mirrorMargins": true,
+        "openAnyPage": false,
+        "pageColumns": [
+        ],
+        "pageHeight": 46619270,
+        "pageMargins": [
+        ],
+        "pageWidth": 32817731,
+        "paperName": "Custom",
+        "parSkip": 0,
+        "plainPages": [
+        ],
+        "rightIndent": 0,
+        "widowPenalty": 150
+    },
+    "styles": [
+        {
+            "length": 4
+        },
+        {
+            "length": 1,
+            "style": {
+                "bold": true,
+                "italic": false,
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "bold": true,
+                "italic": false,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 8
+        },
+        {
+            "length": 35,
+            "style": {
+                "italic": true
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "italic": true,
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "italic": true,
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "italic": true
+            }
+        },
+        {
+            "length": 78
+        }
+    ],
+    "text": "The TX Manual\nWord processing through the eye of TEX\nStephen S. Ashley\nCopyright © 2026 by Stephen S. Ashley. All rights reserved.",
+    "version": 1
+}

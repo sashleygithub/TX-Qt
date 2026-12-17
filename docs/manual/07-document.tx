@@ -1,0 +1,945 @@
+{
+ "format": "TX",
+ "version": 1,
+ "settings": {
+  "alignment": "justified",
+  "baselineSkip": 943718,
+  "brokenPenalty": 100,
+  "clubPenalty": 150,
+  "columns": {
+   "count": 1,
+   "gap": 1179648
+  },
+  "firstLineIndent": 786432,
+  "fontName": "Optima-Regular",
+  "fontSize": 786432,
+  "frenchSpacing": false,
+  "hangingIndent": 0,
+  "hangingPunctuation": false,
+  "headers": {
+   "firstNumber": 2,
+   "firstPage": 2,
+   "footerCenter": "",
+   "footerLeft": "",
+   "footerRight": "",
+   "headerCenter": "",
+   "headerLeft": "\\leftmark",
+   "headerRight": "\\thepage",
+   "leftParts": [
+    "\\thepage",
+    "",
+    "The TX Manual",
+    "",
+    "",
+    ""
+   ],
+   "leftStyles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "mainMatterNumber": 1,
+   "roman": false,
+   "styles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "twoSided": true
+  },
+  "headings": [
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "hfuzz": 6554,
+  "leftIndent": 0,
+  "marginBottom": 4736287,
+  "marginLeft": 5020478,
+  "marginRight": 5020478,
+  "marginTop": 4736287,
+  "mirrorMargins": true,
+  "openAnyPage": false,
+  "pageColumns": [],
+  "pageHeight": 46619270,
+  "pageMargins": [],
+  "pageWidth": 32817731,
+  "paperName": "Custom",
+  "parSkip": 0,
+  "plainPages": [],
+  "rightIndent": 0,
+  "widowPenalty": 150
+ },
+ "text": "Document Settings\nDocument Settings hold the look of the whole document: the paper, the margins, the type, and the rules for breaking pages. In LATEX these live in the preamble, the lines before \\begin{document} that the preface of this book shows. In TX they live in one dialog.\nOpening the Dialog\nPress Command-comma for Document Settings, or choose it from the Document menu. Change what you like and click OK. TX sets the document anew, and Command-Z takes the change back in one step.\nA new document starts with the settings you chose last time. The first time you run TX, it starts with A4 paper and 25 mm margins where your computer uses the metric system, and Letter paper with 1 inch margins elsewhere, in TEX Gyre Termes at 10 points.\nPaper and Margins\nPaper size: a list of European sizes (A3 to A6, B4, B5), American sizes (Letter, Legal, Tabloid, Executive, Statement), and Custom. Pick Custom and type the Width and Height.\nOrientation: Portrait or Landscape.\nTop margin, Bottom margin, Left margin, Right margin: the space between the edge of the paper and the text.\nMirror on left pages: for a book, the left margin becomes the inner one, next to the spine, on both left and right pages.\nChapters open on right pages: for a two-sided book, TX starts each chapter on a right page and leaves a blank left page before it when it must, as the Chicago Manual of Style asks.\nColumns and Column gap: set text in two or more columns, with the gap between them.\nLengths show in inches or millimeters, as your computer’s region uses. You may type a number with its unit, such as 1in, 25mm, 2cm, or 72pt.\nBest Line Length\nA line of about 66 letters and spaces reads best in one column, and about 45 in each of two or more columns, as Robert Bringhurst teaches in The Elements of Typographic Style. Below the margins TX shows how many letters fit your line now: “About 68 characters a line.” Click Best Line Length and TX sets the left and right margins so the line holds the best number of letters for your font, size, and columns.\nType\nFont and Font size: the body type. Click Choose… for the list of fonts.\nLine spacing: the distance between baselines. TX starts with 1.2 times the font size, as LATEX does.\nBetween paragraphs: more space between paragraphs. TEX calls it \\parskip. Books use none and indent the first line; letters and reports often use space and no indent.\nAlignment, Left indent, Right indent, First line indent, and Hanging indent: the same as in Paragraph Settings (chapter 6), for every paragraph that lacks its own.\nSentences: French spacing on or off (chapter 4).\nPunctuation: hang punctuation in the margins (chapter 4).\nPage Breaks\nWidows, Orphans, and Hyphen at page foot: Allow, Discourage (as TEX), or Prevent (chapter 4).\nIgnore overfull: how far a line may run over before TX marks it.\nRestore TX Defaults puts every setting back to where TX started it.\nOne Page’s Own Settings\nA title page may need wider margins, or a page of tables more columns. Show the invisibles (F1) and click the Page button beside the page, such as “Page 1.” Page Settings gives that page its own top, bottom, left, and right margins, columns, and column gap, and a box No header or footer on this page. Leave a box empty to keep the document’s setting. Use Document Settings clears the page’s own settings.\nYou may also drag the margin guides (F2). A drag moves the margin of that page alone; Shift-drag moves it on every page, as a change in Document Settings would.",
+ "paragraphs": [
+  {
+   "heading": 4
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null
+ ],
+ "styles": [
+  {
+   "length": 144
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 47
+  },
+  {
+   "length": 16,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 41
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 124
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Document Settings"
+    ]
+   }
+  },
+  {
+   "length": 36
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 134
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "new documents"
+    ]
+   }
+  },
+  {
+   "length": 24
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 139
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 13
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "TeX Gyre Termes"
+    ]
+   }
+  },
+  {
+   "length": 33
+  },
+  {
+   "length": 10,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 147
+  },
+  {
+   "length": 5,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 6,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "paper size"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 11,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 25
+  },
+  {
+   "length": 10,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 13,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 11,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 12,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 55
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "margins"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 20,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 101
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "mirror margins"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 28,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 24
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 97
+  },
+  {
+   "length": 23,
+   "style": {
+    "italic": true
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Chicago Manual of Style"
+    ]
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "right-hand openings"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 7,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 10,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 61
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "columns"
+    ]
+   }
+  },
+  {
+   "length": 288
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Bringhurst, Robert"
+    ]
+   }
+  },
+  {
+   "length": 12
+  },
+  {
+   "length": 33,
+   "style": {
+    "italic": true
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "italic": true,
+    "indexEntry": [
+     "Elements of Typographic Style, The"
+    ],
+    "indexSortAs": "Elements of Typographic Style"
+   }
+  },
+  {
+   "length": 20
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 79
+  },
+  {
+   "length": 16,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 111
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "line length"
+    ]
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 4,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 9,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 23
+  },
+  {
+   "length": 7,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 24
+  },
+  {
+   "length": 12,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 34
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 41
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 8
+  },
+  {
+   "length": 18,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 33
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 11
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 94
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "paragraph spacing"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 9,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 11,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 12,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 17,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 14,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 89
+  },
+  {
+   "length": 9,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 40
+  },
+  {
+   "length": 11,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 59
+  },
+  {
+   "length": 6,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 7,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 19,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 24
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 28
+  },
+  {
+   "length": 15,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 37
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 11
+  },
+  {
+   "length": 8,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "bold": true,
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "bold": true,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 9,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 34
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 147
+  },
+  {
+   "length": 4,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 42
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Page Settings"
+    ]
+   }
+  },
+  {
+   "length": 112
+  },
+  {
+   "length": 32,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "plain pages"
+    ]
+   }
+  },
+  {
+   "length": 51
+  },
+  {
+   "length": 21,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 193
+  }
+ ]
+}

@@ -1,0 +1,1519 @@
+{
+    "format": "TX",
+    "paragraphs": [
+        {
+            "heading": 4
+        },
+        {
+            "firstLineIndent": 0
+        },
+        null,
+        {
+            "heading": 5
+        },
+        {
+            "firstLineIndent": 0
+        },
+        null,
+        {
+            "firstLineIndent": 0,
+            "hangingIndent": 786432
+        },
+        {
+            "firstLineIndent": 0,
+            "hangingIndent": 786432
+        },
+        {
+            "firstLineIndent": 0,
+            "hangingIndent": 786432
+        },
+        {
+            "firstLineIndent": 0,
+            "hangingIndent": 786432
+        },
+        {
+            "firstLineIndent": 0,
+            "hangingIndent": 786432
+        },
+        {
+            "firstLineIndent": 0
+        },
+        {
+            "heading": 5
+        },
+        {
+            "firstLineIndent": 0
+        },
+        {
+            "heading": 5
+        },
+        {
+            "firstLineIndent": 0
+        },
+        null,
+        null,
+        {
+            "heading": 5
+        },
+        {
+            "firstLineIndent": 0
+        },
+        null,
+        {
+            "heading": 5
+        },
+        {
+            "firstLineIndent": 0
+        },
+        null,
+        {
+            "heading": 5
+        },
+        {
+            "firstLineIndent": 0
+        },
+        null,
+        null,
+        {
+            "heading": 5
+        },
+        {
+            "firstLineIndent": 0
+        },
+        {
+            "heading": 5
+        },
+        {
+            "firstLineIndent": 0
+        },
+        null
+    ],
+    "settings": {
+        "alignment": "justified",
+        "baselineSkip": 943718,
+        "brokenPenalty": 100,
+        "clubPenalty": 150,
+        "columns": {
+            "count": 1,
+            "gap": 1179648
+        },
+        "firstLineIndent": 786432,
+        "fontName": "Optima-Regular",
+        "fontSize": 786432,
+        "frenchSpacing": false,
+        "hangingIndent": 0,
+        "hangingPunctuation": false,
+        "headers": {
+            "firstNumber": 2,
+            "firstPage": 2,
+            "footerCenter": "",
+            "footerLeft": "",
+            "footerRight": "",
+            "headerCenter": "",
+            "headerLeft": "\\leftmark",
+            "headerRight": "\\thepage",
+            "leftParts": [
+                "\\thepage",
+                "",
+                "The TX Manual",
+                "",
+                "",
+                ""
+            ],
+            "leftStyles": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+            ],
+            "mainMatterNumber": 1,
+            "roman": false,
+            "styles": [
+                null,
+                null,
+                null,
+                null,
+                null,
+                null
+            ],
+            "twoSided": true
+        },
+        "headings": [
+            {
+            },
+            {
+            },
+            {
+            },
+            {
+            },
+            {
+            },
+            {
+            },
+            {
+            }
+        ],
+        "hfuzz": 6554,
+        "leftIndent": 0,
+        "marginBottom": 4736287,
+        "marginLeft": 5020478,
+        "marginRight": 5020478,
+        "marginTop": 4736287,
+        "mirrorMargins": true,
+        "openAnyPage": false,
+        "pageColumns": [
+        ],
+        "pageHeight": 46619270,
+        "pageMargins": [
+        ],
+        "pageWidth": 32817731,
+        "paperName": "Custom",
+        "parSkip": 0,
+        "plainPages": [
+        ],
+        "rightIndent": 0,
+        "widowPenalty": 150
+    },
+    "styles": [
+        {
+            "length": 16
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 206
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 48
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Knuth, Donald E."
+                ]
+            }
+        },
+        {
+            "length": 11
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 1
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "TEX"
+                ]
+            }
+        },
+        {
+            "length": 73
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 42
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 23
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 17
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 160
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 43
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Word"
+                ]
+            }
+        },
+        {
+            "length": 293
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "rivers"
+                ]
+            }
+        },
+        {
+            "length": 1
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 132
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 77
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 28
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "line breaking"
+                ]
+            }
+        },
+        {
+            "length": 1
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 16
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 3
+        },
+        {
+            "length": 12,
+            "style": {
+                "bold": true
+            }
+        },
+        {
+            "length": 6
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Knuth, Donald E."
+                ]
+            }
+        },
+        {
+            "length": 18
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Liang, Franklin M."
+                ]
+            }
+        },
+        {
+            "length": 9
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "hyphenation"
+                ]
+            }
+        },
+        {
+            "length": 67
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 23
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 36
+        },
+        {
+            "length": 12,
+            "style": {
+                "bold": true
+            }
+        },
+        {
+            "length": 172
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 21
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 21
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 38
+        },
+        {
+            "length": 11,
+            "style": {
+                "fontName": "TeXGyreCursor-Regular"
+            }
+        },
+        {
+            "length": 6
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 7
+        },
+        {
+            "length": 1,
+            "style": {
+                "math": {
+                    "tex": "\\frac{1}{2}"
+                }
+            }
+        },
+        {
+            "length": 13
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Math palette"
+                ]
+            }
+        },
+        {
+            "length": 1
+        },
+        {
+            "length": 10,
+            "style": {
+                "bold": true
+            }
+        },
+        {
+            "length": 56
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 78
+        },
+        {
+            "length": 6,
+            "style": {
+                "bold": true
+            }
+        },
+        {
+            "length": 140
+        },
+        {
+            "length": 6,
+            "style": {
+                "bold": true
+            }
+        },
+        {
+            "length": 40
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 43
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 58
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -23592
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -14042,
+                "raise": 19408,
+                "relativeSize": 45875
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 1
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "LATEX"
+                ]
+            }
+        },
+        {
+            "length": 32
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 100
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 7
+        },
+        {
+            "length": 8,
+            "style": {
+                "fontName": "TeXGyreCursor-Regular"
+            }
+        },
+        {
+            "length": 2
+        },
+        {
+            "length": 9,
+            "style": {
+                "fontName": "TeXGyreCursor-Regular"
+            }
+        },
+        {
+            "length": 2
+        },
+        {
+            "length": 6,
+            "style": {
+                "fontName": "TeXGyreCursor-Regular"
+            }
+        },
+        {
+            "length": 99
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 94
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 88
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "design units"
+                ]
+            }
+        },
+        {
+            "length": 50
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Mac"
+                ]
+            }
+        },
+        {
+            "length": 10
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Linux"
+                ]
+            }
+        },
+        {
+            "length": 16
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Windows"
+                ]
+            }
+        },
+        {
+            "length": 15
+        },
+        {
+            "length": 1,
+            "style": {
+                "footnote": {
+                    "styles": [
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        {
+                            "kern": -10924
+                        },
+                        {
+                            "raise": -15663
+                        },
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null,
+                        null
+                    ],
+                    "text": "A font you install on one computer but not another will set the same text in other lines, since the letters differ. The fonts built into TX travel with it, so a document set in them breaks the same way everywhere."
+                }
+            }
+        },
+        {
+            "length": 10
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 6
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 49
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 23
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "start window"
+                ]
+            }
+        },
+        {
+            "length": 352
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 73
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 33
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 17
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "single instance"
+                ]
+            }
+        },
+        {
+            "length": 68
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Mac"
+                ]
+            }
+        },
+        {
+            "length": 6
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "keys",
+                    "on Linux and Windows"
+                ]
+            }
+        },
+        {
+            "length": 9
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Linux"
+                ]
+            }
+        },
+        {
+            "length": 12
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Windows"
+                ]
+            }
+        },
+        {
+            "length": 253
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 111
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Mac"
+                ]
+            }
+        },
+        {
+            "length": 103
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 40
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Shortcuts panel"
+                ]
+            }
+        },
+        {
+            "length": 180
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 270
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 31
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 6
+        },
+        {
+            "length": 3,
+            "style": {
+                "fontName": "TeXGyreCursor-Regular"
+            }
+        },
+        {
+            "length": 13
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    ".tx files"
+                ],
+                "indexSortAs": "tx"
+            }
+        },
+        {
+            "length": 171
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "Revert to Saved"
+                ]
+            }
+        },
+        {
+            "length": 1
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 96
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 104
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "undo"
+                ]
+            }
+        },
+        {
+            "length": 1
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 151
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 48
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 21
+        },
+        {
+            "length": 11,
+            "style": {
+                "italic": true
+            }
+        },
+        {
+            "length": 1
+        },
+        {
+            "length": 1,
+            "style": {
+                "indexEntry": [
+                    "lorem ipsum"
+                ]
+            }
+        },
+        {
+            "length": 255
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "raise": -15663
+            }
+        },
+        {
+            "length": 44
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -10924
+            }
+        },
+        {
+            "length": 1,
+            "style": {
+                "kern": -8192,
+                "raise": -15663
+            }
+        },
+        {
+            "length": 61
+        }
+    ],
+    "text": "Getting Started\nTX looks and acts like the word processor you use every day. You type on a page. You press Command-B for bold and Command-I for italic. You pick a font from a list, drag a margin, and print. Behind the page, TX sets each paragraph with the rules Donald Knuth wrote for TEX: it weighs every way to break the paragraph into lines, hyphenates with TEX’s patterns, and builds formulas the way TEX builds them. You get TEX’s type without TEX’s commands.\nThis book shows you how. Read this chapter and the next two, and you can write a letter, a paper, or a book. Read the rest when you need it.\nWhat TX Does for You\nA word processor such as Word breaks a paragraph one line at a time. When a word won’t fit, it goes to the next line, and the line it left gets stretched to fill the measure. One stretched line follows another, and where wide gaps fall one above the next, they run down the page in white streaks that printers call rivers. TEX looks at the whole paragraph at once and picks the set of breaks that keeps the spaces between words most even from line to line. TEX doesn’t hunt for rivers, but with fewer wide gaps it leaves fewer of them. TX does the same, as you type.\nTX brings more of TEX:\nHyphenation. Knuth and Frank Liang’s patterns find the places where a word may break. You can fix any word that TX hyphenates wrong, and TX keeps your fix for every document.\nMathematics. Press the dollar key, and a palette of symbols opens beside the page. You need no commands: click a fraction, a root, a sum, or a Greek letter, and fill in the boxes, and TX sets the formula as TEX would. If you know TEX’s words, type them instead, such as \\frac{1}{2}, and TX draws  as you type.\nStructure. Chapters, sections, and subsections number themselves. TX builds a table of contents and an index from them and keeps both up to date.\nPages. Headers and footers, page numbers in roman and arabic, footnotes, marginal notes, two columns, left and right pages with mirrored margins.\nBooks. One file lists a book’s chapter files. TX sets them as one book and writes one PDF.\nTEX asks you to learn some 300 commands and 600 macros, and LATEX adds packages beyond counting. TX puts each of these in a menu, a dialog, or a key. If you know the commands, you may type them too: TX reads \\newpage, \\bfseries, \\large and dozens more as you type them (chapter 14). But you never have to.\nWhat You See Is What Prints\nTX shows you the page as it will print: the same lines, the same breaks, the same page numbers. TX measures each letter in the units its font designer drew it in, never in screen pixels. So a document breaks into the same lines on a Mac, on Linux, and on Windows, and on paper.\nStarting TX\nOpen TX as you open any program. With no document open, TX shows its start window: a gray field with buttons for a new document and for opening one, and a list of the documents you used last. Click a name to open it.\nTo start a document, choose File > New (Command-N). A blank page comes up with the insertion point at the top. Start typing.\nTo open a document, choose File > Open (Command-O), or File > Open Recent and pick a name. TX runs one copy of itself: if you open a document from your desktop while TX runs, the document opens in the TX already running.\nKeys on the Mac, Linux, and Windows\nThis book names keys as the Mac does. On Linux and Windows, press Ctrl where the book says Command, and Alt where it says Option. So Command-S, which saves, is Ctrl+S on Windows. A few keys differ more than that, and the book says so where they do. Where the book names a combination such as Command-Control-T, TX on Linux and Windows uses Ctrl+Alt+Shift+T.\nFunction keys such as F1 and F5 work the same everywhere. On a Mac laptop you may need to hold the Fn key with them.\nThe Shortcuts Panel\nPress F5, or choose Help > Show TX Shortcuts, to open the Shortcuts panel. It lists every command that has a key, menu by menu, and then the keys that no menu shows: typing dashes and quotes, moving through text, using the mouse, typing formulas, typing TEX commands. Type in its search field to find a command by name or by key. Press Escape or F5 again to close it.\nKeep this panel in mind. When this book tells you a key and you forget it, F5 tells you again.\nSaving\nChoose File > Save (Command-S) to save. The first time, TX asks for a name and a folder. TX adds .tx to the name. File > Save As saves a copy under a new name, and the window then shows the copy.\nIf you change a document and want the saved version back, choose File > Revert to Saved. TX asks first, since you can’t undo this.\nWhen you close a window or quit with changes not saved, TX asks whether to save them.\nUndo\nCommand-Z undoes the last thing you did, and Shift-Command-Z redoes it. TX keeps every step back to the time you opened the document, and the Edit menu names the step: Undo Typing, Undo Bold, Undo Insert Footnote. Each typed TEX command counts as one step.\nTry It\nPress F12. TX fills the page with lorem ipsum, the Latin filler printers use to show type. Choose Format > Alignment > Flush Left (Shift-Command-L) and watch the right edge go ragged; Shift-Command-J justifies it again. Choose Format > Character Settings (Command-T) and pick another font. Each time, TX sets the paragraphs anew, and you see what TEX would print.\nWhen you’re done, Command-Z takes it all back.",
+    "version": 1
+}

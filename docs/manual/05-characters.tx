@@ -1,0 +1,1069 @@
+{
+ "format": "TX",
+ "version": 1,
+ "settings": {
+  "alignment": "justified",
+  "baselineSkip": 943718,
+  "brokenPenalty": 100,
+  "clubPenalty": 150,
+  "columns": {
+   "count": 1,
+   "gap": 1179648
+  },
+  "firstLineIndent": 786432,
+  "fontName": "Optima-Regular",
+  "fontSize": 786432,
+  "frenchSpacing": false,
+  "hangingIndent": 0,
+  "hangingPunctuation": false,
+  "headers": {
+   "firstNumber": 2,
+   "firstPage": 2,
+   "footerCenter": "",
+   "footerLeft": "",
+   "footerRight": "",
+   "headerCenter": "",
+   "headerLeft": "\\leftmark",
+   "headerRight": "\\thepage",
+   "leftParts": [
+    "\\thepage",
+    "",
+    "The TX Manual",
+    "",
+    "",
+    ""
+   ],
+   "leftStyles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "mainMatterNumber": 1,
+   "roman": false,
+   "styles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "twoSided": true
+  },
+  "headings": [
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "hfuzz": 6554,
+  "leftIndent": 0,
+  "marginBottom": 4736287,
+  "marginLeft": 5020478,
+  "marginRight": 5020478,
+  "marginTop": 4736287,
+  "mirrorMargins": true,
+  "openAnyPage": false,
+  "pageColumns": [],
+  "pageHeight": 46619270,
+  "pageMargins": [],
+  "pageWidth": 32817731,
+  "paperName": "Custom",
+  "parSkip": 0,
+  "plainPages": [],
+  "rightIndent": 0,
+  "widowPenalty": 150
+ },
+ "text": "Characters\nThis chapter shows how to change the look of letters: the font, the size, bold and italic, capitals, and the small shifts TEX users make by hand.\nThe Font Menu\nPick the letters, then choose from Format > Font. With nothing picked, the change holds for what you type next.\nRoman (Option-Command-R): plain type, with bold and italic taken off.\nBold (Command-B) and Italic (Command-I): on, or off if the letters have it.\nUnderline (Command-U) and Strikethrough (Shift-Command-X).\nSmall Caps (Shift-Command-K): lowercase letters as small capitals, Like This, with capitals left full size.\nAll Small Caps (Option-Shift-Command-K): every letter as a small capital. Use it for acronyms such as NASA and PDF so they don’t shout.\nBigger (Command-+) and Smaller (Command-−): one point up or down. Command-= and Command-] also make the letters bigger, and Command-[ smaller, as in Word.\nTX makes small capitals from the font’s own capitals, set smaller, so they work with any font.\nCharacter Settings\nCommand-T opens Character Settings (Command-D also works, as in Word). The dialog’s title tells you what it changes: Selected Characters, or Text Typed Next when you have nothing picked. It holds:\nFont. Click Choose… to pick a font from every font on your computer and every font built into TX.\nFont size, in points.\nStyle: Roman, Italic, Bold, or Bold Italic.\nCapitals: Normal, Small Caps, or All Small Caps.\nUnderline and Strikethrough.\nKerning, an advanced setting (chapter 2): the font’s own kerning, or TX’s own, by a percentage from 0 to 100. TX’s kerning moves each pair of letters toward the closest they can come without touching; 100 closes them all the way.\nThe button Use Paragraph Settings (or Use Document Settings) takes the letters’ own settings away, so they look like the text around them. Format > Remove Character Settings does the same from the menu.\nThe Fonts in TX\nTX carries five families of type, made by the GUST e-foundry for TEX users and free for anyone to use:\nTEX Gyre Termes, in the mold of Times. New documents start in it, at 10 points.\nTEX Gyre Pagella, in the mold of Palatino.\nTEX Gyre Heros, in the mold of Helvetica.\nTEX Gyre Cursor, in the mold of Courier. This book sets commands in it, like this.\nLatin Modern Roman: Knuth’s Computer Modern, the type of TEX itself, drawn anew.\nEach comes in roman, italic, bold, and bold italic. They travel with TX, so a document set in them looks the same on any computer.\nYou may use any other font on your computer. This book uses Optima. A font that a reader’s computer lacks gives way to another on that computer, and the lines break in new places, so stick with the built-in fonts for documents you share as TX files. A PDF carries its fonts with it and has no such trouble.\nRaising, Lowering, and Spacing Letters\nTEX users nudge letters with \\raise, \\lower, and \\kern. TX gives these four keys, under Format > Position:\nRaise and Lower (Command-Control-Up and Down) move the letters you’ve picked up or down 0.05 em a press.\nTighten and Loosen (Command-Control-Left and Right) take away or add 0.05 em of space after each picked letter.\nAn em is the size of the type, so the shift grows and shrinks with the letters. Format > Position > Reset Position and Spacing puts the letters back. TX’s logos use these same settings; show the invisibles (F1) and you’ll see red braces around each letter.",
+ "paragraphs": [
+  {
+   "heading": 4
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0
+  }
+ ],
+ "styles": [
+  {
+   "length": 133
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 147
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Font menu"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 24,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 46
+  },
+  {
+   "length": 16,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 18,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 37
+  },
+  {
+   "length": 21,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 31,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 28,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 39
+  },
+  {
+   "length": 9,
+   "style": {
+    "caps": "smallCaps"
+   }
+  },
+  {
+   "length": 31
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "small caps"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 39,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 63
+  },
+  {
+   "length": 4,
+   "style": {
+    "caps": "allSmallCaps"
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "NASA"
+    ]
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 3,
+   "style": {
+    "caps": "allSmallCaps"
+   }
+  },
+  {
+   "length": 22
+  },
+  {
+   "length": 18,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 19,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 111
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Word"
+    ]
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 180
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Word"
+    ]
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Character Settings"
+    ]
+   }
+  },
+  {
+   "length": 47
+  },
+  {
+   "length": 19,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 15,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 41
+  },
+  {
+   "length": 5,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 7
+  },
+  {
+   "length": 7,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 75
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 9,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 13
+  },
+  {
+   "length": 5,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 39
+  },
+  {
+   "length": 8,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 41
+  },
+  {
+   "length": 9,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 13,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 7,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 62
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 38
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "kerning"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 129
+  },
+  {
+   "length": 22,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 21,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 143
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Remove Character Settings"
+    ]
+   }
+  },
+  {
+   "length": 14
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 58
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "GUST e-foundry"
+    ]
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 35
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "fonts",
+     "built in"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "bold": true,
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "bold": true,
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 13,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "TeX Gyre Termes"
+    ]
+   }
+  },
+  {
+   "length": 22
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Times"
+    ]
+   }
+  },
+  {
+   "length": 43
+  },
+  {
+   "length": 1,
+   "style": {
+    "bold": true,
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "bold": true,
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 14,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "TeX Gyre Pagella"
+    ]
+   }
+  },
+  {
+   "length": 25
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Palatino"
+    ]
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "bold": true,
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "bold": true,
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 12,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "TeX Gyre Heros"
+    ]
+   }
+  },
+  {
+   "length": 26
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Helvetica"
+    ]
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "bold": true,
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "bold": true,
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 13,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "TeX Gyre Cursor"
+    ]
+   }
+  },
+  {
+   "length": 24
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Courier"
+    ]
+   }
+  },
+  {
+   "length": 33
+  },
+  {
+   "length": 9,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 18,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Latin Modern"
+    ]
+   }
+  },
+  {
+   "length": 9
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Knuth, Donald E."
+    ]
+   }
+  },
+  {
+   "length": 16
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Computer Modern"
+    ]
+   }
+  },
+  {
+   "length": 14
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 91
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 104
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "fonts",
+     "installed"
+    ]
+   }
+  },
+  {
+   "length": 22
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Optima"
+    ]
+   }
+  },
+  {
+   "length": 174
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 104
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 27
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 6,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 5,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 48
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Position menu"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 15,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 89
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "raise and lower"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 18,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 93
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "kern"
+    ]
+   }
+  },
+  {
+   "length": 151
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 104
+  }
+ ]
+}

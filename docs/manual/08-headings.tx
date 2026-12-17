@@ -1,0 +1,764 @@
+{
+ "format": "TX",
+ "version": 1,
+ "settings": {
+  "alignment": "justified",
+  "baselineSkip": 943718,
+  "brokenPenalty": 100,
+  "clubPenalty": 150,
+  "columns": {
+   "count": 1,
+   "gap": 1179648
+  },
+  "firstLineIndent": 786432,
+  "fontName": "Optima-Regular",
+  "fontSize": 786432,
+  "frenchSpacing": false,
+  "hangingIndent": 0,
+  "hangingPunctuation": false,
+  "headers": {
+   "firstNumber": 2,
+   "firstPage": 2,
+   "footerCenter": "",
+   "footerLeft": "",
+   "footerRight": "",
+   "headerCenter": "",
+   "headerLeft": "\\leftmark",
+   "headerRight": "\\thepage",
+   "leftParts": [
+    "\\thepage",
+    "",
+    "The TX Manual",
+    "",
+    "",
+    ""
+   ],
+   "leftStyles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "mainMatterNumber": 1,
+   "roman": false,
+   "styles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "twoSided": true
+  },
+  "headings": [
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "hfuzz": 6554,
+  "leftIndent": 0,
+  "marginBottom": 4736287,
+  "marginLeft": 5020478,
+  "marginRight": 5020478,
+  "marginTop": 4736287,
+  "mirrorMargins": true,
+  "openAnyPage": false,
+  "pageColumns": [],
+  "pageHeight": 46619270,
+  "pageMargins": [],
+  "pageWidth": 32817731,
+  "paperName": "Custom",
+  "parSkip": 0,
+  "plainPages": [],
+  "rightIndent": 0,
+  "widowPenalty": 150
+ },
+ "text": "Headings and Structure\nA LATEX document gets its shape from \\chapter, \\section, and \\subsection. TX gives you the same parts through the Style menu, and numbers them for you.\nThe Styles\nPut the insertion point in a paragraph and choose from Format > Style:\nBody Text (Option-Command-0): a plain paragraph.\nHeading 1, 2, 3 (Command-Control-1, 2, 3): display headings for titles and the like. TX never numbers them and leaves them out of the table of contents. This book’s title and its preface heading use them.\nBook (Option-Command-B): a chapter headed “Book 1.” Books count apart from chapters.\nChapter (Option-Command-1): starts a new page, with “Chapter 1” above its title, LATEX’s \\chapter.\nSection (Option-Command-2): numbered 1.1, 1.2, as \\section numbers them.\nSubsection (Option-Command-3): numbered 1.1.1.\nSubsubsection (Option-Command-4): \\subsubsection.\nThe keys follow Word and Google Docs, which put their headings on Option-Command (Ctrl+Alt) and a number. Paragraph Settings shows the same list in its Style box.\nA document with no chapters numbers its sections 1, 2, 3, as a LATEX article does.\nNumbers\nTX numbers chapters, sections, and their parts in order, and numbers them anew when you add, move, or delete one. To leave one heading without a number, choose Format > Style > Unnumbered, as LATEX’s \\section* does. An unnumbered chapter, such as a preface or an appendix, still goes in the table of contents and heads its pages; an unnumbered section stays out of both. Choose it again to bring the number back. This book’s appendices use it.\nA chapter file of a book, opened on its own, takes its chapter numbers from the book, so chapter 8 reads “Chapter 8” whether you open the book or the file (chapter 16).\nEdit Style\nEvery heading of one level looks the same. To change them all at once, put the insertion point in one and choose Format > Style > Edit Style. The dialog holds:\nType: click Format… for the font, size, bold, italic, and capitals.\nAlignment: Default; Balanced, which centers the lines and evens their lengths; Centered; Flush left; Flush right; or Justified.\nSpace above and Space below, in points. Leave a box empty for TX’s own space, which the box shows: “Automatic: 18.”\nNumbered: turn it off and no heading of that level gets a number.\nRestore Defaults puts the style back as TX first set it.\nIf you’ve shaped one heading the way you like with Paragraph Settings and the Font menu, choose Format > Style > Use This Look for the Style. TX copies that heading’s font, size, alignment, and space above into its style, and every heading of that level takes the look.\nSpace around Headings\nTX puts more space above a heading than below it, so the heading sits with the text it heads. It then rounds the space so that the heading and its space take a whole number of body lines. The lines of text after a heading fall on the same baselines as the lines of a page without one, so the lines of facing pages match, and so do the lines of two columns.\nTX never breaks a page just after a heading, and never hyphenates one.",
+ "paragraphs": [
+  {
+   "heading": 4
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null,
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null
+ ],
+ "styles": [
+  {
+   "length": 25
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 31
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 11,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 157
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "styles"
+    ]
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "headings"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 28,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 21
+  },
+  {
+   "length": 41,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 44
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 117
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Heading 1, 2, 3"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 23,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 61
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Book (style)"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 26,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 55
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "chapters"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 26,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 24
+  },
+  {
+   "length": 8,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 14
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "sections"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 29,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 18
+  },
+  {
+   "length": 32,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 14,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 22
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Word"
+    ]
+   }
+  },
+  {
+   "length": 16
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Google Docs"
+    ]
+   }
+  },
+  {
+   "length": 116
+  },
+  {
+   "length": 5,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 69
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 24
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 111
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "numbering"
+    ]
+   }
+  },
+  {
+   "length": 79
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 9,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 6
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "unnumbered headings"
+    ]
+   }
+  },
+  {
+   "length": 550
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Edit Style"
+    ]
+   }
+  },
+  {
+   "length": 19
+  },
+  {
+   "length": 4,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 8
+  },
+  {
+   "length": 7,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 49
+  },
+  {
+   "length": 9,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 118
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "balanced headings"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 11,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 11,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 35
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 52
+  },
+  {
+   "length": 8,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 58
+  },
+  {
+   "length": 16,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 24
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 156
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Use This Look for the Style"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 148
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 185
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "baseline grid"
+    ]
+   }
+  },
+  {
+   "length": 170
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 68
+  }
+ ]
+}

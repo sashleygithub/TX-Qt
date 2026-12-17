@@ -1,0 +1,679 @@
+{
+ "format": "TX",
+ "version": 1,
+ "settings": {
+  "alignment": "justified",
+  "baselineSkip": 943718,
+  "brokenPenalty": 100,
+  "clubPenalty": 150,
+  "columns": {
+   "count": 1,
+   "gap": 1179648
+  },
+  "firstLineIndent": 786432,
+  "fontName": "Optima-Regular",
+  "fontSize": 786432,
+  "frenchSpacing": false,
+  "hangingIndent": 0,
+  "hangingPunctuation": false,
+  "headers": {
+   "firstNumber": 2,
+   "firstPage": 2,
+   "footerCenter": "",
+   "footerLeft": "",
+   "footerRight": "",
+   "headerCenter": "",
+   "headerLeft": "\\leftmark",
+   "headerRight": "\\thepage",
+   "leftParts": [
+    "\\thepage",
+    "",
+    "The TX Manual",
+    "",
+    "",
+    ""
+   ],
+   "leftStyles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "mainMatterNumber": 1,
+   "roman": false,
+   "styles": [
+    null,
+    null,
+    null,
+    null,
+    null,
+    null
+   ],
+   "twoSided": true
+  },
+  "headings": [
+   {},
+   {},
+   {},
+   {},
+   {},
+   {},
+   {}
+  ],
+  "hfuzz": 6554,
+  "leftIndent": 0,
+  "marginBottom": 4736287,
+  "marginLeft": 5020478,
+  "marginRight": 5020478,
+  "marginTop": 4736287,
+  "mirrorMargins": true,
+  "openAnyPage": false,
+  "pageColumns": [],
+  "pageHeight": 46619270,
+  "pageMargins": [],
+  "pageWidth": 32817731,
+  "paperName": "Custom",
+  "parSkip": 0,
+  "plainPages": [],
+  "rightIndent": 0,
+  "widowPenalty": 150
+ },
+ "text": "Paragraphs\nEach paragraph takes its look from Document Settings (chapter 7) unless you give it settings of its own. This chapter shows how.\nAlignment\nPut the insertion point in a paragraph, or pick several paragraphs, and choose from Format > Alignment:\nJustified (Shift-Command-J): both edges straight. TX starts here, as TEX does.\nFlush Left (Shift-Command-L): a straight left edge and a ragged right one, LATEX’s \\raggedright.\nCentered (Shift-Command-E): each line centered.\nFlush Right (Shift-Command-R): the right edge straight and the left one ragged, as \\raggedleft sets it.\nThese are Google Docs’ keys, the same on every system.\nParagraph Settings\nOption-Command-P opens Paragraph Settings for the paragraph that holds the insertion point. You may also click the paragraph’s button with the invisibles showing (F1). Each box shows the document’s setting in gray, such as “Document’s: 12 pt.” Leave a box empty to keep the document’s setting, or type in it to give the paragraph its own setting.\nStyle: Body Text, a heading, or a section level (chapter 8).\nFont and Font size: the type of the whole paragraph.\nLine spacing: the distance from one line’s baseline to the next, TEX’s \\baselineskip.\nSpace above: space between this paragraph and the one before it, on top of the line spacing.\nAlignment, as above.\nLeft indent and Right indent: how far the paragraph stands in from each margin. Indent a long quote on both sides.\nFirst line indent: how far the first line stands in. Books set the first paragraph after a heading flush left; to do the same, type 0 here for that paragraph.\nHanging indent: how far every line but the first stands in. Use it for lists and for a bibliography, where the first line sticks out.\nSentences: French spacing, or extra space after sentences (chapter 4).\nIgnore overfull: how far a line may run over before TX marks it (chapter 4).\nBreak before: None, Leave space at the bottom of the page, Fill the page, or Column break (chapter 9).\nDrop cap: None, or a large first letter sunk 2, 3, 4, or 5 lines (see below).\nUse Document Settings clears every box, so the paragraph goes back to the document’s look. Restore TX Defaults fills the boxes with TX’s own starting values.\nDrop Caps\nA drop cap opens a chapter or story with a large first letter, sunk into the lines below it. Choose Format > Drop Cap, or pick a number of lines under Drop cap in Paragraph Settings. TX sinks the letter two lines, indents the lines beside it to clear it, and sets the rest of the first word in small capitals, as book designers do. Choose Format > Drop Cap again to take it off.\nLists and Quotes\nTX has no list command, but Paragraph Settings makes lists. For a list like the ones in this book, set First line indent to 0 and Hanging indent to the indent you want, and start each item with a bold word or a number. For a block quote, give the paragraph a left and right indent of 18 points or so.\nTo use the same look again, copy a paragraph with the look and type over its words: a paragraph keeps its settings when you change its text. For a heading’s look, see Edit Style in chapter 8.",
+ "paragraphs": [
+  {
+   "heading": 4
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0,
+   "hangingIndent": 786432
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  {
+   "heading": 5
+  },
+  {
+   "firstLineIndent": 0
+  },
+  null
+ ],
+ "styles": [
+  {
+   "length": 253
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "alignment"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 27,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 23
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 17
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 8
+  },
+  {
+   "length": 28,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 47
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -23592
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "relativeSize": 45875,
+    "kern": -14042,
+    "raise": 19408
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 12,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 2
+  },
+  {
+   "length": 26,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 22
+  },
+  {
+   "length": 29,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 54
+  },
+  {
+   "length": 11,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 31
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Google Docs"
+    ]
+   }
+  },
+  {
+   "length": 144
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "Paragraph Settings"
+    ]
+   }
+  },
+  {
+   "length": 256
+  },
+  {
+   "length": 5,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 56
+  },
+  {
+   "length": 4,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 9,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 35
+  },
+  {
+   "length": 12,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 53
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -8192,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 4
+  },
+  {
+   "length": 13,
+   "style": {
+    "fontName": "TeXGyreCursor-Regular"
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "line spacing"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 11,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 82
+  },
+  {
+   "length": 9,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 12
+  },
+  {
+   "length": 11,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 5
+  },
+  {
+   "length": 12,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 86
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "indents"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 17,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 142
+  },
+  {
+   "length": 14,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 119
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "hanging indent"
+    ]
+   }
+  },
+  {
+   "length": 1
+  },
+  {
+   "length": 9,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 62
+  },
+  {
+   "length": 15,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 37
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 23
+  },
+  {
+   "length": 12,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 91
+  },
+  {
+   "length": 8,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 70
+  },
+  {
+   "length": 21,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 70
+  },
+  {
+   "length": 8,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "bold": true,
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "bold": true,
+    "raise": -15663
+   }
+  },
+  {
+   "length": 9,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 22
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 126
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "drop cap"
+    ]
+   }
+  },
+  {
+   "length": 59
+  },
+  {
+   "length": 8,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 24
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 211
+  },
+  {
+   "length": 1,
+   "style": {
+    "kern": -10924
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "raise": -15663
+   }
+  },
+  {
+   "length": 101
+  },
+  {
+   "length": 17,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 10
+  },
+  {
+   "length": 14,
+   "style": {
+    "bold": true
+   }
+  },
+  {
+   "length": 156
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "lists"
+    ]
+   }
+  },
+  {
+   "length": 1,
+   "style": {
+    "indexEntry": [
+     "block quotes"
+    ]
+   }
+  },
+  {
+   "length": 192
+  }
+ ]
+}
