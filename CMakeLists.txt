@@ -7,7 +7,13 @@
 # User settings (cmake.configureSettings), never in this repository.
 
 cmake_minimum_required(VERSION 3.21)
-project(TX VERSION 0.1.0 LANGUAGES C CXX)
+
+# The oldest macOS that TX runs on: the oldest that Qt 6.12's own frameworks load on
+# (see "minos" in otool -l QtCore). Without this, the compiler marks TX as needing the
+# macOS it was built on. It must be set before project(); other systems ignore it.
+set(CMAKE_OSX_DEPLOYMENT_TARGET "14.4" CACHE STRING "Oldest macOS that TX runs on")
+
+project(TX VERSION 1.0.0 LANGUAGES C CXX)
 
 # C++20 for the C++ files and C11 for the C engine, on every compiler.
 set(CMAKE_CXX_STANDARD 20)

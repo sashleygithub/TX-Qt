@@ -63,7 +63,9 @@ std::shared_ptr<const MathFont> MathFont::forTextFamily(const QString &family)
     std::shared_ptr<const MathFont> &font = loaded[file];
     if (!font) {
         QFile f(":/fonts/" + file);
-        f.open(QIODevice::ReadOnly);
+        // A font compiled into TX always opens; (void) says we mean to ignore the result,
+        // as in C, which Qt 6.10 and later flag with [[nodiscard]].
+        (void)f.open(QIODevice::ReadOnly);
         font = std::make_shared<const MathFont>(f.readAll());
     }
     return font;

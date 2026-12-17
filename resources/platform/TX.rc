@@ -4,8 +4,8 @@ IDI_ICON1 ICON "../icons/TX.ico"
 // What Explorer shows under Properties > Details. (A .rc file is read as plain ASCII
 // unless told otherwise, so the copyright sign is written "(C)".)
 1 VERSIONINFO
-FILEVERSION 0,1,0,0
-PRODUCTVERSION 0,1,0,0
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
 FILEOS 0x40004
 FILETYPE 0x1
 BEGIN
@@ -17,7 +17,7 @@ BEGIN
             VALUE "FileDescription", "TX"
             VALUE "LegalCopyright", "Copyright (C) 2026 Stephen S. Ashley. Free software under the GNU GPL v3."
             VALUE "ProductName", "TX"
-            VALUE "ProductVersion", "0.1.0"
+            VALUE "ProductVersion", "1.0.0"
         END
     END
     BLOCK "VarFileInfo"
