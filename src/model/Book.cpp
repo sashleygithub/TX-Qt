@@ -108,7 +108,8 @@ Assembled assemble(const QString &list, const DocumentSettings &settings,
                     o = ParagraphOverrides();
                 o->include = line;                          // a new page, as \include clears it
             }
-            hasChapter = hasChapter || (o && o->heading == HeadingStyle::firstSection);
+            // A numbered chapter: an unnumbered one (a preface) is still front matter.
+            hasChapter = hasChapter || (o && o->heading == HeadingStyle::firstSection && o->unnumbered != true);
             pieces.append(parts[q]);
             book.paragraphs.append(o);
         }

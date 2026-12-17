@@ -37,6 +37,7 @@ ParagraphOverrides thingsOnly(const ParagraphOverrides &o)
     kept.include = o.include;
     kept.included = o.included;
     kept.mainMatter = o.mainMatter;
+    kept.plainPage = o.plainPage;
     kept.heading = o.heading;
     kept.unnumbered = o.unnumbered;
     kept.book = o.book;

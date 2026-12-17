@@ -134,6 +134,9 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     add(file, QObject::tr("Export as PDF…"), {}, [window] { window->exportAsPdf(); });
     QAction *exportBook = add(file, QObject::tr("Export Book as PDF…"), {}, [window] { window->exportBookAsPdf(); });
     QObject::connect(file, &QMenu::aboutToShow, exportBook, [exportBook, window] { exportBook->setEnabled(window->isBook()); });
+    add(file, QObject::tr("Export as LaTeX…"), {}, [window] { window->exportAsLaTeX(); });
+    QAction *exportBookTeX = add(file, QObject::tr("Export Book as LaTeX…"), {}, [window] { window->exportBookAsLaTeX(); });
+    QObject::connect(file, &QMenu::aboutToShow, exportBookTeX, [exportBookTeX, window] { exportBookTeX->setEnabled(window->isBook()); });
     file->addSeparator();
     add(file, QObject::tr("Print…"), QKeySequence::Print, [window] { window->print(); });
 
@@ -170,6 +173,16 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     texCommands->setChecked(Application::typesTeXCommands());
     QObject::connect(edit, &QMenu::aboutToShow, texCommands,
                      [texCommands] { texCommands->setChecked(Application::typesTeXCommands()); });
+    // Check Spelling While Typing: red wavy lines under misspelled words, in every
+    // window; dimmed where the system has no checker (Linux without Hunspell).
+    QAction *spelling = add(edit, QObject::tr("Check Spelling While Typing"), {}, [] {
+        PageCanvas::setChecksSpelling(!Application::checksSpelling());
+    });
+    spelling->setCheckable(true);
+    QObject::connect(edit, &QMenu::aboutToShow, spelling, [spelling] {
+        spelling->setEnabled(Platform::canCheckSpelling());
+        spelling->setChecked(Application::checksSpelling() && Platform::canCheckSpelling());
+    });
     edit->addSeparator();
     QMenu *find = edit->addMenu(QObject::tr("Find"));
     add(find, QObject::tr("Find…"), key(Cmd, Qt::Key_F), [] { FindPanel::shared()->showPanel(false); });
@@ -216,6 +229,11 @@ void Menus::build(QMenuBar *bar, DocumentWindow *window)
     QAction *include = add(edit, QObject::tr("Include Chapter File…"), {}, [window] { window->includeChapterFile(); });
     QObject::connect(edit, &QMenu::aboutToShow, include, [include, window] { include->setEnabled(window->isBook()); });
     add(edit, QObject::tr("Start Main Matter Here"), {}, [window] { window->canvas()->toggleMainMatter(); });
+    QAction *plainPage = add(edit, QObject::tr("No Header or Footer on This Page"), {},
+                             [window] { window->canvas()->togglePlainPage(); });
+    plainPage->setCheckable(true);       // a check mark while the paragraph has it
+    QObject::connect(edit, &QMenu::aboutToShow, plainPage,
+                     [plainPage, window] { plainPage->setChecked(window->canvas()->isPlainPageHere()); });
     edit->addSeparator();
     add(edit, QObject::tr("Insert Line Break"), key(Shift, Qt::Key_Return),
         [window] { window->canvas()->insertSpecial(LineBuilder::newline, QObject::tr("Insert Line Break")); });

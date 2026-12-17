@@ -19,6 +19,7 @@
 
 class Document;
 
+class QMenu;
 class QPagedPaintDevice;
 
 class PageCanvas : public QWidget
@@ -106,9 +107,14 @@ public:
     void insertVerticalSpace();
     void insertHorizontalSpace();
     void toggleMainMatter();
+    void togglePlainPage();             // Edit > No Header or Footer on This Page
+    bool isPlainPageHere() const;
     void shiftCharacters(int raise, int kern);       // Format > Position, a twentieth of an em
     void resetPosition();
     void insertLogo(const QString &logo);            // "TeX", "LaTeX" or "TX"
+    // The logo's letters, measured for the type at the insertion point; empty if there
+    // is no type there yet. (The footnote dialog's logo buttons use them too.)
+    QList<LogoLetter> logoLetters(const QString &logo);
     void insertLines(const QStringList &lines, const QString &title);
     void setAlignment(Alignment alignment, const QString &title);   // Format > Alignment
     // Edit > Insert Table of Contents, Insert Index, and Insert Index Entry….
@@ -210,6 +216,17 @@ private:
     void drawText(QPainter &p, double k, const QRect &visible, int onlyPage = -1);
     void drawSelection(QPainter &p, double k);
     void drawOverfullMarks(QPainter &p, double k);
+    // Check Spelling While Typing: a red wavy line under each misspelled word in view
+    // (on the screen only), but not the word being typed (PageCanvasSpelling.cpp).
+    void drawSpelling(QPainter &p, double k, const QRect &visible);
+    // The misspelled word at `position` (its characters [from, to)), if there is one.
+    std::optional<std::pair<int, int>> misspelledWordAt(int position) const;
+    // Right-click on a misspelled word: its guesses, Learn Spelling, Ignore Spelling.
+    void addSpellingItems(QMenu &menu, int position);
+public:
+    // Edit > Check Spelling While Typing: on or off, in every window.
+    static void setChecksSpelling(bool on);
+private:
     void drawCaret(QPainter &p, double k);
     void drawParagraphButtons(QPainter &p);
     // While text is selected (with the guides): a small red circle in the right margin,

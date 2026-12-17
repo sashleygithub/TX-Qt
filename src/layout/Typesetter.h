@@ -100,11 +100,14 @@ public:
 
     // A header's or footer's part on a page: its text (page number and marks put in),
     // where it starts and its baseline (from the page's top-left corner), and its font.
+    // When a mark holds letters set apart (a logo's, raised, lowered and kerned), the
+    // text comes as a line's items too, each word in its own font, x from the start.
     struct RunningPart {
         QString text;
         Scaled x = 0;
         Scaled baseline = 0;
         LineBuilderPtr builder;
+        QList<LineItem> items;          // empty: `text`, all in `builder`
     };
     QList<RunningPart> headersAndFooters(int page);
 
@@ -142,8 +145,10 @@ private:
     // and the index show agree with where things fell.
     void layOut(const TXFile &file);
     // The table of contents and the index: lines TX makes, not text.
-    QList<BuiltLine> contentsLines(const QStringList &paragraphs, const QStringList &numbers, Scaled width,
-                                   const LineBuilderPtr &builder);
+    // `keep` gets the lines a page may not break after (see m_contentsKeep).
+    QList<BuiltLine> contentsLines(const QStringList &paragraphs, const CharStyles &styles,
+                                   const QStringList &numbers, Scaled width, const LineBuilderPtr &builder,
+                                   QSet<int> &keep);
     QList<BuiltLine> indexLines(Scaled width, const LineBuilderPtr &builder, Scaled spacing, int startPage,
                                 const CharStyles &styles);
     QList<BuiltLine> titleLines(const QString &title, Scaled width, const LineBuilderPtr &builder);
@@ -174,6 +179,10 @@ private:
 
     QList<LineBuilderPtr> fonts(const DocumentSettings &paragraph, const CharStyles &styles, qsizetype start,
                                 qsizetype length);
+    // A title's letters in `b`'s type, those with shifts of their own (see shapedTitle
+    // in the .cpp) raised, kerned and sized as they are in the heading; as fonts() makes
+    // the list for breakLines.
+    QList<LineBuilderPtr> shiftedFonts(const LineBuilderPtr &b, const CharStyles &shifts);
     ParagraphStyle own(int paragraph) const;
     std::optional<PageBreak> pageBreakBefore(int paragraph) const;   // its own, or one it implies
     bool opensOnRight(int paragraph) const;
@@ -189,14 +198,16 @@ private:
     void fill(int page, int column, QList<PlacedLine> &all, bool betweenParagraphsOnly = false) const;
     void balance(int page, QList<PlacedLine> &all) const;
 
-    void findMarks(const QStringList &paragraphs);
+    void findMarks(const QStringList &paragraphs, const CharStyles &styles);
 
     DocumentSettings m_settings;
     HeadersFooters m_numbering;             // the document's, with the main matter's start
     // Each page's \leftmark and \rightmark; the pages that open a chapter (the page
     // number alone, at the foot, as LaTeX's plain style), and pages left blank.
     QList<std::pair<QString, QString>> m_marks;
+    QList<std::pair<CharStyles, CharStyles>> m_markShifts;   // their letters' shifts (a logo's), as in titles
     QSet<int> m_chapterPages, m_blankPages;
+    QSet<int> m_plainParagraphPages;          // pages a paragraph leaves bare (plainPage)
     QList<ParagraphStyle> m_paragraphs;
     QList<PlacedLine> m_lines;
     int m_pageCount = 1;
@@ -211,6 +222,10 @@ private:
     // (by text position) fell on, and the page the index starts on (its pages are set
     // in one column: the index makes its own two).
     QHash<int, int> m_contentsPages, m_indexPages;
+    // For each table of contents (by paragraph): the lines a page may not break after,
+    // so that a chapter's entry stays with the first entry under it (LaTeX's \nobreak
+    // after \l@chapter) and a title or an entry of two lines stays whole.
+    QHash<int, QSet<int>> m_contentsKeep;
     std::optional<int> m_indexStartPage;              // page * 1000 + column: its footnotes' height
     QHash<QString, LineBuilderPtr> m_builders;     // as an NSDictionary of builders by a key string
     QHash<QString, MathBoxPtr> m_mathBoxes;

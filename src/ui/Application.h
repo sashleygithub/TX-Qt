@@ -33,6 +33,9 @@ public:
     static void setShowsAdvancedSettings(bool on);
     // Edit > Type TeX Commands: a backslash starts a TeX command (\newpage) in the text.
     static bool typesTeXCommands();
+    // Edit > Check Spelling While Typing: misspelled words underlined in red (on by default).
+    static bool checksSpelling();
+    static void setChecksSpelling(bool on);
     static void setTypesTeXCommands(bool on);
 
     // Slots are ordinary methods that signals (a menu item chosen, a button

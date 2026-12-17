@@ -59,6 +59,8 @@ public slots:
     void print();                      // File > Print…
     void includeChapterFile();         // Edit > Include Chapter File… (in book.tx)
     void exportBookAsPdf();            // File > Export Book as PDF… (in book.tx)
+    void exportAsLaTeX();              // File > Export as LaTeX…
+    void exportBookAsLaTeX();          // File > Export Book as LaTeX… (in book.tx)
     bool isBook() const;               // whether this is a book's file, book.tx
 
 protected:
@@ -67,6 +69,8 @@ protected:
 
 private:
     void updateTitle();
+    std::optional<TXFile> assembledBook(const QString &title);   // book.tx's whole book
+    void writeLaTeX(const QString &path, const QString &tex);
     // The red light on the toolbar while math mode is on, and the symbol palette.
     void showMathMode(bool on, bool display);
     QString documentName() const;      // the file's name without .tx, or "Untitled"

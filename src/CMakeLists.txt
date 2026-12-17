@@ -24,6 +24,7 @@ qt_add_library(txcore STATIC
     layout/GlyphProfiles.cpp layout/GlyphProfiles.h
     layout/LineBuilder.cpp   layout/LineBuilder.h
     layout/FontCatalog.cpp   layout/FontCatalog.h
+    layout/LaTeXExport.cpp   layout/LaTeXExport.h
     layout/LineLength.cpp    layout/LineLength.h
     layout/MathFont.cpp      layout/MathFont.h
     layout/MathLayout.cpp    layout/MathLayout.h
@@ -42,6 +43,7 @@ qt_add_library(txcore STATIC
     model/Find.cpp           model/Find.h
     model/PlainText.cpp      model/PlainText.h
     model/Book.cpp           model/Book.h
+    model/Spelling.cpp       model/Spelling.h
     layout/Typesetter.cpp    layout/Typesetter.h
 
     # A document and its undo history use no widgets, so they are here too, where the
@@ -128,6 +130,7 @@ qt_add_executable(TX
     ui/PageCanvasPrint.cpp
     ui/PageCanvasMath.cpp
     ui/PageCanvasTeX.cpp
+    ui/PageCanvasSpelling.cpp
     ui/MathPalette.cpp       ui/MathPalette.h
     ui/FindPanel.cpp         ui/FindPanel.h
     ui/SingleInstance.cpp    ui/SingleInstance.h
@@ -151,6 +154,7 @@ else()
 endif()
 if(WIN32)
     target_sources(TX PRIVATE ../resources/platform/TX.rc)    # the icon in TX.exe
+    target_link_libraries(TX PRIVATE ole32)                    # COM, for the spell checker
 endif()
 
 target_link_libraries(TX PRIVATE txcore txdialogs Qt6::Gui Qt6::Widgets Qt6::PrintSupport Qt6::Network)

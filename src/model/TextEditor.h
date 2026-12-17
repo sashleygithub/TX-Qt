@@ -91,6 +91,9 @@ public:
     // Edit > Start Main Matter Here: on the insertion point's paragraph (and no other),
     // or on none. False if nothing changed.
     bool setMainMatter(bool on);
+    // Edit > No Header or Footer on This Page: on the insertion point's paragraph, or
+    // taken off it (LaTeX's \thispagestyle{empty}).
+    void setPlainPage(bool on);
     // Edit > Include Chapter File: each line a paragraph of its own at the insertion
     // point, as typed (no curly quotes or dashes made).
     void insertLines(const QStringList &lines);

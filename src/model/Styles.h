@@ -36,10 +36,17 @@ struct CharacterOverrides
     std::optional<Scaled> boxWidth;           // an \hbox's width
     std::optional<Scaled> raise;              // \raise, in ems of the type (65536 = 1em)
     std::optional<Scaled> kern;               // \kern after the character, in ems
+    // The type's size as a share of the size it would have otherwise (65536 = the
+    // same): the LaTeX logo's small A, at 70%, which so grows and shrinks with the
+    // letters around it, as LaTeX's \sf@size does.
+    std::optional<Scaled> relativeSize;
     // TX's kerning, 0 to 100: how far each pair of letters closes toward the collision
     // guard's minimum gap (FontShaper). None: the font's own kerning.
     std::optional<int> kerning;
     std::optional<QStringList> indexEntry;    // \index{apple!red!ripe}
+    // Where the entry goes in alphabetical order, if not by its own name: "Doe" for
+    // "John Doe" (makeindex's \index{Doe@John Doe}).
+    std::optional<QString> indexSortAs;
     // A footnote and a marginal note hold more character settings inside them, so
     // they are kept behind a pointer: a struct can't contain itself, in C as in C++.
     // shared_ptr<const ...>: shared, never changed, freed with its last owner.
@@ -50,6 +57,10 @@ struct CharacterOverrides
 
     bool isEmpty() const;
     bool operator==(const CharacterOverrides &other) const;
+
+    // The size of the type, where the text around it is `surrounding`: its own size
+    // or that one, times its relative size.
+    Scaled sizeIn(Scaled surrounding) const;
 
     // What a single character holds rather than its look (a box's width, an index
     // entry, a note), and the look without those.
@@ -62,6 +73,14 @@ struct CharacterOverrides
 
 // A character's own settings, or none.
 using CharStyle = std::optional<CharacterOverrides>;
+
+// A letter of the TeX, LaTeX or TX logo, with the raise, kern and size Edit > Insert
+// Logo gives it (PageCanvas::logoLetters).
+struct LogoLetter
+{
+    QChar letter;
+    CharacterOverrides style;
+};
 using CharStyles = QList<CharStyle>;         // one per character (UTF-16 unit) of a text
 
 // A footnote's or marginal note's text (LaTeX's \footnote{...}): the words, with "\n"
@@ -125,6 +144,10 @@ struct ParagraphOverrides
     std::optional<QString> include;           // a book's chapter file
     std::optional<QString> included;          // in a book's window: from that chapter (never saved)
     std::optional<bool> mainMatter;           // \mainmatter starts here
+    // No header or footer on the page this paragraph starts on (LaTeX's
+    // \thispagestyle{empty}): a colophon's page, say. Unlike Page Settings' box, it
+    // stays with the paragraph when the pages before it grow or shrink.
+    std::optional<bool> plainPage;
     std::optional<int> heading;               // 1-3 headings, 4-7 chapter to subsubsection
     std::optional<bool> unnumbered;
     // A chapter-level heading that reads "Book 2" rather than "Chapter 2", numbered

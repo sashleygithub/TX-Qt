@@ -291,3 +291,47 @@ bool tabBarShown(QWidget *window)
 }
 
 }  // namespace Platform
+
+// MARK: - Spelling (NSSpellChecker: the language and the learned words of System
+// Settings > Keyboard > Text Input, shared with every Mac program)
+
+namespace Platform {
+
+bool canCheckSpelling()
+{
+    return true;
+}
+
+bool isSpelledRight(const QString &word)
+{
+    // @autoreleasepool: the strings AppKit makes here are freed at its end, as each
+    // pass of the event loop frees them.
+    @autoreleasepool {
+        const NSRange bad = [[NSSpellChecker sharedSpellChecker] checkSpellingOfString:word.toNSString() startingAt:0];
+        return bad.location == NSNotFound;
+    }
+}
+
+QStringList spellingGuesses(const QString &word)
+{
+    QStringList list;
+    @autoreleasepool {
+        NSString *s = word.toNSString();
+        NSArray<NSString *> *guesses = [[NSSpellChecker sharedSpellChecker] guessesForWordRange:NSMakeRange(0, s.length)
+                                                                                      inString:s
+                                                                                      language:nil
+                                                                        inSpellDocumentWithTag:0];
+        for (NSString *guess in guesses)
+            list.append(QString::fromNSString(guess));
+    }
+    return list;
+}
+
+void learnSpelling(const QString &word)
+{
+    @autoreleasepool {
+        [[NSSpellChecker sharedSpellChecker] learnWord:word.toNSString()];
+    }
+}
+
+}  // namespace Platform

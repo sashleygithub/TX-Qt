@@ -154,6 +154,16 @@ void Application::setTypesTeXCommands(bool on)
     QSettings().setValue("texCommands", on);
 }
 
+bool Application::checksSpelling()
+{
+    return QSettings().value("checkSpelling", true).toBool();
+}
+
+void Application::setChecksSpelling(bool on)
+{
+    QSettings().setValue("checkSpelling", on);
+}
+
 bool Application::hasDocumentWindow(const QWidget *except) const
 {
     for (QWidget *widget : topLevelWidgets())

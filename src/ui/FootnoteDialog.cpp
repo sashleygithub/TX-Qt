@@ -12,6 +12,14 @@
 #include <QTextEdit>
 #include <QVBoxLayout>
 
+namespace {
+
+// Where a format keeps a logo letter's settings (Qt leaves UserProperty and above to
+// programs, as Cocoa lets you add your own attribute names).
+enum { RaiseProperty = QTextFormat::UserProperty + 1, KernProperty, SizeProperty };
+
+}  // namespace
+
 FootnoteDialog::FootnoteDialog(const QString &title, const Footnote *note, const QString &fontName, Kind kind,
                                QWidget *parent)
     : QDialog(parent)
@@ -41,7 +49,7 @@ FootnoteDialog::FootnoteDialog(const QString &title, const Footnote *note, const
     m_text->setAcceptRichText(false);         // pasted text comes in plain; Bold and Italic are set here
     m_text->setTabChangesFocus(true);
     QFont font(FontCatalog::resolve(fontName).family);
-    font.setPointSizeF(15);
+    font.setPointSizeF(m_size);
     m_text->setFont(font);
     m_text->setMinimumSize(460, 170);
     if (note) {
@@ -53,14 +61,12 @@ FootnoteDialog::FootnoteDialog(const QString &title, const Footnote *note, const
                 cursor.insertBlock();
                 continue;
             }
-            const CharStyle style = note->styles.value(i);
-            QTextCharFormat format;
-            format.setFontWeight(style && style->bold.value_or(false) ? QFont::Bold : QFont::Normal);
-            format.setFontItalic(style && style->italic.value_or(false));
-            cursor.insertText(QString(c), format);
+            cursor.insertText(QString(c), formatFor(note->styles.value(i)));
         }
         m_text->moveCursor(QTextCursor::End);
+        plainTyping();
     }
+    connect(m_text, &QTextEdit::cursorPositionChanged, this, &FootnoteDialog::plainTyping);
 
     auto *bold = new QPushButton(tr("Bold"));
     QFont boldFont = bold->font();
@@ -99,9 +105,24 @@ FootnoteDialog::FootnoteDialog(const QString &title, const Footnote *note, const
     connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
 
+    // The logos (their keys come with setLogoLetters).
+    m_logos = new QWidget;
+    auto *logoRow = new QHBoxLayout(m_logos);
+    logoRow->setContentsMargins(0, 0, 0, 0);
+    for (const QString &name : {QString("TeX"), QString("LaTeX"), QString("TX")}) {
+        auto *button = new QPushButton(name);
+        button->setObjectName(name);
+        button->setAutoDefault(false);
+        connect(button, &QPushButton::clicked, this, [this, name] { insertLogo(name); });
+        logoRow->addWidget(button);
+    }
+    m_logos->setVisible(false);
+
     auto *styleRow = new QHBoxLayout;
     styleRow->addWidget(bold);
     styleRow->addWidget(italic);
+    styleRow->addSpacing(16);
+    styleRow->addWidget(m_logos);
     styleRow->addStretch();
     auto *layout = new QVBoxLayout(this);
     layout->addWidget(heading);
@@ -110,6 +131,83 @@ FootnoteDialog::FootnoteDialog(const QString &title, const Footnote *note, const
     layout->addLayout(styleRow);
     layout->addWidget(buttons);
     m_text->setFocus();
+}
+
+void FootnoteDialog::setLogoLetters(const LogoMaker &maker, Qt::KeyboardModifiers keys)
+{
+    m_logoLetters = maker;
+    m_logos->setVisible(bool(maker));
+    if (!maker || keys == Qt::NoModifier)
+        return;
+    const QList<std::pair<QString, Qt::Key>> logos = {{"TeX", Qt::Key_T}, {"LaTeX", Qt::Key_L}, {"TX", Qt::Key_X}};
+    for (const auto &[name, key] : logos) {   // C++17: the pair's two halves, named
+        const QKeySequence sequence(keys | key);
+        if (auto *button = m_logos->findChild<QPushButton *>(name))
+            button->setToolTip(tr("The %1 logo (%2)").arg(name, sequence.toString(QKeySequence::NativeText)));
+        connect(new QShortcut(sequence, this), &QShortcut::activated, this, [this, name] { insertLogo(name); });
+    }
+}
+
+void FootnoteDialog::insertLogo(const QString &logo)
+{
+    if (!m_logoLetters)
+        return;
+    QTextCursor cursor = m_text->textCursor();
+    const QTextCharFormat around = cursor.charFormat();     // the bold and italic it takes
+    cursor.beginEditBlock();                                 // one step for Undo
+    for (const LogoLetter &letter : m_logoLetters(logo)) {
+        CharacterOverrides style = letter.style;
+        if (around.fontWeight() >= QFont::Bold)
+            style.bold = true;
+        if (around.fontItalic())
+            style.italic = true;
+        cursor.insertText(QString(letter.letter), formatFor(style));
+    }
+    cursor.endEditBlock();
+    m_text->setTextCursor(cursor);
+    plainTyping();
+    m_text->setFocus();
+}
+
+QTextCharFormat FootnoteDialog::formatFor(const CharStyle &style) const
+{
+    QTextCharFormat format;
+    format.setFontWeight(style && style->bold.value_or(false) ? QFont::Bold : QFont::Normal);
+    format.setFontItalic(style && style->italic.value_or(false));
+    if (!style)
+        return format;
+    qreal size = m_size;
+    if (style->relativeSize) {
+        format.setProperty(SizeProperty, int(*style->relativeSize));
+        size = m_size * *style->relativeSize / 65536.0;
+        format.setFontPointSize(size);
+    }
+    if (style->raise) {
+        format.setProperty(RaiseProperty, int(*style->raise));
+        format.setBaselineOffset(*style->raise * 100.0 / 65536);       // in % of the type's height, near an em
+    }
+    if (style->kern) {
+        format.setProperty(KernProperty, int(*style->kern));
+        format.setFontLetterSpacingType(QFont::AbsoluteSpacing);
+        format.setFontLetterSpacing(size * *style->kern / 65536.0);
+    }
+    return format;
+}
+
+void FootnoteDialog::plainTyping()
+{
+    // With a selection, setCurrentCharFormat would change the selected letters.
+    if (m_text->textCursor().hasSelection())
+        return;
+    const QTextCharFormat current = m_text->currentCharFormat();
+    if (!current.hasProperty(RaiseProperty) && !current.hasProperty(KernProperty) && !current.hasProperty(SizeProperty))
+        return;
+    CharacterOverrides style;
+    if (current.fontWeight() >= QFont::Bold)
+        style.bold = true;
+    if (current.fontItalic())
+        style.italic = true;
+    m_text->setCurrentCharFormat(formatFor(style));
 }
 
 void FootnoteDialog::toggleBold()
@@ -158,15 +256,18 @@ std::optional<Footnote> FootnoteDialog::footnote() const
         for (auto it = block.begin(); !it.atEnd(); ++it) {
             const QTextFragment fragment = it.fragment();
             const QTextCharFormat format = fragment.charFormat();
-            CharStyle style;
-            if (format.fontWeight() >= QFont::Bold || format.fontItalic()) {
-                CharacterOverrides s;
-                if (format.fontWeight() >= QFont::Bold)
-                    s.bold = true;
-                if (format.fontItalic())
-                    s.italic = true;
-                style = s;
-            }
+            CharacterOverrides s;
+            if (format.fontWeight() >= QFont::Bold)
+                s.bold = true;
+            if (format.fontItalic())
+                s.italic = true;
+            if (format.hasProperty(RaiseProperty))
+                s.raise = format.intProperty(RaiseProperty);
+            if (format.hasProperty(KernProperty))
+                s.kern = format.intProperty(KernProperty);
+            if (format.hasProperty(SizeProperty))
+                s.relativeSize = format.intProperty(SizeProperty);
+            const CharStyle style = s.isEmpty() ? CharStyle() : CharStyle(s);
             for (QChar c : fragment.text()) {
                 // TX's own marks can't go in a note; a line separator is a new paragraph.
                 if (c.unicode() >= 0xE000 && c.unicode() <= 0xE0FF)

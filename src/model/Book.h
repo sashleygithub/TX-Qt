@@ -47,7 +47,8 @@ std::optional<Chapter> load(const QString &path);
 // The whole book as one text (its settings are the book file's): each file's
 // paragraphs in turn, each file starting a new page, the contents and the index where
 // their lines are. The main matter (arabic page numbers from 1) starts with the first
-// file that has a chapter, unless a file starts it itself. `missing` lists the lines
+// file that has a numbered chapter (an unnumbered one, such as a preface, is front
+// matter), unless a file starts it itself. `missing` lists the lines
 // that name no file. `load` reads the file a line names (nothing: it isn't there).
 struct Assembled {
     TXFile file;

@@ -483,15 +483,17 @@ void PageCanvas::editIndexEntry(int c)
 {
     if (!m_document || c < 0 || c >= m_file.styles.size() || !m_file.styles[c] || !m_file.styles[c]->indexEntry)
         return;
-    IndexEntryDialog dialog(tr("Index Entry"), *m_file.styles[c]->indexEntry, true, window());
+    IndexEntryDialog dialog(tr("Index Entry"), *m_file.styles[c]->indexEntry,
+                            m_file.styles[c]->indexSortAs.value_or(QString()), true, window());
     const int result = dialog.exec();
     if (result == QDialog::Rejected)
         return;
     if (result == QDialog::Accepted && !dialog.entry().isEmpty()) {
-        if (dialog.entry() == *m_file.styles[c]->indexEntry)
+        if (dialog.entry() == *m_file.styles[c]->indexEntry && dialog.sortAs() == m_file.styles[c]->indexSortAs)
             return;
         TXFile file = m_document->file();
         file.styles[c]->indexEntry = dialog.entry();
+        file.styles[c]->indexSortAs = dialog.sortAs();
         m_document->change(tr("Change Index Entry"), file, false);
         return;
     }

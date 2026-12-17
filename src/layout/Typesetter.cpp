@@ -66,7 +66,7 @@ QList<LineBuilderPtr> Typesetter::fonts(const DocumentSettings &paragraph, const
             continue;
         }
         any = true;
-        result.append(builder(style->fontName.value_or(paragraph.fontName), style->fontSize.value_or(paragraph.fontSize),
+        result.append(builder(style->fontName.value_or(paragraph.fontName), style->sizeIn(paragraph.fontSize),
                               paragraph.frenchSpacing, paragraph.hangingPunctuation, &*style));
     }
     if (!any)
@@ -159,13 +159,15 @@ std::optional<PageBreak> Typesetter::pageBreakBefore(int paragraph) const
 
 bool Typesetter::opensOnRight(int paragraph) const
 {
-    // A chapter, the contents, the index, a chapter file or the main matter opens on a
-    // right page in a two-sided document, with a blank left page before it if need be
-    // (LaTeX's book class, openright).
+    // A chapter, the contents, the index or the main matter opens on a right page in a
+    // two-sided document, with a blank left page before it if need be (LaTeX's book
+    // class, openright). A book's file only starts a new page, as \include clears the
+    // page and no more: a file that opens with a chapter opens on the right for its
+    // chapter, and one that doesn't (the back of a title page) may fall on the left.
     const ParagraphStyle o = own(paragraph);
     if (!o || m_settings.openAnyPage || !(m_settings.mirrorMargins || m_settings.headers.twoSided))
         return false;
-    return o->heading == HeadingStyle::firstSection || o->contents == true || o->printIndex == true || o->include
+    return o->heading == HeadingStyle::firstSection || o->contents == true || o->printIndex == true
            || o->mainMatter == true;
 }
 
@@ -269,6 +271,10 @@ int Typesetter::penalty(const PlacedLine &before, const PlacedLine &after) const
     const ParagraphStyle o = own(before.paragraph);
     if (before.paragraph == after.paragraph && o && o->printIndex == true)
         return 0;
+    // In the table of contents: never after a line it keeps with the next (a chapter's
+    // entry, a title, a line of an entry that goes on); elsewhere freely.
+    if (before.paragraph == after.paragraph && o && o->contents == true)
+        return m_contentsKeep.value(before.paragraph).contains(before.lineInParagraph) ? 10000 : 0;
     // Never just before a displayed formula (plain TeX's \predisplaypenalty=10000):
     // it stays on the page with the words that lead into it.
     if (after.lineInParagraph == 0 && m_displays.contains(after.paragraph))
@@ -545,6 +551,7 @@ void Typesetter::layOut(const TXFile &file)
 
     const QStringList paragraphs = file.text.split('\n');
     m_displays.clear();
+    m_contentsKeep.clear();
     for (int p = 0, start = 0; p < paragraphs.size(); start += int(paragraphs[p].size()) + 1, ++p)
         if (isDisplayMath(paragraphs[p], start, file.styles))
             m_displays.insert(p);
@@ -759,7 +766,7 @@ void Typesetter::layOut(const TXFile &file)
             for (int c = paragraphStart; c < paragraphStart + text.size(); ++c) {
                 if (!noteAt.contains(c))
                     continue;
-                const Scaled size = styles[c]->fontSize.value_or(settings.fontSize);
+                const Scaled size = styles[c]->sizeIn(settings.fontSize);
                 styles[c]->boxWidth = footnoteMarkBuilder(*paragraphBuilder, size)->width(QString::number(m_footnoteNumbers.value(c)));
             }
         }
@@ -789,7 +796,7 @@ void Typesetter::layOut(const TXFile &file)
             if (text[k] != QChar(LineBuilder::mathMark) || c >= file.styles.size() || !file.styles[c]
                 || !file.styles[c]->math)
                 continue;
-            const Scaled size = file.styles[c]->fontSize.value_or(settings.fontSize);
+            const Scaled size = file.styles[c]->sizeIn(settings.fontSize);
             options.maths.insert(k, mathBox(*file.styles[c]->math, paragraphBuilder->spec().family, size));
         }
         options.hyphenate = !heading;                     // headings are never hyphenated
@@ -816,9 +823,20 @@ void Typesetter::layOut(const TXFile &file)
         for (int attempt = 0; attempt < 4; ++attempt) {
             options.lineHsizes = widths.size() > 1 ? widths : QList<Scaled>();
             if (ownStyle && ownStyle->contents == true) {
-                lines = contentsLines(paragraphs, numbers, widths[0], paragraphBuilder);
-                if (!m_contentsTitle.isEmpty())
-                    lines = titleLines(m_contentsTitle, widths[0], paragraphBuilder) + lines;
+                QSet<int> keep;
+                lines = contentsLines(paragraphs, file.styles, numbers, widths[0], paragraphBuilder, keep);
+                if (!m_contentsTitle.isEmpty()) {
+                    // The title stays with the first entry: the keepers move down past it.
+                    const QList<BuiltLine> title = titleLines(m_contentsTitle, widths[0], paragraphBuilder);
+                    QSet<int> shifted;
+                    for (int k = 0; k < title.size(); ++k)
+                        shifted.insert(k);
+                    for (int k : std::as_const(keep))
+                        shifted.insert(k + int(title.size()));
+                    keep = shifted;
+                    lines = title + lines;
+                }
+                m_contentsKeep.insert(index, keep);
             }
             else if (ownStyle && ownStyle->printIndex == true)
                 lines = indexLines(widths[0], paragraphBuilder, spacing, spot.page, file.styles);
@@ -1038,7 +1056,7 @@ void Typesetter::layOut(const TXFile &file)
     m_pageCount = all.isEmpty() ? 1 : all.last().page + 1;
     for (const NoteLine &foot : std::as_const(m_footnoteLines))
         m_pageCount = std::max(m_pageCount, foot.line.page + 1);
-    findMarks(paragraphs);
+    findMarks(paragraphs, file.styles);
 }
 
 // MARK: - Headers and footers
@@ -1086,7 +1104,69 @@ QStringList Typesetter::headingNumbers(const QStringList &paragraphs) const
     return numbers;
 }
 
-void Typesetter::findMarks(const QStringList &paragraphs)
+// A heading's title as the contents and the running heads show it: the line breaks,
+// fills, boxes and index marks made spaces, the notes' marks taken out, the ends
+// trimmed. `shifts` gets, for each of its characters, the raise, kern and relative
+// size it has in the heading (a logo's letters), or nothing, so the title keeps the
+// logo's shape. `start` is where the heading starts in the text that `styles` covers.
+static QString shapedTitle(const QString &text, const CharStyles &styles, qsizetype start, CharStyles &shifts)
+{
+    QString title;
+    shifts.clear();
+    for (qsizetype i = 0; i < text.size(); ++i) {
+        QChar c = text[i];
+        if (c == QChar(LineBuilder::footnoteMark) || c == QChar(LineBuilder::marginMark))
+            continue;
+        for (char16_t special : {LineBuilder::newline, LineBuilder::lineBreak, LineBuilder::fill, LineBuilder::hbox,
+                                 LineBuilder::indexMark})
+            if (c == QChar(special))
+                c = ' ';
+        title += c;
+        CharStyle shift;
+        const CharStyle &own = styles.value(start + i);      // value(): nothing past the end
+        if (own && (own->raise || own->kern || own->relativeSize)) {
+            CharacterOverrides o;
+            o.raise = own->raise;
+            o.kern = own->kern;
+            o.relativeSize = own->relativeSize;
+            shift = o;
+        }
+        shifts.append(shift);
+    }
+    while (!title.isEmpty() && title.front().isSpace()) {
+        title.remove(0, 1);
+        shifts.removeFirst();
+    }
+    while (!title.isEmpty() && title.back().isSpace()) {
+        title.chop(1);
+        shifts.removeLast();
+    }
+    return title;
+}
+
+QList<LineBuilderPtr> Typesetter::shiftedFonts(const LineBuilderPtr &b, const CharStyles &shifts)
+{
+    QList<LineBuilderPtr> result;
+    bool any = false;
+    for (const CharStyle &shift : shifts) {
+        if (!shift) {
+            result.append(nullptr);
+            continue;
+        }
+        any = true;
+        FontSpec spec = b->spec();
+        spec.size = shift->sizeIn(spec.size);
+        // \raise and \kern are kept in ems of the type, as in builder() above.
+        spec.raise = Scaled(qint64(shift->raise.value_or(0)) * spec.size / 65536);
+        spec.kern = Scaled(qint64(shift->kern.value_or(0)) * spec.size / 65536);
+        result.append(builder(spec));
+    }
+    if (!any)
+        result.clear();
+    return result;
+}
+
+void Typesetter::findMarks(const QStringList &paragraphs, const CharStyles &styles)
 {
     // Where the main matter starts: arabic page numbers from 1 there.
     m_numbering = m_settings.headers;
@@ -1102,7 +1182,8 @@ void Typesetter::findMarks(const QStringList &paragraphs)
     // \leftmark and \rightmark, as TeX's \botmark and \firstmark give them: a
     // numbered chapter sets both (\markboth{Chapter 1. Title}{}), a numbered section
     // the right one (\markright{1.1. Title}). Without chapters, sections and
-    // subsections do. \leftmark is the left mark as of the end of the page;
+    // subsections do. An unnumbered chapter (a preface, an appendix) sets both to its
+    // title, as LaTeX users do with \markboth{Preface}{} after \chapter*. \leftmark is the left mark as of the end of the page;
     // \rightmark the right mark of the first mark on the page, or the one in force at
     // its top.
     const QStringList numbers = headingNumbers(paragraphs);
@@ -1112,43 +1193,61 @@ void Typesetter::findMarks(const QStringList &paragraphs)
     for (int p = 0; p < paragraphs.size(); ++p)
         if (level(p) == first)
             top = first;
+    // Each mark with its letters' shifts (see shapedTitle): a "Chapter 1. " before
+    // the title has none.
+    struct Mark {
+        QString text;
+        CharStyles shifts;
+    };
+    QList<qsizetype> starts;                    // where each paragraph starts in the text
+    for (qsizetype p = 0, start = 0; p < paragraphs.size(); start += paragraphs[p].size() + 1, ++p)
+        starts.append(start);
     m_marks.clear();
-    std::pair<QString, QString> current;
+    m_markShifts.clear();
+    std::pair<Mark, Mark> current;
     int index = 0;
     for (int page = 0; page < m_pageCount; ++page) {
-        std::optional<std::pair<QString, QString>> firstMark;
+        std::optional<std::pair<Mark, Mark>> firstMark;
         while (index < m_lines.size() && m_lines[index].page == page) {
             const PlacedLine &line = m_lines[index++];
             const int p = line.paragraph;
             const int l = level(p);
-            if (!line.isFirstOfParagraph || numbers.value(p).isEmpty() || (l != top && l != top + 1))
+            const bool unnumberedChapter = l == first && own(p)->unnumbered == true;
+            if (!line.isFirstOfParagraph || (numbers.value(p).isEmpty() && !unnumberedChapter)
+                || (l != top && l != top + 1))
                 continue;
-            QString title = paragraphs[p];
-            for (char16_t special : {LineBuilder::newline, LineBuilder::lineBreak, LineBuilder::fill,
-                                     LineBuilder::hbox, LineBuilder::indexMark})
-                title.replace(QChar(special), ' ');
-            title.remove(QChar(LineBuilder::footnoteMark));
-            title.remove(QChar(LineBuilder::marginMark));
-            title = title.trimmed();
-            if (l == first)
-                current = {QString(own(p)->book == true ? "Book %1. %2" : "Chapter %1. %2").arg(numbers[p], title),
-                           QString()};
+            CharStyles shifts;
+            const QString title = shapedTitle(paragraphs[p], styles, starts.value(p), shifts);
+            // The number before the title, if any ("Chapter 1. "), and the mark.
+            auto mark = [&](const QString &before) {
+                return Mark{before + title, CharStyles(before.size()) + shifts};
+            };
+            if (unnumberedChapter)
+                current = {mark(QString()), Mark()};
+            else if (l == first)
+                current = {mark(QString(own(p)->book == true ? "Book %1. " : "Chapter %1. ").arg(numbers[p])), Mark()};
             else if (l == top)
-                current = {QString("%1. %2").arg(numbers[p], title), QString()};
+                current = {mark(numbers[p] + ". "), Mark()};
             else
-                current.second = QString("%1. %2").arg(numbers[p], title);
+                current.second = mark(numbers[p] + ". ");
             if (!firstMark)
                 firstMark = current;
         }
-        m_marks.append({current.first, firstMark.value_or(current).second});
+        const Mark &right = firstMark.value_or(current).second;
+        m_marks.append({current.first.text, right.text});
+        m_markShifts.append({current.first.shifts, right.shifts});
     }
 
-    // Chapters, the contents and the index open on a page in the plain style.
+    // Chapters, the contents and the index open on a page in the plain style. A
+    // paragraph marked so (\thispagestyle{empty}) leaves its page bare.
     m_chapterPages.clear();
+    m_plainParagraphPages.clear();
     QSet<int> used;
     for (const PlacedLine &line : std::as_const(m_lines)) {
         used.insert(line.page);
         const ParagraphStyle o = own(line.paragraph);
+        if (line.isFirstOfParagraph && o && o->plainPage == true)
+            m_plainParagraphPages.insert(line.page);
         if (line.isFirstOfParagraph && o
             && (o->heading == HeadingStyle::firstSection || o->contents == true || o->printIndex == true))
             m_chapterPages.insert(line.page);
@@ -1164,7 +1263,8 @@ void Typesetter::findMarks(const QStringList &paragraphs)
 QList<Typesetter::RunningPart> Typesetter::headersAndFooters(int page)
 {
     QList<RunningPart> result;
-    if (!m_numbering.shows(page) || m_settings.plainPages.contains(page + 1) || m_blankPages.contains(page))
+    if (!m_numbering.shows(page) || m_settings.plainPages.contains(page + 1) || m_blankPages.contains(page)
+        || m_plainParagraphPages.contains(page))
         return result;
     const Margins m = margins(page);
     const Scaled width = textWidth(page);
@@ -1175,21 +1275,69 @@ QList<Typesetter::RunningPart> Typesetter::headersAndFooters(int page)
     const Scaled headerBaseline = m.top - m_numbering.headerDistance.value_or(m.top / 2 - capHeight / 2);
     const Scaled footerBaseline = m.top + textHeight(page) + m_numbering.footerDistance.value_or(m.bottom / 2 + capHeight / 2);
     const std::pair<QString, QString> marks = m_marks.value(page);
+    const std::pair<CharStyles, CharStyles> markShifts = m_markShifts.value(page);
 
     auto add = [&](const QString &part, int number, Scaled baseline) {
-        const QString text = m_numbering.text(part, page, marks.first, marks.second);
+        // The part's text with the page number and the marks put in, as
+        // HeadersFooters::text makes it, and the shift of each of its characters (a
+        // logo's letters in a mark).
+        QString text;
+        CharStyles shifts;
+        bool shifted = false;
+        for (qsizetype i = 0; i < part.size();) {
+            const QString *mark = nullptr;
+            const CharStyles *markShift = nullptr;
+            QString number;
+            if (part.mid(i).startsWith(HeadersFooters::pageNumberMark)) {
+                number = m_numbering.pageNumber(page);
+                mark = &number;
+                i += HeadersFooters::pageNumberMark.size();
+            } else if (part.mid(i).startsWith(HeadersFooters::leftMark)) {
+                mark = &marks.first;
+                markShift = &markShifts.first;
+                i += HeadersFooters::leftMark.size();
+            } else if (part.mid(i).startsWith(HeadersFooters::rightMark)) {
+                mark = &marks.second;
+                markShift = &markShifts.second;
+                i += HeadersFooters::rightMark.size();
+            }
+            if (!mark) {
+                text += part[i++];
+                shifts.append(CharStyle());
+                continue;
+            }
+            text += *mark;
+            for (qsizetype k = 0; k < mark->size(); ++k) {
+                const CharStyle shift = markShift ? markShift->value(k) : CharStyle();
+                shifted = shifted || shift.has_value();
+                shifts.append(shift);
+            }
+        }
         if (text.isEmpty())
             return;
         // The part's own formatting, as a run of characters in the text would have it.
         LineBuilderPtr b = body;
         const CharStyle style = m_numbering.style(number, page);
         if (style && !style->isEmpty())
-            b = builder(style->fontName.value_or(m_settings.fontName), style->fontSize.value_or(m_settings.fontSize),
+            b = builder(style->fontName.value_or(m_settings.fontName), style->sizeIn(m_settings.fontSize),
                         m_settings.frenchSpacing, false, &*style);
-        const Scaled w = b->width(text);
+        Scaled w = b->width(text);
+        QList<LineItem> items;
+        if (shifted) {
+            // Set as a line, each shifted letter in its own font, on a measure wide
+            // enough that it never breaks.
+            LineBuilder::BreakOptions options;
+            options.hyphenate = false;
+            options.fonts = shiftedFonts(b, shifts);
+            const QList<BuiltLine> lines = b->breakLines(text, std::max(width, Scaled(1)) * 4, options);
+            if (!lines.isEmpty()) {
+                items = lines.first().items;
+                w = lines.first().width;
+            }
+        }
         const int place = number % 3;                     // 0 left, 1 center, 2 right
         const Scaled x = place == 0 ? m.left : (place == 1 ? m.left + (width - w) / 2 : m.left + width - w);
-        result.append({text, x, baseline, b});
+        result.append({text, x, baseline, b, items});
     };
     if (m_chapterPages.contains(page)) {
         // A chapter's first page: the page number alone, in the footer's center.
@@ -1306,17 +1454,6 @@ void Typesetter::placeMarginNotes(const QList<PlacedLine> &all, const CharStyles
 
 // MARK: - The table of contents and the index
 
-// A heading's text as a title: TX's special characters as spaces, notes' marks gone.
-static QString plainTitle(QString title)
-{
-    for (char16_t special : {LineBuilder::newline, LineBuilder::lineBreak, LineBuilder::fill, LineBuilder::hbox,
-                             LineBuilder::indexMark})
-        title.replace(QChar(special), ' ');
-    title.remove(QChar(LineBuilder::footnoteMark));
-    title.remove(QChar(LineBuilder::marginMark));
-    return title.trimmed();
-}
-
 // Lines whose words are pieces TX draws, not text: each word becomes a label in its
 // font, standing for no characters (the insertion point can't go into them).
 static void makeLabels(QList<BuiltLine> &lines, const LineBuilderPtr &b, const LineBuilderPtr &paragraph)
@@ -1380,10 +1517,18 @@ QList<BuiltLine> Typesetter::titleLines(const QString &title, Scaled width, cons
 // bold, with its page number and no dots; the others indented by 1.5em and 3.8em,
 // with dots to the page number. A title too long for a line goes on under itself,
 // clear of its number. Headings, and sections made unnumbered (\section*), are left
-// out, as in LaTeX.
-QList<BuiltLine> Typesetter::contentsLines(const QStringList &paragraphs, const QStringList &numbers, Scaled width,
-                                           const LineBuilderPtr &builder)
+// out, as in LaTeX; an unnumbered chapter (a preface, an appendix) is listed without a
+// number, as LaTeX lists one given \addcontentsline. A chapter's entry stays on the
+// page with the first entry under it.
+QList<BuiltLine> Typesetter::contentsLines(const QStringList &paragraphs, const CharStyles &styles,
+                                           const QStringList &numbers, Scaled width, const LineBuilderPtr &builder,
+                                           QSet<int> &keep)
 {
+    QList<qsizetype> starts;                    // where each paragraph starts in the text
+    for (qsizetype p = 0, start = 0; p < paragraphs.size(); start += paragraphs[p].size() + 1, ++p)
+        starts.append(start);
+    keep.clear();
+    int chapterLast = -1;          // the last line of the chapter entry just made, if the last entry was one
     auto level = [&](int p) { return own(p) && own(p)->heading ? *own(p)->heading : 0; };
     const int first = HeadingStyle::firstSection;
     int top = first + 1;
@@ -1397,11 +1542,14 @@ QList<BuiltLine> Typesetter::contentsLines(const QStringList &paragraphs, const 
     QList<BuiltLine> result;
     for (int p = 0; p < paragraphs.size(); ++p) {
         const int l = level(p);
-        if (l < top || l > top + 2 || own(p)->unnumbered == true)
+        // The index is listed too, at the top level, as the Chicago Manual of Style
+        // lists it (the contents never list themselves).
+        const bool index = own(p) && own(p)->printIndex == true;
+        if (!index && (l < top || l > top + 2 || (own(p)->unnumbered == true && l != first)))
             continue;
-        const int d = l - top;
+        const int d = index ? 0 : l - top;
         const LineBuilderPtr b = d == 0 ? bold : builder;
-        const QString number = numbers.value(p);
+        const QString number = index ? QString() : numbers.value(p);
         LineBuilder::BreakOptions options;
         options.indents.left = ems(indents[d]);
         options.indents.right = ems(2.55);                          // \@tocrmarg
@@ -1410,7 +1558,11 @@ QList<BuiltLine> Typesetter::contentsLines(const QStringList &paragraphs, const 
             options.label = number;
             options.indents.hanging = std::max(ems(numberWidths[d]), b->labelItem(number).width);
         }
-        QList<BuiltLine> lines = b->breakLines(plainTitle(paragraphs[p]), width, options);
+        // The title with a logo's letters raised, lowered and kerned as in the heading.
+        CharStyles shifts;
+        const QString title = index ? QObject::tr("Index") : shapedTitle(paragraphs[p], styles, starts.value(p), shifts);
+        options.fonts = shiftedFonts(b, shifts);
+        QList<BuiltLine> lines = b->breakLines(title, width, options);
         // The number takes its whole width (LaTeX's \numberline), so the titles line up.
         if (!number.isEmpty() && !lines.isEmpty() && !lines[0].items.isEmpty()) {
             LineItem &label = lines[0].items[0];
@@ -1424,7 +1576,9 @@ QList<BuiltLine> Typesetter::contentsLines(const QStringList &paragraphs, const 
         }
         makeLabels(lines, b, builder);
         // The page number, flush with the right margin, and dots up to it.
-        const QString page = m_contentsPages.contains(p) ? m_numbering.pageNumber(m_contentsPages.value(p)) : "?";
+        QString page = m_contentsPages.contains(p) ? m_numbering.pageNumber(m_contentsPages.value(p)) : "?";
+        if (index)
+            page = m_indexStartPage ? m_numbering.pageNumber(*m_indexStartPage) : "?";
         const Scaled pageWidth = b->width(page);
         BuiltLine &last = lines.last();
         const Scaled textEnd = last.width;
@@ -1447,6 +1601,12 @@ QList<BuiltLine> Typesetter::contentsLines(const QStringList &paragraphs, const 
         pageItem.builder = b == builder ? nullptr : b;
         last.items.append(pageItem);
         last.width = width;
+        // No page break inside an entry, nor between a chapter's entry and its first section's.
+        if (d > 0 && chapterLast >= 0)
+            keep.insert(chapterLast);
+        for (int k = 0; k + 1 < lines.size(); ++k)
+            keep.insert(int(result.size()) + k);
+        chapterLast = d == 0 ? int(result.size() + lines.size()) - 1 : -1;
         result += lines;
     }
     if (result.isEmpty())
@@ -1458,7 +1618,9 @@ QList<BuiltLine> Typesetter::contentsLines(const QStringList &paragraphs, const 
 // with its pages ("apple, 3, 7–9"), its subentries under it indented 20pt (\subitem)
 // and theirs 30pt (\subsubitem); a line that runs over goes on 40pt in. Entries are in
 // alphabetical order, ignoring case, symbols and numbers first, with a blank line
-// between letters (\indexspace). Three or more pages in a row become a range.
+// between letters (\indexspace). An entry given a sort key ("Doe" for "John Doe",
+// makeindex's \index{Doe@John Doe}) is placed by the key, not by its name. Three or
+// more pages in a row become a range.
 QList<BuiltLine> Typesetter::indexLines(Scaled width, const LineBuilderPtr &builder, Scaled spacing, int startPage,
                                         const CharStyles &styles)
 {
@@ -1466,6 +1628,7 @@ QList<BuiltLine> Typesetter::indexLines(Scaled width, const LineBuilderPtr &buil
     struct Node {
         QSet<int> pages;
         std::map<QString, Node> children;       // std::map: a dictionary kept in key order
+        QString sortAs;                         // where it goes in alphabetical order, if not by name
     };
     Node root;
     for (auto it = m_indexPages.cbegin(); it != m_indexPages.cend(); ++it) {
@@ -1479,19 +1642,28 @@ QList<BuiltLine> Typesetter::indexLines(Scaled width, const LineBuilderPtr &buil
         Node *node = &root;
         for (int k = 0; k < entry.size() && k < 3; ++k)
             node = &node->children[entry[k]];   // [] makes the entry if it isn't there
+        // The sort key is the top entry's ("John Doe" listed as "Doe"); any marker of
+        // the entry may give it.
+        const QString sortAs = styles[c]->indexSortAs.value_or(QString()).trimmed();
+        if (!entry.isEmpty() && !sortAs.isEmpty())
+            root.children[entry[0]].sortAs = sortAs;
         if (node != &root)
             node->pages.insert(it.value());
     }
     // Alphabetical, ignoring case; symbols and numbers before letters.
     auto isLetter = [](const QString &name) { return !name.isEmpty() && name[0].isLetter(); };
+    auto keyOf = [](const QString &name, const Node &node) { return node.sortAs.isEmpty() ? name : node.sortAs; };
     auto sorted = [&](const Node &node) {
         QStringList names;
         for (const auto &[name, child] : node.children)
             names.append(name);
         std::sort(names.begin(), names.end(), [&](const QString &a, const QString &b) {
-            if (isLetter(a) != isLetter(b))
-                return !isLetter(a);
-            const int order = QString::compare(a, b, Qt::CaseInsensitive);
+            const QString ka = keyOf(a, node.children.at(a)), kb = keyOf(b, node.children.at(b));
+            if (isLetter(ka) != isLetter(kb))
+                return !isLetter(ka);
+            int order = QString::compare(ka, kb, Qt::CaseInsensitive);
+            if (order == 0)
+                order = QString::compare(a, b, Qt::CaseInsensitive);
             return order == 0 ? a < b : order < 0;
         });
         return names;
@@ -1550,7 +1722,8 @@ QList<BuiltLine> Typesetter::indexLines(Scaled width, const LineBuilderPtr &buil
     };
     QString lastGroup;
     for (const QString &name : sorted(root)) {
-        const QString group = isLetter(name) ? name.left(1).toUpper() : QStringLiteral("Symbols");
+        const QString key = keyOf(name, root.children.at(name));
+        const QString group = isLetter(key) ? key.left(1).toUpper() : QStringLiteral("Symbols");
         if (group != lastGroup) {
             if (!lastGroup.isEmpty())
                 for (const BuiltLine &line : builder->breakLines(QString(), columnWidth))

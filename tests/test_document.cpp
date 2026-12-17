@@ -2,7 +2,9 @@
 // reopening and undoing.
 
 #include "layout/Fonts.h"
+#include "layout/LaTeXExport.h"
 #include "layout/Typesetter.h"
+#include "model/Math.h"
 #include "model/TeXQuotes.h"
 #include "ui/Document.h"
 
@@ -28,6 +30,10 @@ private slots:
     void changeAndChangeBack();
     void footnotes();
     void contentsAndIndex();
+    void logosInTitles();
+    void includedFiles();
+    void latexExport();
+    void plainPageParagraph();
     void dropCap();
 };
 
@@ -550,6 +556,7 @@ void TestDocument::contentsAndIndex()
     paragraphs.insert(10, "Middles");
     paragraphs[3] += marker;                     // "apple" on the chapter's first page
     paragraphs[25] += marker;                    // "banana" later
+    paragraphs[20] += marker;                    // "Aaron Zed", sorted as "Zed"
     paragraphs.append("");                       // the index
     file.text = paragraphs.join('\n');
     file.paragraphs = QList<ParagraphStyle>(paragraphs.size());
@@ -562,17 +569,20 @@ void TestDocument::contentsAndIndex()
     file.paragraphs[10] = chapter;
     file.paragraphs.last() = index;
     file.styles = CharStyles(file.text.size());
-    auto mark = [&](int paragraph, const QString &entry) {
+    auto mark = [&](int paragraph, const QString &entry, const QString &sortAs = QString()) {
         int c = 0;
         for (int p = 0; p < paragraph; ++p)
             c += int(paragraphs[p].size()) + 1;
         c += int(paragraphs[paragraph].size()) - 1;
         CharacterOverrides style;
         style.indexEntry = QStringList{entry};
+        if (!sortAs.isEmpty())
+            style.indexSortAs = sortAs;
         file.styles[c] = style;
     };
     mark(3, "apple");
     mark(25, "banana");
+    mark(20, "Aaron Zed", "Zed");
 
     Typesetter t;
     t.setFile(file);
@@ -598,6 +608,7 @@ void TestDocument::contentsAndIndex()
         if (l.paragraph == 10 && l.isFirstOfParagraph)
             chapterTwoPage = l.page;
     QVERIFY2(labels.contains("Beginnings") && labels.contains("Middles"), qPrintable(labels.join(" ")));
+    QVERIFY2(labels.contains("Index"), qPrintable(labels.join(" ")));      // the index is listed too
     QVERIFY(labels.contains(QString::number(chapterTwoPage + 1)));
     QVERIFY(!labels.contains("?"));
     // The index: a page of its own, its entries with their pages, in one column of
@@ -606,6 +617,183 @@ void TestDocument::contentsAndIndex()
     QCOMPARE(t.columns(indexPage).count, 1);
     QVERIFY2(indexWords.contains("Index") && indexWords.contains("apple,") && indexWords.contains("banana,"),
              qPrintable(indexWords.join(" ")));
+    // "Aaron Zed", sorted as "Zed": after banana, under Z.
+    QVERIFY2(indexWords.indexOf("Aaron") > indexWords.indexOf("banana,")
+                 && indexWords.indexOf("Z") >= 0 && indexWords.indexOf("Z") < indexWords.indexOf("Aaron"),
+             qPrintable(indexWords.join(" ")));
+}
+
+// A logo in a chapter's title keeps its shape in the table of contents and in the
+// running heads (its letters raised, lowered and kerned); LaTeX's small A is 70% of
+// the type around it wherever that is. An unnumbered chapter is listed in the
+// contents and sets the running head to its title.
+void TestDocument::logosInTitles()
+{
+    TXFile file = loremDocument(80);
+    const QString title = "The LATEX Way";                   // the logo's letters at 4..8
+    file.text = "\n" + QString("Preface\n") + file.text.section('\n', 0, 29) + "\n" + title + "\n"
+                + file.text.section('\n', 30);
+    QStringList paragraphs = file.text.split('\n');
+    file.paragraphs = QList<ParagraphStyle>(paragraphs.size());
+    ParagraphOverrides contents, preface, chapter;
+    contents.contents = true;
+    preface.heading = HeadingStyle::firstSection;
+    preface.unnumbered = true;
+    chapter.heading = HeadingStyle::firstSection;
+    file.paragraphs[0] = contents;
+    file.paragraphs[1] = preface;
+    const int chapterParagraph = 32;
+    QCOMPARE(paragraphs[chapterParagraph], title);
+    file.paragraphs[chapterParagraph] = chapter;
+    file.settings.headers.parts[0] = HeadersFooters::leftMark;          // header, left
+    file.styles = CharStyles(file.text.size());
+    int start = 0;
+    for (int p = 0; p < chapterParagraph; ++p)
+        start += int(paragraphs[p].size()) + 1;
+    CharacterOverrides small, lowered;
+    small.relativeSize = 45875;                                     // 70%
+    small.raise = 19408;
+    lowered.raise = -15663;
+    file.styles[start + 5] = small;                                 // the A
+    file.styles[start + 7] = lowered;                               // the E
+
+    Typesetter t;
+    t.setFile(file);
+    // The contents: the preface without a number, the chapter with its A small.
+    QStringList words;
+    bool smallA = false, loweredE = false;
+    for (const Typesetter::PlacedLine &l : t.lines()) {
+        if (l.paragraph != 0)
+            continue;
+        for (const LineItem &item : l.line.items) {
+            words.append(item.text);
+            if (item.text == "A" && item.builder && item.builder->spec().raise > 0)
+                smallA = item.builder->spec().size < l.builder->spec().size;
+            if (item.text == "E" && item.builder && item.builder->spec().raise < 0)
+                loweredE = true;
+        }
+    }
+    QVERIFY2(words.contains("Preface") && !words.contains("Preface1"), qPrintable(words.join("|")));
+    QVERIFY2(smallA && loweredE, qPrintable(words.join("|")));
+    // The running head on a page of the chapter after its first: its letters as items,
+    // the A smaller and raised.
+    int chapterPage = -1, prefacePage = -1;
+    for (const Typesetter::PlacedLine &l : t.lines()) {
+        if (l.paragraph == chapterParagraph && l.isFirstOfParagraph)
+            chapterPage = l.page;
+        if (l.paragraph == 1 && l.isFirstOfParagraph)
+            prefacePage = l.page;
+    }
+    QVERIFY(chapterPage > 0 && t.pageCount() > chapterPage + 1);
+    const QList<Typesetter::RunningPart> head = t.headersAndFooters(chapterPage + 1);
+    QVERIFY(!head.isEmpty());
+    QCOMPARE(head[0].text, QString("Chapter 1. ") + title);
+    bool headA = false;
+    for (const LineItem &item : head[0].items)
+        if (item.text == "A" && item.builder)
+            headA = item.builder->spec().raise > 0 && item.builder->spec().size < head[0].builder->spec().size;
+    QVERIFY(headA);
+    // The preface's pages: its title as the running head.
+    const QList<Typesetter::RunningPart> prefaceHead = t.headersAndFooters(prefacePage + 1);
+    QVERIFY(!prefaceHead.isEmpty());
+    QCOMPARE(prefaceHead[0].text, QString("Preface"));
+
+    // Bigger keeps the A at 70% of the size around it: sizeIn scales whatever size
+    // the letter has.
+    // (45875/65536 is 70% to within 0.0003%, a few sp at these sizes.)
+    QVERIFY(qAbs(small.sizeIn(20 * 65536) - 14 * 65536) <= 8);
+    small.fontSize = 10 * 65536;
+    QVERIFY(qAbs(small.sizeIn(20 * 65536) - 7 * 65536) <= 8);
+}
+
+// A book's files each start a new page, as LaTeX's \include clears the page; only a
+// chapter opens on a right page. So the back of a title page falls on page 2 (a left
+// page), and the chapter after it on page 3.
+void TestDocument::includedFiles()
+{
+    TXFile file;
+    file.settings = DocumentSettings::standard();
+    file.settings.mirrorMargins = true;
+    file.settings.headers.twoSided = true;
+    file.text = "Title\nPrinted in TX.\nBeginnings\nText.";
+    ParagraphOverrides title, back, chapter;
+    title.include = QString("title");
+    back.include = QString("colophon");
+    chapter.include = QString("chapter");
+    chapter.heading = HeadingStyle::firstSection;
+    file.paragraphs = {title, back, chapter, std::nullopt};
+    Typesetter t;
+    t.setFile(file);
+    QHash<int, int> pageOf;
+    for (const Typesetter::PlacedLine &l : t.lines())
+        if (l.isFirstOfParagraph)
+            pageOf.insert(l.paragraph, l.page);
+    QCOMPARE(pageOf.value(0), 0);
+    QCOMPARE(pageOf.value(1), 1);           // the left page beside the title
+    QCOMPARE(pageOf.value(2), 2);           // the chapter: a right page
+}
+
+// File > Export as LaTeX: a chapter, a logo, LaTeX's special characters, a tie, a
+// footnote, an index entry with a place in alphabetical order, and a displayed formula
+// joined to the text around it.
+void TestDocument::latexExport()
+{
+    QCOMPARE(LaTeXExport::escaped("a\\b{}^~#"), QString("a\\textbackslash{}b\\{\\}\\textasciicircum{}\\textasciitilde{}\\#"));
+    QCOMPARE(LaTeXExport::points(12 * kSpPerPoint), QString("12pt"));
+    QCOMPARE(LaTeXExport::points(943718), QString("14.4pt"));
+
+    TXFile file;
+    file.settings = DocumentSettings::standard();
+    const QString display = QString(QChar(0xE007));
+    file.text = "Intro\nThe TEX way costs $5 & 10% of_it." + QString(QChar(0x00A0)) + "Done"
+                + QChar(0xE005) + QChar(0xE004) + "\n" + display + "\nAfter.";
+    file.styles = CharStyles(file.text.size());
+    const int t = int(file.text.indexOf("TEX"));
+    CharacterOverrides tee, ee;
+    tee.kern = -10924;
+    ee.raise = -15663;
+    ee.kern = -8192;
+    file.styles[t] = tee;
+    file.styles[t + 1] = ee;
+    CharacterOverrides note, entry, math;
+    note.footnote = std::make_shared<const Footnote>(Footnote{"A note.", {}});
+    file.styles[file.text.indexOf(QChar(0xE005))] = note;
+    entry.indexEntry = QStringList{"John Doe"};
+    entry.indexSortAs = QString("Doe");
+    file.styles[file.text.indexOf(QChar(0xE004))] = entry;
+    const MathFormula formula = MathFormula::fromTeX("x^{2}", true);
+    math.math = std::make_shared<const MathFormula>(formula);
+    file.styles[file.text.indexOf(display)] = math;
+    ParagraphOverrides chapter;
+    chapter.heading = HeadingStyle::firstSection;
+    file.paragraphs = {chapter};
+
+    const QString tex = LaTeXExport::write(file);
+    QVERIFY(tex.contains("]{report}"));
+    QVERIFY(tex.contains("\\usepackage{imakeidx}"));
+    QVERIFY(tex.contains("\\chapter{Intro}"));
+    QVERIFY2(tex.contains("The \\TeX{} way costs \\$5 \\& 10\\% of\\_it.~Done\\footnote{A note.}\\index{Doe@John Doe}"),
+             qPrintable(tex));
+    QVERIFY(tex.contains("Done\\footnote{A note.}\\index{Doe@John Doe}\n\\[ " + formula.toTeX() + " \\]\nAfter."));
+    QVERIFY(tex.endsWith("\\end{document}\n"));
+}
+
+// A paragraph marked plainPage (\thispagestyle{empty}) leaves the page it starts on
+// without a header or footer, wherever that page falls; the export says so too.
+void TestDocument::plainPageParagraph()
+{
+    TXFile file = loremDocument(2);
+    file.settings.headers.parts[4] = HeadersFooters::pageNumberMark;  // footer, center
+    ParagraphOverrides bare;
+    bare.plainPage = true;
+    bare.pageBreakBefore = PageBreak::LeaveSpace;
+    file.paragraphs = {std::nullopt, bare};
+    Typesetter t;
+    t.setFile(file);
+    QCOMPARE(t.pageCount(), 2);
+    QVERIFY(!t.headersAndFooters(0).isEmpty());
+    QVERIFY(t.headersAndFooters(1).isEmpty());
+    QVERIFY(LaTeXExport::write(file).contains("\\newpage\n\\thispagestyle{empty}\nLorem"));
 }
 
 // A drop cap: the first letter large, sunk a line, the second line indented past it,

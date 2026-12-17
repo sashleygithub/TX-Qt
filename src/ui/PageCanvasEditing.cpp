@@ -643,8 +643,8 @@ void PageCanvas::mouseDoubleClickEvent(QMouseEvent *event)
     m_doubleClickAt = event->position();
 }
 
-// Right-click (Control-click on the Mac): the word's hyphenation, and Cut, Copy and
-// Paste, as in the Swift TX.
+// Right-click (Control-click on the Mac): a misspelled word's guesses, the word's
+// hyphenation, and Cut, Copy and Paste, as in the Swift TX.
 void PageCanvas::contextMenuEvent(QContextMenuEvent *event)
 {
     const int at = positionAt(event->pos());
@@ -652,6 +652,7 @@ void PageCanvas::contextMenuEvent(QContextMenuEvent *event)
     if (!(m_anchor != m_caret && at >= std::min(m_anchor, m_caret) && at <= std::max(m_anchor, m_caret)))
         moveCaret(at, false);
     QMenu menu(this);
+    addSpellingItems(menu, at);
     menu.addAction(tr("Hyphenation\u2026"), this, [this, at] { showHyphenation(at); });
     menu.addSeparator();
     QAction *cutAction = menu.addAction(tr("Cut"), this, &PageCanvas::cut);
@@ -1048,7 +1049,11 @@ void PageCanvas::changeSize(Scaled by)
     // C++ idiom: `this` in the capture list lets the lambda call our methods.
     changeStyles(by > 0 ? tr("Bigger") : tr("Smaller"), [this, by](CharacterOverrides &o, int position) {
         const LineBuilder *b = builderAt(position);
-        const Scaled now = o.fontSize.value_or(b ? b->spec().size : 10 * kSpPerPoint);
+        Scaled now = o.fontSize.value_or(b ? b->spec().size : 10 * kSpPerPoint);
+        // A letter set at a share of the size around it (the LaTeX logo's small A):
+        // the size around it changes, and the letter keeps its share of it.
+        if (o.relativeSize && !o.fontSize && *o.relativeSize > 0)
+            now = Scaled(qint64(now) * 65536 / *o.relativeSize);
         o.fontSize = std::max(Scaled(kSpPerPoint), now + by);
     });
 }
@@ -1073,6 +1078,7 @@ void PageCanvas::insertNote(bool margin)
     const QString title = margin ? tr("Insert Marginal Note") : tr("Insert Footnote");
     FootnoteDialog dialog(title, nullptr, m_file.settings.fontName,
                           margin ? FootnoteDialog::Kind::MarginalNote : FootnoteDialog::Kind::Footnote, window());
+    dialog.setLogoLetters([this](const QString &logo) { return logoLetters(logo); }, Platform::commandControl());
     if (dialog.exec() != QDialog::Accepted)
         return;
     const std::optional<Footnote> note = dialog.footnote();
@@ -1108,6 +1114,7 @@ void PageCanvas::editNote(int c)
     const QString title = margin ? tr("Marginal Note") : number > 0 ? tr("Footnote %1").arg(number) : tr("Footnote");
     FootnoteDialog dialog(title, note.get(), m_file.settings.fontName,
                           margin ? FootnoteDialog::Kind::MarginalNote : FootnoteDialog::Kind::Footnote, window());
+    dialog.setLogoLetters([this](const QString &logo) { return logoLetters(logo); }, Platform::commandControl());
     const int result = dialog.exec();
     if (result == QDialog::Rejected)
         return;
@@ -1177,14 +1184,16 @@ void PageCanvas::insertIndexEntry()
                 offered += c;
         offered = offered.trimmed();
     }
-    IndexEntryDialog dialog(tr("Insert Index Entry"), {offered}, false, window());
+    IndexEntryDialog dialog(tr("Insert Index Entry"), {offered}, QString(), false, window());
     if (dialog.exec() != QDialog::Accepted || dialog.entry().isEmpty())
         return;
     const QStringList entry = dialog.entry();
+    const std::optional<QString> sortAs = dialog.sortAs();
     m_caret = m_anchor = std::max(m_caret, m_anchor);
     edit(tr("Insert Index Entry"), false, [&](TextEditor &editor) {
         CharacterOverrides style = editor.typingStyle().value_or(CharacterOverrides());
         style.indexEntry = entry;
+        style.indexSortAs = sortAs;
         editor.setTypingStyle(style);
         editor.type(QString(QChar(LineBuilder::indexMark)));
         return true;

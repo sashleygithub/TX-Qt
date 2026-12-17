@@ -422,6 +422,7 @@ CharStyle matched(const CharStyle &typing, const CharStyle &own)
     CharacterOverrides o = typing ? *typing : CharacterOverrides();
     o.boxWidth = content->boxWidth;
     o.indexEntry = content->indexEntry;
+    o.indexSortAs = content->indexSortAs;
     o.footnote = content->footnote;
     o.marginNote = content->marginNote;
     o.math = content->math;
@@ -685,6 +686,20 @@ bool TextEditor::setMainMatter(bool on)
         changed = true;
     }
     return changed;
+}
+
+void TextEditor::setPlainPage(bool on)
+{
+    matchParagraphs();
+    ParagraphStyle &o = m_file.paragraphs[paragraphAt(m_caret)];
+    if (!o)
+        o = ParagraphOverrides();
+    if (on)
+        o->plainPage = true;
+    else
+        o->plainPage.reset();
+    if (o->isEmpty())
+        o.reset();
 }
 
 void TextEditor::insertLines(const QStringList &lines)

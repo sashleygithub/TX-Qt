@@ -507,6 +507,33 @@ private slots:
         fresh.textBox()->setPlainText("\n``Quoted,'' it said. \n\n");
         QCOMPARE(fresh.footnote()->text, QString("“Quoted,” it said."));
         QVERIFY(fresh.footnote()->styles.isEmpty());
+
+        // A logo's letters keep their raise, kern and size, in a note opened again and
+        // in one inserted with the logo buttons; what is typed after it is plain.
+        Footnote logo;
+        logo.text = "In TX.";
+        logo.styles = CharStyles(logo.text.size());
+        CharacterOverrides tee, ex;
+        tee.kern = -10924;
+        ex.raise = -15663;
+        logo.styles[3] = tee;
+        logo.styles[4] = ex;
+        FootnoteDialog again("Footnote 2", &logo, "TeXGyreTermes-Regular", FootnoteDialog::Kind::Footnote);
+        QCOMPARE(again.footnote(), std::optional<Footnote>(logo));
+        again.setLogoLetters([tee](const QString &) {
+            CharacterOverrides small;
+            small.relativeSize = 45875;
+            small.raise = 19408;
+            return QList<LogoLetter>{{'T', tee}, {'A', small}};
+        });
+        again.insertLogo("TX");
+        QTest::keyClicks(again.textBox(), "!");
+        const Footnote made = *again.footnote();
+        QCOMPARE(made.text, QString("In TX.TA!"));
+        QCOMPARE(made.styles[6]->kern.value_or(0), -10924);
+        QCOMPARE(made.styles[7]->relativeSize.value_or(0), 45875);
+        QCOMPARE(made.styles[7]->raise.value_or(0), 19408);
+        QVERIFY(!made.styles[8]);                              // the "!" typed after it
     }
 
     // The Hyphenation dialog: TeX's hyphens shown; a click's hyphen saved as an

@@ -265,6 +265,7 @@ void PageCanvas::paintEvent(QPaintEvent *event)
     drawSelection(p, k);
     drawNoteMatch(p, k);
     drawText(p, k, event->rect());
+    drawSpelling(p, k, event->rect());
     drawOverfullMarks(p, k);
     drawInvisibles(p, k);
     drawParagraphButtons(p);
@@ -569,6 +570,18 @@ void PageCanvas::drawText(QPainter &p, double k, const QRect &visible, int onlyP
         if (!page.intersects(visible))
             continue;
         for (const Typesetter::RunningPart &part : m_typesetter.headersAndFooters(n)) {
+            // A mark with a logo in it: word by word, each in its own font (raised,
+            // lowered, kerned or smaller), as the lines of the text are drawn.
+            if (!part.items.isEmpty()) {
+                for (const LineItem &item : part.items) {
+                    if (item.kind != LineItem::Kind::Word && item.kind != LineItem::Kind::Label)
+                        continue;
+                    drawString(item.builder ? *item.builder : *part.builder,
+                               page.left() + spToBp(part.x + item.x) * k, page.top() + spToBp(part.baseline) * k,
+                               item.text);
+                }
+                continue;
+            }
             const FontShaper &shaper = part.builder->shaper();
             const double emBp = spToBp(part.builder->spec().size);
             p.save();

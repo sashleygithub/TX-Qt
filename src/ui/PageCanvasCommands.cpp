@@ -168,6 +168,25 @@ void PageCanvas::toggleMainMatter()
          [had](TextEditor &e) { return e.setMainMatter(!had); });
 }
 
+// Edit > No Header or Footer on This Page: LaTeX's \thispagestyle{empty} on the
+// paragraph at the insertion point, so the page it starts on prints bare wherever it
+// falls (a colophon's page); or taken off again.
+bool PageCanvas::isPlainPageHere() const
+{
+    const int p = caretParagraph();
+    return p < m_file.paragraphs.size() && m_file.paragraphs[p] && m_file.paragraphs[p]->plainPage == true;
+}
+
+void PageCanvas::togglePlainPage()
+{
+    const bool had = isPlainPageHere();
+    edit(had ? tr("Restore Header and Footer") : tr("No Header or Footer on This Page"), false,
+         [had](TextEditor &e) {
+             e.setPlainPage(!had);
+             return true;
+         });
+}
+
 // Format > Position: TeX's \raise, \lower and \kern for the selected characters (or
 // what is typed next), a twentieth of an em at a time; and Reset.
 void PageCanvas::shiftCharacters(int raise, int kern)
@@ -199,14 +218,14 @@ void PageCanvas::resetPosition()
 //   \TeX    T\kern-.1667em\lower.5ex\hbox{E}\kern-.125emX
 //   \LaTeX  L\kern-.36em, a small A raised to the top of the capitals, \kern-.15em\TeX
 //   TX      T\kern-.1667em\lower.5ex\hbox{X}, as on TX's icon
-void PageCanvas::insertLogo(const QString &logo)
+QList<LogoLetter> PageCanvas::logoLetters(const QString &logo)
 {
-    m_caret = m_anchor = std::max(m_caret, m_anchor);
-    const LineBuilder *b = builderAt(std::max(0, m_caret - 1));
+    const int at = std::max(m_caret, m_anchor);
+    const LineBuilder *b = builderAt(std::max(0, at - 1));
     if (!b && !m_typesetter.lines().isEmpty())
-        b = m_typesetter.lines()[lineOf(m_caret)].builder.get();
+        b = m_typesetter.lines()[lineOf(at)].builder.get();
     if (!b)
-        return;
+        return {};
     const Scaled size = b->spec().size;
     const Scaled em = 65536;
     auto ems = [size](Scaled sp) { return Scaled(qint64(sp) * 65536 / std::max(1, size)); };
@@ -214,7 +233,7 @@ void PageCanvas::insertLogo(const QString &logo)
     struct Letter {
         QChar ch;
         Scaled raise, kern;
-        std::optional<Scaled> size;
+        std::optional<Scaled> relativeSize;     // the small A: 70% of the letters around it
     };
     QList<Letter> letters;
     if (logo == "LaTeX") {
@@ -227,25 +246,45 @@ void PageCanvas::insertLogo(const QString &logo)
         const Scaled lift = Scaled(qint64(b->shaper().capHeight() - smallBuilder->shaper().capHeight()) * 65536
                                    / std::max(1, small));
         letters.append({'L', 0, -em * 36 / 100, std::nullopt});
-        letters.append({'A', lift, -em * 15 / 100 * 10 / 7, small});
+        letters.append({'A', lift, -em * 15 / 100 * 10 / 7, Scaled(em * 7 / 10)});
     }
     if (logo == "TX")
         letters += {{'T', 0, -em * 1667 / 10000, std::nullopt}, {'X', -ex / 2, 0, std::nullopt}};
     else
         letters += {{'T', 0, -em * 1667 / 10000, std::nullopt}, {'E', -ex / 2, -em * 125 / 1000, std::nullopt},
                     {'X', 0, 0, std::nullopt}};
+    QList<LogoLetter> result;
+    for (const Letter &letter : letters) {
+        LogoLetter l;
+        l.letter = letter.ch;
+        if (letter.raise)
+            l.style.raise = letter.raise;
+        if (letter.kern)
+            l.style.kern = letter.kern;
+        l.style.relativeSize = letter.relativeSize;
+        result.append(l);
+    }
+    return result;
+}
+
+void PageCanvas::insertLogo(const QString &logo)
+{
+    m_caret = m_anchor = std::max(m_caret, m_anchor);
+    const QList<LogoLetter> letters = logoLetters(logo);
+    if (letters.isEmpty())
+        return;
     CharStyle before;                                // the settings typing had before the logo
     edit(tr("Insert Logo"), false, [&](TextEditor &e) {
         before = e.typingStyle();
         const CharacterOverrides base = before.value_or(CharacterOverrides());
-        for (const Letter &letter : letters) {
+        for (const LogoLetter &letter : letters) {
             CharacterOverrides style = base;
-            style.raise = letter.raise ? std::optional<Scaled>(letter.raise) : std::nullopt;
-            style.kern = letter.kern ? std::optional<Scaled>(letter.kern) : std::nullopt;
-            if (letter.size)
-                style.fontSize = letter.size;
+            style.raise = letter.style.raise;
+            style.kern = letter.style.kern;
+            if (letter.style.relativeSize)
+                style.relativeSize = letter.style.relativeSize;
             e.setTypingStyle(style.isEmpty() ? CharStyle() : CharStyle(style));
-            e.type(QString(letter.ch));
+            e.type(QString(letter.letter));
         }
         return true;
     });

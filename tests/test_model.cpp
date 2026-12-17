@@ -5,6 +5,7 @@
 #include "model/PaperSize.h"
 #include "model/PlainText.h"
 #include "model/Book.h"
+#include "model/Spelling.h"
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -29,6 +30,7 @@ private slots:
     void textAndStyles();
     void notes();
     void paragraphs();
+    void spellingWords();
     void headers();
     void swiftFile();
     void find();
@@ -151,6 +153,7 @@ void TestModel::notes()
     CharacterOverrides mark;
     mark.footnote = note;
     mark.indexEntry = QStringList{"apple", "red"};
+    mark.indexSortAs = QString("Apfel");
 
     TXFile file;
     file.text = QString("x") + QChar(0xE005);
@@ -162,6 +165,12 @@ void TestModel::notes()
     QCOMPARE(back->styles[1]->footnote->text, QString("See Knuth."));
     QVERIFY(back->styles[1]->footnote->styles[4]->italic == true);
     QVERIFY(back->styles == file.styles);
+    QCOMPARE(back->styles[1]->indexSortAs.value_or(QString()), QString("Apfel"));
+    // A letter's size as a share of the type around it (the LaTeX logo's small A).
+    CharacterOverrides small;
+    small.relativeSize = 45875;                 // 70%
+    QCOMPARE(CharacterOverrides::fromJson(small.toJson()).relativeSize.value_or(0), 45875);
+    QVERIFY(!small.isEmpty() && !small.contentOnly());
     QVERIFY(mark.contentOnly() && !mark.withoutContent());
 }
 
@@ -174,6 +183,11 @@ void TestModel::paragraphs()
     big.pageBreakBefore = PageBreak::FillPage;
     QVERIFY(ParagraphOverrides().isEmpty() && !big.isEmpty());
     QVERIFY(big.withoutPageBreak()->heading == std::nullopt);
+    // A bare page (\thispagestyle{empty}) is saved, and stays with its own paragraph.
+    ParagraphOverrides bare;
+    bare.plainPage = true;
+    QVERIFY(ParagraphOverrides::fromJson(bare.toJson()).plainPage == true);
+    QVERIFY(!bare.withoutPageBreak());
     QCOMPARE(big.withoutPageBreak()->fontSize, 14 * pt);
 
     TXFile file;
@@ -384,4 +398,24 @@ void TestModel::texCommands()
 }
 
 QTEST_GUILESS_MAIN(TestModel)
+// The words a spell checker gets: an apostrophe inside a word kept, words with digits,
+// one-letter words and a logo's raised letters left out, and a word that only starts
+// in the range found whole.
+void TestModel::spellingWords()
+{
+    const QString text = QString("Don\u2019t ship B52s, a TEX tset.");
+    CharStyles styles(text.size());
+    CharacterOverrides lowered;
+    lowered.raise = -15663;
+    styles[text.indexOf("TEX") + 1] = lowered;
+    QStringList found;
+    for (const Spelling::Word &w : Spelling::words(text, styles, 0, int(text.size())))
+        found.append(text.mid(w.from, w.to - w.from));
+    QCOMPARE(found, QStringList({QString("Don\u2019t"), "ship", "tset"}));
+    const QList<Spelling::Word> middle = Spelling::words(text, styles, 2, 3);
+    QCOMPARE(middle.size(), 1);
+    QCOMPARE(middle.first().from, 0);
+    QCOMPARE(Spelling::checkable(QString("Don\u2019t")), QString("Don't"));
+}
+
 #include "test_model.moc"

@@ -131,8 +131,8 @@ bool CharacterOverrides::isEmpty() const
 {
     return !fontName && !fontSize && !bold && !italic && (!caps || *caps == Caps::Normal)
            && underline != true && strikethrough != true && !boxWidth
-           && raise.value_or(0) == 0 && kern.value_or(0) == 0 && !kerning
-           && !indexEntry && !footnote && !marginNote && !math;
+           && raise.value_or(0) == 0 && kern.value_or(0) == 0 && !kerning && !relativeSize
+           && !indexEntry && !indexSortAs && !footnote && !marginNote && !math;
 }
 
 bool CharacterOverrides::operator==(const CharacterOverrides &o) const
@@ -140,18 +140,28 @@ bool CharacterOverrides::operator==(const CharacterOverrides &o) const
     return fontName == o.fontName && fontSize == o.fontSize && bold == o.bold && italic == o.italic
            && caps == o.caps && underline == o.underline && strikethrough == o.strikethrough
            && boxWidth == o.boxWidth && raise == o.raise && kern == o.kern && kerning == o.kerning
-           && indexEntry == o.indexEntry
+           && relativeSize == o.relativeSize
+           && indexEntry == o.indexEntry && indexSortAs == o.indexSortAs
            && sameNote(footnote, o.footnote) && sameNote(marginNote, o.marginNote)
            && (math == o.math || (math && o.math && *math == *o.math));
 }
 
+Scaled CharacterOverrides::sizeIn(Scaled surrounding) const
+{
+    const Scaled size = fontSize.value_or(surrounding);
+    if (!relativeSize)
+        return size;
+    return Scaled(std::max<qint64>(1, (qint64(size) * *relativeSize + 32768) / 65536));
+}
+
 std::optional<CharacterOverrides> CharacterOverrides::contentOnly() const
 {
-    if (!boxWidth && !indexEntry && !footnote && !marginNote && !math)
+    if (!boxWidth && !indexEntry && !indexSortAs && !footnote && !marginNote && !math)
         return std::nullopt;
     CharacterOverrides o;
     o.boxWidth = boxWidth;
     o.indexEntry = indexEntry;
+    o.indexSortAs = indexSortAs;
     o.footnote = footnote;
     o.marginNote = marginNote;
     o.math = math;
@@ -163,6 +173,7 @@ std::optional<CharacterOverrides> CharacterOverrides::withoutContent() const
     CharacterOverrides o = *this;
     o.boxWidth.reset();
     o.indexEntry.reset();
+    o.indexSortAs.reset();
     o.footnote.reset();
     o.marginNote.reset();
     o.math.reset();
@@ -186,7 +197,9 @@ QJsonObject CharacterOverrides::toJson() const
     Json::put(o, "raise", raise);
     Json::put(o, "kern", kern);
     Json::put(o, "kerning", kerning);
+    Json::put(o, "relativeSize", relativeSize);
     Json::put(o, "indexEntry", indexEntry);
+    Json::put(o, "indexSortAs", indexSortAs);
     if (footnote)
         o.insert("footnote", noteToJson(footnote));
     if (marginNote)
@@ -218,7 +231,9 @@ CharacterOverrides CharacterOverrides::fromJson(const QJsonObject &o)
     c.raise = Json::integer(o, "raise");
     c.kern = Json::integer(o, "kern");
     c.kerning = Json::integer(o, "kerning");
+    c.relativeSize = Json::integer(o, "relativeSize");
     c.indexEntry = Json::strings(o, "indexEntry");
+    c.indexSortAs = Json::string(o, "indexSortAs");
     c.footnote = noteFromJson(o.value("footnote"));
     c.marginNote = noteFromJson(o.value("marginNote"));
     if (o.value("math").isObject()) {
@@ -311,6 +326,7 @@ std::optional<ParagraphOverrides> ParagraphOverrides::withoutPageBreak() const
     o.include.reset();
     o.included.reset();
     o.mainMatter.reset();
+    o.plainPage.reset();
     o.heading.reset();
     o.unnumbered.reset();
     o.book.reset();
@@ -354,6 +370,7 @@ QJsonObject ParagraphOverrides::toJson() const
     Json::put(o, "include", include);
     // `included` is never saved: it describes a book's window, not the file.
     Json::put(o, "mainMatter", mainMatter);
+    Json::put(o, "plainPage", plainPage);
     Json::put(o, "heading", heading);
     Json::put(o, "unnumbered", unnumbered);
     Json::put(o, "book", book);
@@ -384,6 +401,7 @@ ParagraphOverrides ParagraphOverrides::fromJson(const QJsonObject &o)
     p.printIndex = Json::boolean(o, "printIndex");
     p.include = Json::string(o, "include");
     p.mainMatter = Json::boolean(o, "mainMatter");
+    p.plainPage = Json::boolean(o, "plainPage");
     p.heading = Json::integer(o, "heading");
     p.unnumbered = Json::boolean(o, "unnumbered");
     p.book = Json::boolean(o, "book");

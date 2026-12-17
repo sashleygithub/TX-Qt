@@ -8,7 +8,8 @@
 #include <QPushButton>
 #include <QVBoxLayout>
 
-IndexEntryDialog::IndexEntryDialog(const QString &title, const QStringList &entry, bool editing, QWidget *parent)
+IndexEntryDialog::IndexEntryDialog(const QString &title, const QStringList &entry, const QString &sortAs, bool editing,
+                                   QWidget *parent)
     : QDialog(parent)
 {
     setWindowTitle(title);
@@ -28,6 +29,13 @@ IndexEntryDialog::IndexEntryDialog(const QString &title, const QStringList &entr
         m_fields[i]->setMinimumWidth(280);
         form->addRow(labels[i], m_fields[i]);
     }
+    // Optional: the entry sorted as this rather than as its own name, so "John Doe"
+    // is listed among the D's (makeindex's \index{Doe@John Doe}).
+    m_sortAs = new QLineEdit(sortAs);
+    m_sortAs->setObjectName("sortAs");
+    m_sortAs->setPlaceholderText(tr("Optional, e.g. Doe for John Doe"));
+    m_sortAs->setToolTip(tr("Where the entry goes in alphabetical order, if not by its own name"));
+    form->addRow(tr("Sort as:"), m_sortAs);
 
     auto *buttons = new QDialogButtonBox;
     buttons->addButton(editing ? tr("OK") : tr("Insert"), QDialogButtonBox::AcceptRole)->setDefault(true);
@@ -56,6 +64,12 @@ QStringList IndexEntryDialog::entry() const
     while (!levels.isEmpty() && levels.last().isEmpty())
         levels.removeLast();
     return levels;
+}
+
+std::optional<QString> IndexEntryDialog::sortAs() const
+{
+    const QString key = m_sortAs->text().trimmed();
+    return key.isEmpty() ? std::nullopt : std::optional<QString>(key);
 }
 
 void IndexEntryDialog::accept()

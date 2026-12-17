@@ -92,6 +92,8 @@ QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl, Qt::KeyboardModifie
         {tr("Triple-click"), tr("Select a paragraph")},
         {withMouse(Shift, tr("click")), tr("Select to here")},
         {tr("Right-click a word"), tr("Hyphenation, Cut, Copy, Paste")},
+        {tr("Right-click a word underlined in red"),
+         tr("Spelling guesses, Learn Spelling, Ignore Spelling (Edit > Check Spelling While Typing)")},
         {tr("Drag a margin guide"), tr("Margins of that page only (F1 shows the guides)")},
         {withMouse(Shift, tr("drag a margin guide")), tr("Margins of every page")},
         {tr("Click “Page n”"), tr("Page Settings (F1 shows the button)")},
@@ -137,6 +139,8 @@ QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl, Qt::KeyboardModifie
         {keyText(Cmd, Qt::Key_Return), tr("Footnote or marginal note: Insert (%1 alone starts a new paragraph)")
                                            .arg(keyText({}, Qt::Key_Return))},
         {keyText(Cmd, Qt::Key_B) + orSep + keyText(Cmd, Qt::Key_I), tr("Footnote or marginal note: bold, italic")},
+        {keyText(cmdCtrl, Qt::Key_T) + orSep + keyText(cmdCtrl, Qt::Key_L) + orSep + keyText(cmdCtrl, Qt::Key_X),
+         tr("Footnote or marginal note: the TeX, LaTeX or TX logo")},
         {keyText({}, Qt::Key_Escape), tr("Cancel; or close this panel")},
     }});
     sections.append({tr("Styles and Sections"), {
@@ -157,6 +161,7 @@ QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl, Qt::KeyboardModifie
         {"\\printindex", tr("A line in book.tx: the index goes there")},
         {tr("Include Chapter File\u2026"), tr("In book.tx: add files\u2019 names to the list")},
         {tr("Export Book as PDF\u2026"), tr("In book.tx: the whole book, Chicago style")},
+        {tr("Export Book as LaTeX\u2026"), tr("In book.tx: the whole book as one .tex file, for LuaLaTeX")},
     }});
     sections.append({tr("Headers and Footers"), {
         {tr("Document menu"), tr("Headers and Footers…: left, center and right parts of each")},
@@ -166,6 +171,8 @@ QList<ShortcutSection> extras(Qt::KeyboardModifiers cmdCtrl, Qt::KeyboardModifie
         {tr("Chapter pages"),
          tr("A chapter’s first page shows only its page number, centered in the footer (LaTeX’s plain style)")},
         {tr("Start on page"), tr("Pages before it (a title page) have none")},
+        {tr("No Header or Footer on This Page"),
+         tr("Edit menu: the page the paragraph starts on has neither, wherever it falls (\\thispagestyle{empty})")},
         {tr("Number that page"), tr("Its page number; the pages after count on")},
         {tr("Numbers"), tr("Arabic (1, 2, 3) or lowercase roman (i, ii, iii)")},
         {tr("Pages"), tr("The same on every page, or different on left and right pages (book)")},

@@ -7,6 +7,7 @@
 
 #include <QtCore/qnamespace.h>     // Qt::KeyboardModifiers
 #include <QtGui/QColor>
+#include <QtCore/QStringList>
 
 #include <functional>
 
@@ -55,5 +56,14 @@ void addAsTab(QWidget *window, QWidget *front);
 enum class TabCommand { ToggleTabBar, ShowAllTabs };
 void tabCommand(QWidget *window, TabCommand command);
 bool tabBarShown(QWidget *window);
+
+// Spelling, by the system's own checker: NSSpellChecker on the Mac, the Windows spell
+// checker (Windows 8 and later), Hunspell on Linux (loaded when TX first checks a
+// word, with the dictionary for the system's language, if one is installed). Each
+// takes one word: letters, with apostrophes inside it.
+bool canCheckSpelling();                         // false: no checker or no dictionary
+bool isSpelledRight(const QString &word);        // true when it can't check
+QStringList spellingGuesses(const QString &word);
+void learnSpelling(const QString &word);         // never flagged again, in any document
 
 }  // namespace Platform

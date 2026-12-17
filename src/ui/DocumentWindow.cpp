@@ -9,6 +9,7 @@
 #include "ui/PageSettingsDialog.h"
 #include "ui/HeadersFootersDialog.h"
 #include "ui/HeadingStyleDialog.h"
+#include "layout/LaTeXExport.h"
 #include "model/Book.h"
 #include "model/TextEditor.h"
 #include "ui/MagnificationPopup.h"
@@ -26,6 +27,7 @@
 #include <QUrl>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QSaveFile>
 #include <QLayout>
 #include <QMessageBox>
 #include <QPainter>
@@ -695,20 +697,18 @@ void DocumentWindow::includeChapterFile()
     m_canvas->insertLines(names, tr("Include Chapter File"));
 }
 
-// File > Export Book as PDF… (in book.tx): the whole book, set as one text with the
-// book file's settings, as the Chicago Manual of Style lays a book out: left and right
-// pages with mirrored margins; front matter numbered in roman numerals and the main
-// matter in arabic from 1; the contents, each chapter and the index opening on a right
-// page (unless Document Settings says otherwise), with a blank left page before them
-// if need be.
-void DocumentWindow::exportBookAsPdf()
+// A book's file (book.tx): its files read and set as one text with the book file's
+// settings, as the Chicago Manual of Style lays a book out (Book::bookSettings).
+// Nothing, after a message, if this isn't a book's file or a line names no file.
+// `title` names the command, for the messages.
+std::optional<TXFile> DocumentWindow::assembledBook(const QString &title)
 {
     const QString bookPath = m_document->path();
     if (!isBook()) {
-        QMessageBox::information(this, tr("Export Book as PDF"),
-                                 tr("Export Book as PDF works in a book\u2019s file: a TX document named "
-                                    "\u201Cbook\u201D in the book\u2019s folder, listing its files one per line."));
-        return;
+        QMessageBox::information(this, title,
+                                 tr("%1 works in a book\u2019s file: a TX document named "
+                                    "\u201Cbook\u201D in the book\u2019s folder, listing its files one per line.").arg(title));
+        return std::nullopt;
     }
     const QString folder = QFileInfo(bookPath).absolutePath();
     const QString bookCanonical = QFileInfo(bookPath).canonicalFilePath();
@@ -722,17 +722,31 @@ void DocumentWindow::exportBookAsPdf()
             return Book::load(path);
         });
     if (!book.missing.isEmpty()) {
-        QMessageBox box(QMessageBox::Warning, tr("Export Book as PDF"),
+        QMessageBox box(QMessageBox::Warning, title,
                         tr("Some lines of the book name no file in its folder"), QMessageBox::Ok, this);
         box.setInformativeText(book.missing.join('\n') + "\n\n" + tr("Correct them (or remove them), then export again."));
         box.exec();
-        return;
+        return std::nullopt;
     }
     TXFile file = book.file;
     bool hasMainMatter = false;
     for (const ParagraphStyle &o : file.paragraphs)
         hasMainMatter = hasMainMatter || (o && o->mainMatter == true);
     file.settings = Book::bookSettings(file.settings, hasMainMatter);
+    return file;
+}
+
+// File > Export Book as PDF… (in book.tx): the whole book, laid out as above: left and
+// right pages with mirrored margins; front matter numbered in roman numerals and the main
+// matter in arabic from 1; the contents, each chapter and the index opening on a right
+// page (unless Document Settings says otherwise), with a blank left page before them
+// if need be.
+void DocumentWindow::exportBookAsPdf()
+{
+    const std::optional<TXFile> file = assembledBook(tr("Export Book as PDF"));
+    if (!file)
+        return;
+    const QString folder = QFileInfo(m_document->path()).absolutePath();
     QString path = QFileDialog::getSaveFileName(this, tr("Export Book as PDF"),
                                                 QDir(folder).filePath(QDir(folder).dirName() + ".pdf"),
                                                 tr("PDF documents (*.pdf)"));
@@ -742,9 +756,51 @@ void DocumentWindow::exportBookAsPdf()
         path += ".pdf";
     PageCanvas pages;                          // never shown: only laid out and drawn
     pages.setBookNumbering(0, tr("Contents"));
-    pages.layOut(file);
+    pages.layOut(*file);
     if (!pages.writePdf(path, QDir(folder).dirName()) || !QFileInfo::exists(path)) {
         showError(tr("The PDF could not be written."), path);
+        return;
+    }
+    QDesktopServices::openUrl(QUrl::fromLocalFile(path));
+}
+
+// File > Export as LaTeX… and Export Book as LaTeX…: a .tex file for LuaLaTeX or
+// XeLaTeX (LaTeXExport), then opened in the app the system opens .tex files with (a TeX
+// editor such as TeXShop, if one is installed), as Export as PDF opens the PDF.
+void DocumentWindow::exportAsLaTeX()
+{
+    const QString path = exportPath(tr("Export as LaTeX"), "tex", tr("LaTeX documents (*.tex)"));
+    if (path.isEmpty())
+        return;
+    LaTeXExport::Options options;
+    options.title = documentName();
+    writeLaTeX(path, LaTeXExport::write(m_document->file(), options));
+}
+
+void DocumentWindow::exportBookAsLaTeX()
+{
+    const std::optional<TXFile> file = assembledBook(tr("Export Book as LaTeX"));
+    if (!file)
+        return;
+    const QString folder = QFileInfo(m_document->path()).absolutePath();
+    QString path = QFileDialog::getSaveFileName(this, tr("Export Book as LaTeX"),
+                                                QDir(folder).filePath(QDir(folder).dirName() + ".tex"),
+                                                tr("LaTeX documents (*.tex)"));
+    if (path.isEmpty())
+        return;
+    if (!path.endsWith(".tex", Qt::CaseInsensitive))
+        path += ".tex";
+    LaTeXExport::Options options;
+    options.book = true;
+    options.title = QDir(folder).dirName();
+    writeLaTeX(path, LaTeXExport::write(*file, options));
+}
+
+void DocumentWindow::writeLaTeX(const QString &path, const QString &tex)
+{
+    QSaveFile out(path);                 // written in full before it replaces the old file
+    if (!out.open(QIODevice::WriteOnly) || out.write(tex.toUtf8()) < 0 || !out.commit()) {
+        showError(tr("The LaTeX file could not be written."), path);
         return;
     }
     QDesktopServices::openUrl(QUrl::fromLocalFile(path));
