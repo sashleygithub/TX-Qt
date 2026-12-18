@@ -9,7 +9,7 @@ breaks into the same lines on the Mac, Linux and Windows.
 You get TeX's typesetting without learning TeX or LaTeX: every command is in a menu,
 a dialog or a key. If you know the commands, you can type them too.
 
-**[Download TX 1.0 for the Mac](https://github.com/sashleygithub/TX-Qt/releases/latest)**
+**[Download TX 1.0 for the Mac and Linux](https://github.com/sashleygithub/TX-Qt/releases/latest)**
 · [The TX Manual (PDF)](https://github.com/sashleygithub/TX-Qt/releases/latest)
 
 This is the cross-platform TX, in C++20 and Qt 6. It began as a port of the first TX,
@@ -90,9 +90,28 @@ If you use the Terminal, this command does the same as step 3:
 
     xattr -dr com.apple.quarantine /Applications/TX.app
 
-### Linux and Windows
+### Linux
 
-Ready-to-run versions are on the way. Until then, build TX from source as below.
+TX 1.0 runs on 64-bit Intel and AMD PCs with Ubuntu 22.04, Debian 12, Fedora 36 or
+later, or another Linux as new, as an AppImage: one file that needs no installing.
+
+1. Download `TX-1.0.0-linux-x86_64.AppImage` from the
+   [latest release](https://github.com/sashleygithub/TX-Qt/releases/latest).
+2. Make it executable, and run it:
+
+       chmod +x TX-1.0.0-linux-x86_64.AppImage
+       ./TX-1.0.0-linux-x86_64.AppImage
+
+   Or, in your file manager, open the file's Properties, allow it to run as a
+   program, and double-click it.
+
+TX checks spelling with Hunspell, which most Linux systems already have. If misspelled
+words aren't underlined, install Hunspell and a dictionary for your language, for
+example `sudo apt install libhunspell-1.7-0 hunspell-en-us` on Ubuntu and Debian.
+
+### Windows
+
+A ready-to-run version is on the way. Until then, build TX from source as below.
 
 ### The manual
 

@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=TX
+GenericName=Typesetting
+Comment=Typeset documents with the TeX algorithms, as you type
+Exec=TX %F
+Icon=TX
+Categories=Office;Publishing;
+Terminal=false

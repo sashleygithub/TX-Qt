@@ -4,3 +4,4 @@ build/
 *.user
 build-release/
 dist/
+build-appimage/
