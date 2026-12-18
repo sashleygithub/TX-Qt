@@ -8,6 +8,7 @@
 #include "model/TeXQuotes.h"
 #include "ui/Document.h"
 
+#include <QFontDatabase>
 #include <QTemporaryDir>
 #include <QTest>
 #include <QUndoStack>
@@ -21,6 +22,7 @@ private slots:
     void texQuotes();
     void typesetting();
     void fontsAndSubstitutes();
+    void lookAlikes();
     void saveOpenUndo();
     void pages();
     void pageBreaksAndColumns();
@@ -424,6 +426,34 @@ void TestDocument::headingSpaces()
 }
 
 QTEST_MAIN(TestDocument)
+void TestDocument::lookAlikes()
+{
+    // Mac fonts that Linux and Windows lack, each set in the TeX Gyre font most like it.
+    const QList<std::pair<QString, QString>> cases = {
+        {"Optima-Regular", "TeX Gyre Heros"},  {"GillSans", "TeX Gyre Heros"},
+        {"Avenir-Book", "TeX Gyre Heros"},     {"Baskerville", "TeX Gyre Pagella"},
+        {"HoeflerText-Regular", "TeX Gyre Pagella"},
+    };
+    for (const auto &[font, standIn] : cases) {
+        // A Mac has these fonts, and then there is nothing to stand in for.
+        const QString family = font.section('-', 0, 0);
+        bool installed = false;
+        for (const QString &f : QFontDatabase::families())
+            installed = installed || QString(f).remove(' ').compare(family, Qt::CaseInsensitive) == 0;
+        if (installed)
+            continue;
+        TXFile file;
+        file.settings = DocumentSettings::standard();
+        file.settings.fontName = font;
+        file.text = "Text.";
+        file.styles = CharStyles(file.text.size());
+        Typesetter t;
+        t.setFile(file);
+        QCOMPARE(t.substitutions(), QStringList({font + " → " + standIn}));
+        QCOMPARE(t.lines()[0].builder->spec().family, standIn);
+    }
+}
+
 #include "test_document.moc"
 
 // A run of changes that ends where it began (Cancel in Paragraph Settings) leaves

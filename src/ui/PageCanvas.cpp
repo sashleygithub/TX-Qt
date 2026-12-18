@@ -48,6 +48,10 @@ void PageCanvas::layOut(const TXFile &file)
     m_typesetter.setFile(file);
     updateMinimumSize();
     update();
+    if (m_typesetter.substitutions() != m_shownSubstitutions) {
+        m_shownSubstitutions = m_typesetter.substitutions();
+        emit substitutionsChanged(m_shownSubstitutions);
+    }
 }
 
 void PageCanvas::setShowOverfullMarks(bool show)

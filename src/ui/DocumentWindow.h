@@ -16,6 +16,7 @@ class PageCanvas;
 class QScrollArea;
 class MagnificationPopup;
 class QToolButton;
+class QLabel;
 
 class DocumentWindow : public QMainWindow
 {
@@ -100,5 +101,8 @@ private:
     // View > Magnification's floating panel, once it has been shown.
     MagnificationPopup *m_zoomPopup = nullptr;
     void showMagnification();          // the panel follows the view while it is open
+    // The note above the pages: the fonts this computer lacks and their stand-ins.
+    QLabel *m_fontNote = nullptr;
+    void showFontNote(const QStringList &substitutions);
     void zoomTo(double times);         // from the slider: Magnified, at `times` Actual Size
 };

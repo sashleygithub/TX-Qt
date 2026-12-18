@@ -28,6 +28,7 @@
 #include <QFileDialog>
 #include <QFileInfo>
 #include <QSaveFile>
+#include <QLabel>
 #include <QLayout>
 #include <QMessageBox>
 #include <QPainter>
@@ -40,6 +41,7 @@
 #include <QTimer>
 #include <QToolBar>
 #include <QToolButton>
+#include <QVBoxLayout>
 #include <QStandardPaths>
 
 #include <algorithm>
@@ -56,7 +58,23 @@ DocumentWindow::DocumentWindow(QWidget *parent)
     m_scroll->setWidget(m_canvas);               // the scroll area now owns the canvas
     m_scroll->setWidgetResizable(true);          // the canvas grows with the window (see PageCanvas::sizeHint)
     m_scroll->setFrameShape(QFrame::NoFrame);
-    setCentralWidget(m_scroll);
+
+    // Above the pages: a note naming the fonts the document asks for that this
+    // computer doesn't have, and the built-in look-alikes TX sets them in. Hidden
+    // while every font is here.
+    m_fontNote = new QLabel;
+    m_fontNote->setWordWrap(true);
+    m_fontNote->setContentsMargins(10, 6, 10, 6);
+    m_fontNote->setStyleSheet("background: #fff4c2; color: #3a3000; border-bottom: 1px solid #e0cf7a;");
+    m_fontNote->hide();
+    connect(m_canvas, &PageCanvas::substitutionsChanged, this, &DocumentWindow::showFontNote);
+    auto *central = new QWidget;
+    auto *column = new QVBoxLayout(central);     // the note, and the pages below it
+    column->setContentsMargins(0, 0, 0, 0);
+    column->setSpacing(0);
+    column->addWidget(m_fontNote);
+    column->addWidget(m_scroll, 1);              // 1: the pages take all the room left
+    setCentralWidget(central);
 
     // Qt idiom: connect(sender, signal, receiver, slot-or-lambda). When the document
     // is saved or edited, the title shows it.
@@ -130,6 +148,19 @@ DocumentWindow::DocumentWindow(QWidget *parent)
     }
     // View > Magnification: a floating panel, made the first time it is wanted.
     connect(m_canvas, &PageCanvas::magnificationChanged, this, &DocumentWindow::showMagnification);
+}
+
+void DocumentWindow::showFontNote(const QStringList &substitutions)
+{
+    if (substitutions.isEmpty()) {
+        m_fontNote->hide();
+        return;
+    }
+    const QString text = substitutions.size() == 1
+        ? tr("This computer doesn't have a font this document uses, so TX sets it in a look-alike: %1.")
+        : tr("This computer doesn't have some fonts this document uses, so TX sets them in look-alikes: %1.");
+    m_fontNote->setText(text.arg(substitutions.join(", ")));
+    m_fontNote->show();
 }
 
 void DocumentWindow::showMagnification()

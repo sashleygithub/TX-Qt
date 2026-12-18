@@ -16,7 +16,10 @@ struct LookAlike {
 const LookAlike lookAlikes[] = {
     {"times", "TeX Gyre Termes"},       {"nimbusroman", "TeX Gyre Termes"},
     {"palatino", "TeX Gyre Pagella"},   {"bookantiqua", "TeX Gyre Pagella"},
+    {"baskerville", "TeX Gyre Pagella"}, {"hoeflertext", "TeX Gyre Pagella"},
     {"helvetica", "TeX Gyre Heros"},    {"arial", "TeX Gyre Heros"},
+    {"optima", "TeX Gyre Heros"},       {"gillsans", "TeX Gyre Heros"},
+    {"avenir", "TeX Gyre Heros"},
     {"courier", "TeX Gyre Cursor"},
     {"lmroman", "Latin Modern Roman"},  {"cmr", "Latin Modern Roman"},
 };

@@ -182,6 +182,9 @@ signals:
     // How magnified the pages are changed: a new view size or magnification, or, at
     // Fit Page and Fit Width, a new window size (the toolbar's slider follows it).
     void magnificationChanged();
+    // The fonts the document names that this computer lacks, and their stand-ins
+    // ("Optima-Regular → TeX Gyre Heros"), changed: the window's note follows them.
+    void substitutionsChanged(const QStringList &substitutions);
 
 public:
 
@@ -380,6 +383,7 @@ private:
     double m_pageWidth = 612, m_pageHeight = 792;
 
     Typesetter m_typesetter;                    // the text, set in lines
+    QStringList m_shownSubstitutions;           // as last sent with substitutionsChanged
     Document *m_document = nullptr;
     TXFile m_file;                              // the document as last laid out
     int m_caret = 0;                            // the insertion point (UTF-16 units into the text)
