@@ -21,6 +21,10 @@ Linux and Windows. The plan: https://claude.ai/artifact/BDWEwat44ejfWfbsf4tGfd
   come from `Platform::commandControl()`.
 - Dialogs: a choice between two things uses radio buttons (`DialogParts::RadioChoice`),
   not a pop-up menu, wherever there is room for them.
+- Releases: a published release is never changed. Fixes go out as a new version
+  (1.0.1, 1.0.2, ...): bump `project(TX VERSION ...)` in CMakeLists.txt, tag it, and
+  make a new release with every platform's download. Never replace a release's files
+  or move its tag.
 
 ## Working with the user
 
