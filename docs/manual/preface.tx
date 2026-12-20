@@ -341,7 +341,7 @@
             }
         },
         {
-            "length": 28
+            "length": 31
         },
         {
             "length": 1,
@@ -389,7 +389,7 @@
             }
         },
         {
-            "length": 201
+            "length": 225
         },
         {
             "length": 1,
@@ -646,7 +646,7 @@
             }
         },
         {
-            "length": 101
+            "length": 105
         },
         {
             "length": 1,
@@ -707,7 +707,7 @@
             }
         },
         {
-            "length": 99
+            "length": 98
         },
         {
             "length": 1,
@@ -734,7 +734,7 @@
             }
         },
         {
-            "length": 720
+            "length": 730
         },
         {
             "length": 1,
@@ -809,6 +809,6 @@
             "length": 3
         }
     ],
-    "text": "Preface\nTX is an homage to TEX, the landmark typesetting program written by Prof. Donald E. Knuth with contributions from graduate students and collaborators, and LATEX, written by Leslie B. Lamport and extended and revised by numerous contributors.\nI became acquainted with TEX in connection with a periodical called the Bad Faith Law Report, which my wife and I edited and published starting in 1985. When we started the Bad Faith Law Report, typesetting represented a major portion of our expenses and took a long time. I found a lady who had a phototypesetting machine, but her computer could not read my 5.25-inch floppy disks. I found another computer guy who could transfer the text files on my 5.25-inch floppy disks onto 3.5-inch floppy disks. I would drive my 5.25-inch floppy disks to the second guy, who would transfer the files onto 3.5-inch floppy disks, and than I would drive the 3.5-inch floppy disks to the typesetting lady, who would run off long, single-column galleys. I would take the galleys home and make a list of changes, which I drove to the typesetting lady, who made the changes by hand on her computer and ran off galleys containing just the corrected lines. Then I would drive the galleys and the corrections to a paste-up artist, who would paste the galleys onto boards in the format of the report. Then I would drive the paste-up boards to the printer who printed the Bad Faith Law Report. The process took over a week. Preparing the paste-up boards cost about 16 dollars per page.\nNaturally I was eager to find a way to do the typesetting myself and soon seized upon a new typesetting program called “TEX.” Knuth released a running version TEX in 1978, rewrote it in 1982, and finalized it in 1990. I investigated the program and learned to my dismay that there was no version that would run on my 8-bit Osborne 1 personal computer. About that time, however, a version was made available for the 16-bit IBM personal computer. I bought an IBM clone, purchased a copy of TEX, and got down to teaching myself the approximately 320 commands and 600 macros that one needed to be acquainted with in order to coerce TEX into producing the type that one wanted. With the help of my printer, we devised a way to typeset our journal to the same high resolution that we had enjoyed with the phototypesetting machine. Using TEX, we cut a week off our production time and brought the cost down to 2 cents per page.\nThereafter I used TEX and later LATEX, with its myriad packages and macros, for all my writing. (LATEX is a complex assortment of packages and macros that augment TEX and make the process of writing standard documents intuitive.) In subsequent years TEX and LATEX caught on for academic writing, especially in fields that used math extensively, but it did not catch on with the public, despite its free availability, because ordinary consumers preferred what-you-see-is-what-you-get (WYSIWYG) word processors like Word. In the 1980s TEX could not function as a WYSIWYG word processor because of the limitations of the computers at the time. Seeing one’s output required running a TEX source file through TEX itself. If the process completed with generating a list of error message, you ended up with a “.dvi” file in TEX’s device independent format. You would run the .dvi file through a program that converted it to PostScript (“.ps”). Then you would run the .ps file through a program that converted it to a .pdf file. At the end of that process you could view your creation in Acrobat Reader or some other .pdf viewer. In modern times that process has been shortened. The wonderful Overleaf site (www.overleaf.com) offers almost instantaneous conversion, but it is still not WYSIWYG. You still need to preface every TEX document with a preamble that looks like this:\n\\documentclass[11pt,letterpaper]{report}\n\n% Fonts and encoding\n\\usepackage[T1]{fontenc}\n\\usepackage[utf8]{inputenc}\n\\usepackage{lmodern}\n\\usepackage{microtype}\n\n% Page layout\n\\usepackage[margin=1in]{geometry}\n\\usepackage{setspace}\n\\onehalfspacing\n\n% Mathematics\n\\usepackage{amsmath,amssymb}\n\n% Figures and tables\n\\usepackage{graphicx}\n\\usepackage{booktabs}\n\n% Running heads\n\\usepackage{fancyhdr}\n\\pagestyle{fancy}\n\\fancyhf{}\n\\fancyhead[L]{\\leftmark}\n\\fancyfoot[C]{\\thepage}\n\n% Index\n\\usepackage{makeidx}\n\\makeindex\n\n% Links in the PDF (load last)\n\\usepackage[hidelinks]{hyperref}\n\n\\title{The Title of the Report}\n\\author{Stephen Ashley}\n\\date{\\today}\n\nNot exactly WYSIWYG.\nTX aims to bring WYSIWYG to TEX and LATEX.\n",
+    "text": "Preface\nTX is an homage to TEX, the landmark typesetting program written by Prof. Donald E. Knuth with contributions from graduate students and collaborators, and LATEX, written by Leslie B. Lamport and extended and revised by numerous contributors.\nI became acquainted with TEX in connection with a periodical called the Bad Faith Law Report, which my wife and I edited and published starting in 1985. When we started the Bad Faith Law Report, typesetting represented a major portion of our expenses and took a long time. I found a lady who had a phototypesetting machine, but her computer could not read my 5.25-inch floppy disks. I found another computer guy who could transfer the text files on my 5.25-inch floppy disks onto 3.5-inch floppy disks. I would drive my 5.25-inch floppy disks to the second guy, who would transfer the files onto 3.5-inch floppy disks, and than I would drive the 3.5-inch floppy disks to the typesetting lady, who would run off long, single-column galleys. I would take the galleys home and make a list of changes, which I drove to the typesetting lady, who made the changes by hand on her computer and ran off galleys containing just the corrected lines. Then I would drive the galleys and the corrections to a paste-up artist, who would paste the galleys onto boards in the format of the report. Then I would drive the paste-up boards to the printer who printed the Bad Faith Law Report. The process took over a week. Preparing the paste-up boards cost about 16 dollars per page.\nNaturally I was eager to find a way to do the typesetting myself and soon seized upon a new typesetting program called “TEX.” Knuth released a running version of TEX in 1978, rewrote it in 1982, and finalized it in 1990. I investigated the program and learned to my dismay that there was no version that would run on my 8-bit Osborne 1 personal computer. About that time, however, a version was made available for the 16-bit IBM personal computer. I bought an IBM clone, purchased a copy of TEX, and got down to teaching myself the approximately 320 commands and 600 macros that one needed to be acquainted with in order to coerce TEX into producing the type that one wanted. With the help of my printer, we devised a way to typeset our journal to the same high resolution on an Apple LaserWriter that we had enjoyed with the phototypesetting machine. Using TEX, we cut a week off our production time and brought the cost down to 2 cents per page.\nThereafter I used TEX and later LATEX, with its myriad packages and macros, for all my writing. (LATEX is a complex assortment of packages and macros that augment TEX and make the process of writing standard documents intuitive.) In subsequent years TEX and LATEX caught on for academic writing, especially in fields that used math extensively, but it did not catch on with the public, despite its free availability, because ordinary consumers preferred what-you-see-is-what-you-get (WYSIWYG) word processors like Word. In the 1980s TEX could not function as a WYSIWYG word processor because of the limitations of the computers at the time. Seeing one’s output required running a TEX source file through TEX itself. If the process completed without generating a list of error messages, you ended up with a “.dvi” file in TEX’s device independent format. You would run the .dvi file through a program that converted it to PostScript (“.ps”). Then you would run the .ps file through a program that converted it to a .pdf file. At the end of that process you could view your creation in Acrobat Reader or some other PDF viewer. In modern times that process has been shortened. The wonderful Overleaf site (www.overleaf.com) offers almost instantaneous conversion, but it is still not WYSIWYG. You still need to preface every TEX document with a preamble that looks something like this:\n\\documentclass[11pt,letterpaper]{report}\n\n% Fonts and encoding\n\\usepackage[T1]{fontenc}\n\\usepackage[utf8]{inputenc}\n\\usepackage{lmodern}\n\\usepackage{microtype}\n\n% Page layout\n\\usepackage[margin=1in]{geometry}\n\\usepackage{setspace}\n\\onehalfspacing\n\n% Mathematics\n\\usepackage{amsmath,amssymb}\n\n% Figures and tables\n\\usepackage{graphicx}\n\\usepackage{booktabs}\n\n% Running heads\n\\usepackage{fancyhdr}\n\\pagestyle{fancy}\n\\fancyhf{}\n\\fancyhead[L]{\\leftmark}\n\\fancyfoot[C]{\\thepage}\n\n% Index\n\\usepackage{makeidx}\n\\makeindex\n\n% Links in the PDF (load last)\n\\usepackage[hidelinks]{hyperref}\n\n\\title{The Title of the Report}\n\\author{Stephen Ashley}\n\\date{\\today}\n\nNot exactly WYSIWYG.\nTX aims to bring WYSIWYG to TEX and LATEX.\n",
     "version": 1
 }
